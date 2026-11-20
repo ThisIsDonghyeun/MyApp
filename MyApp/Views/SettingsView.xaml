@@ -1,0 +1,215 @@
+﻿<UserControl x:Class="MyApp.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:SettingsViewModel}"
+             d:DesignHeight="900" d:DesignWidth="1100">
+
+    <!-- 스타일: Themes/Cards.xaml (FormCard), Themes/Buttons.xaml (PresetButton ...)  /  날씨 부분 DataContext = WeatherSettingsEditor, 주식 부분 = StockSettingsEditor -->
+
+    <md:TransitioningContent OpeningEffect="{md:TransitionEffect Kind=FadeIn}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,24,28,28" HorizontalAlignment="Left">
+                <TextBlock Text="설정" Style="{StaticResource PageTitle}"/>
+                <TextBlock Text="바꾸는 즉시 미리 보이고, [저장]을 눌러야 다음 실행에도 유지됩니다" Style="{StaticResource PageSubTitle}"/>
+
+                <md:Card Style="{StaticResource FormCard}">
+                    <StackPanel>
+                        <!-- 디자인 스타일 -->
+                        <TextBlock Text="디자인 스타일 (상단 바 / 사이드 메뉴)" Style="{StaticResource SectionTitle}"/>
+                        <ListBox ItemsSource="{Binding DesignStyles}" SelectedItem="{Binding SelectedDesignStyle}"
+                                 DisplayMemberPath="Name" Style="{StaticResource MaterialDesignChoiceChipPrimaryOutlineListBox}"/>
+                        <TextBlock Text="{Binding SelectedDesignStyle.Description}" Style="{StaticResource StatLabel}" Margin="4,6,0,0"/>
+
+                        <!-- 프리셋 -->
+                        <TextBlock Text="색 조합 프리셋" Style="{StaticResource SectionTitle}"/>
+                        <ItemsControl ItemsSource="{Binding Presets}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel MaxWidth="900"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:ColorPreset}">
+                                    <Button Style="{StaticResource PresetButton}"
+                                            Command="{Binding DataContext.ApplyPresetCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Ellipse Width="22" Height="22" Fill="{Binding PrimaryBrush}"/>
+                                            <Ellipse Width="22" Height="22" Fill="{Binding SecondaryBrush}" Margin="-8,0,8,0"
+                                                     Stroke="White" StrokeThickness="2"/>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource MaterialDesign.Brush.Foreground}"/>
+                                        </StackPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 직접 고르기 -->
+                        <TextBlock Text="직접 고르기" Style="{StaticResource SectionTitle}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel Margin="0,0,32,0">
+                                <TextBlock Text="Primary (메인 색)" Style="{StaticResource StatLabel}" Margin="0,0,0,8"/>
+                                <md:ColorPicker Color="{Binding PrimaryColor, Mode=TwoWay}" Width="320" Height="180"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="Secondary (강조 색)" Style="{StaticResource StatLabel}" Margin="0,0,0,8"/>
+                                <md:ColorPicker Color="{Binding SecondaryColor, Mode=TwoWay}" Width="320" Height="180"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                            <ToggleButton IsChecked="{Binding IsDark}" Style="{StaticResource MaterialDesignSwitchToggleButton}"/>
+                            <TextBlock Text="다크 모드" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- 미리보기 -->
+                        <TextBlock Text="미리보기" Style="{StaticResource SectionTitle}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Primary 버튼" Style="{StaticResource PillButton}" Margin="0,0,12,0"/>
+                            <Button Content="Outlined" Style="{StaticResource PillOutlinedButton}" Margin="0,0,12,0"/>
+                            <md:Chip Content="Chip" Margin="0,0,12,0"/>
+                            <Button Style="{StaticResource MaterialDesignFloatingActionMiniSecondaryButton}">
+                                <md:PackIcon Kind="Star"/>
+                            </Button>
+                            <ProgressBar Value="65" Width="160" Margin="20,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- 저장 -->
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,28,0,0">
+                            <TextBlock Text="저장하지 않은 변경이 있습니다" VerticalAlignment="Center" Margin="0,0,16,0"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.Secondary}"
+                                       Visibility="{Binding HasUnsavedChanges, Converter={StaticResource ShowIfHasValue}}"/>
+                            <Button Content="기본값" Style="{StaticResource TextButton}" Command="{Binding ResetToDefaultCommand}"/>
+                            <Button Content="되돌리기" Style="{StaticResource TextButton}" Command="{Binding RevertCommand}" Margin="8,0"/>
+                            <Button Style="{StaticResource PrimaryActionButton}" Command="{Binding SaveCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="ContentSaveOutline" Style="{StaticResource ButtonLeadingIcon}"/>
+                                    <TextBlock Text="저장"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </md:Card>
+                <!-- 날씨 -->
+                <md:Card Style="{StaticResource FormCard}" DataContext="{Binding Weather}">
+                    <StackPanel>
+                        <TextBlock Text="날씨 지역" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Style="{StaticResource StatLabel}">
+                            <Run Text="현재 지역:"/>
+                            <Run Text="{Binding CurrentLocationText, Mode=OneWay}" FontWeight="SemiBold"/>
+                        </TextBlock>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <TextBox Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" Width="260"
+                                     Style="{StaticResource MaterialDesignOutlinedTextBox}"
+                                     md:HintAssist.Hint="지역 검색 (Seoul, 수원시 ...)">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <Button Style="{StaticResource PillOutlinedButton}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                    Command="{Binding SearchCommand}"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="{Binding IsSearching}"
+                                    md:ButtonProgressAssist.IsIndeterminate="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="MapSearchOutline" Style="{StaticResource ButtonLeadingIcon}"/>
+                                    <TextBlock Text="검색"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+
+                        <ComboBox ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedLocation}"
+                                  DisplayMemberPath="DisplayName" Width="420" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                  Style="{StaticResource MaterialDesignOutlinedComboBox}" md:HintAssist.Hint="검색 결과에서 선택"
+                                  Visibility="{Binding Results.Count, Converter={StaticResource ShowIfHasValue}}"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <TextBlock Text="업데이트 간격" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <ComboBox ItemsSource="{Binding RefreshOptions}" SelectedItem="{Binding RefreshMinutes}" Width="80"
+                                      ItemStringFormat="{}{0}분"/>
+                        </StackPanel>
+
+                        <DockPanel Margin="0,22,0,0">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryActionButton}" Command="{Binding ApplyCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="ContentSaveOutline" Style="{StaticResource ButtonLeadingIcon}"/>
+                                    <TextBlock Text="날씨 설정 저장"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </md:Card>
+                <!-- 미국 주식 -->
+                <md:Card Style="{StaticResource FormCard}" DataContext="{Binding Stocks}">
+                    <StackPanel>
+                        <TextBlock Text="미국 주식 티커" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="쉼표로 구분해서 입력 (최대 10개). 예: AAPL, MSFT, NVDA, TSLA, ^GSPC(S&amp;P 500)" Style="{StaticResource StatLabel}"/>
+
+                        <TextBox Text="{Binding SymbolsText, UpdateSourceTrigger=PropertyChanged}" Width="420" HorizontalAlignment="Left" Margin="0,14,0,0"
+                                 Style="{StaticResource MaterialDesignOutlinedTextBox}" CharacterCasing="Upper"
+                                 md:HintAssist.Hint="티커 (AAPL, MSFT ...)">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Enter" Command="{Binding ApplyCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
+                            <TextBlock Text="업데이트 간격" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                            <ComboBox ItemsSource="{Binding RefreshOptions}" SelectedItem="{Binding RefreshMinutes}" Width="80"
+                                      ItemStringFormat="{}{0}분"/>
+                        </StackPanel>
+
+                        <!-- 실제 조회 결과 (없는 티커 등) -->
+                        <TextBlock Text="{Binding Status.ErrorMessage}" Margin="0,12,0,0" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}"
+                                   Visibility="{Binding Status.ErrorMessage, Converter={StaticResource ShowIfHasValue}}"/>
+
+                        <DockPanel Margin="0,22,0,0">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryActionButton}" Command="{Binding ApplyCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="ContentSaveOutline" Style="{StaticResource ButtonLeadingIcon}"/>
+                                    <TextBlock Text="주식 설정 저장"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </md:Card>
+                <!-- 비밀번호 -->
+                <md:Card Style="{StaticResource FormCard}" DataContext="{Binding Password}">
+                    <StackPanel>
+                        <TextBlock Text="로그인 비밀번호 변경" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Text="{Binding RuleText}" Style="{StaticResource StatLabel}"/>
+
+                        <PasswordBox Style="{StaticResource PasswordInput}" md:HintAssist.Hint="현재 비밀번호" Margin="0,14,0,0"
+                                     md:PasswordBoxAssist.Password="{Binding CurrentPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <PasswordBox Style="{StaticResource PasswordInput}" md:HintAssist.Hint="새 비밀번호"
+                                     md:PasswordBoxAssist.Password="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        <PasswordBox Style="{StaticResource PasswordInput}" md:HintAssist.Hint="새 비밀번호 확인"
+                                     md:PasswordBoxAssist.Password="{Binding ConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+
+                        <DockPanel Margin="0,22,0,0">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryActionButton}" Command="{Binding ChangeCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <md:PackIcon Kind="LockReset" Style="{StaticResource ButtonLeadingIcon}"/>
+                                    <TextBlock Text="비밀번호 변경"/>
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}"/>
+                        </DockPanel>
+                    </StackPanel>
+                </md:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </md:TransitioningContent>
+</UserControl>

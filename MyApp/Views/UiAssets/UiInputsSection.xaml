@@ -1,0 +1,114 @@
+<UserControl x:Class="MyApp.Views.UiInputsSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UiAssetsViewModel}"
+             d:DesignHeight="900" d:DesignWidth="1100">
+
+    <!-- Inputs. 정의: Themes/UiAssets/Inputs.xaml (MaterialDesign 입력 스타일을 이어받아 지우기 / 안내 / 글자 수가 그대로 동작) -->
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource ThinScrollViewer}">
+        <StackPanel Margin="0,0,0,24">
+
+            <TextBlock Text="글자 입력" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="RoundedTextBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="기본 입력 · 떠오르는 안내 + 도움말 + 지우기"
+                                        Tag='&lt;TextBox Style="{StaticResource RoundedTextBox}"&#x0a;    md:HintAssist.Hint="제목" md:HintAssist.HelperText="20자 이내"&#x0a;    Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" /&gt;'>
+                    <StackPanel Width="250">
+                        <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="제목" md:HintAssist.HelperText="20자 이내" Margin="0,0,0,22"/>
+                        <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="이메일" Text="study@myapp.dev"
+                                 md:TextFieldAssist.HasLeadingIcon="True" md:TextFieldAssist.LeadingIcon="EmailOutline"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="PillSearchBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="검색 · 돋보기 + 지우기 (안내 문구가 떠오르지 않음)"
+                                        Tag='&lt;TextBox Style="{StaticResource PillSearchBox}" md:HintAssist.Hint="검색"&#x0a;    Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" /&gt;'>
+                    <TextBox Style="{StaticResource PillSearchBox}" md:HintAssist.Hint="기록 · 용어 검색" Width="250"/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="UnderlineGlowTextBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="직접 만든 템플릿 · 포커스 때 밑줄이 펼쳐짐"
+                                        Tag='&lt;TextBox Style="{StaticResource UnderlineGlowTextBox}" ui:AssetAssist.Hint="닉네임" /&gt;'>
+                    <StackPanel Width="250">
+                        <TextBox Style="{StaticResource UnderlineGlowTextBox}" ui:AssetAssist.Hint="닉네임" Margin="0,0,0,14"/>
+                        <TextBox Style="{StaticResource UnderlineGlowTextBox}" ui:AssetAssist.Hint="한 줄 소개"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="SoftFilledTextBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="채워진 입력 · 폼 안에서 영역 구분"
+                                        Tag='&lt;TextBox Style="{StaticResource SoftFilledTextBox}" md:HintAssist.Hint="회사" /&gt;'>
+                    <TextBox Style="{StaticResource SoftFilledTextBox}" md:HintAssist.Hint="부서" Text="설비기술팀" Width="250"/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="MemoTextBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="여러 줄 + 글자 수 (MaxLength)"
+                                        Tag='&lt;TextBox Style="{StaticResource MemoTextBox}" MaxLength="200"&#x0a;    md:HintAssist.Hint="메모" /&gt;'>
+                    <TextBox Style="{StaticResource MemoTextBox}" MaxLength="200" md:HintAssist.Hint="메모" Width="250"
+                             Text="HelixViewport3D 안의 Visual3D 는 DataContext 를 물려받지 않는다."/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="RevealPasswordBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="눈 아이콘으로 보기 / 숨기기"
+                                        Tag='&lt;PasswordBox Style="{StaticResource RevealPasswordBox}" md:HintAssist.Hint="비밀번호" /&gt;'>
+                    <PasswordBox Style="{StaticResource RevealPasswordBox}" md:HintAssist.Hint="비밀번호" Width="250"/>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="고르기 · 숫자 · 날짜" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="RoundedComboBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="목록에서 고르기 (IsEditable 이면 직접 입력도)"
+                                        Tag='&lt;ComboBox Style="{StaticResource RoundedComboBox}" md:HintAssist.Hint="그룹"&#x0a;    ItemsSource="{Binding Groups}" SelectedItem="{Binding Group}" /&gt;'>
+                    <ComboBox Style="{StaticResource RoundedComboBox}" md:HintAssist.Hint="그룹" Width="250" SelectedIndex="0">
+                        <sys:String>Study</sys:String>
+                        <sys:String>HTR</sys:String>
+                        <sys:String>ARC</sys:String>
+                        <sys:String>Device</sys:String>
+                    </ComboBox>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="RoundedNumericUpDown" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="숫자 · 위/아래 버튼, 휠, Minimum / Maximum"
+                                        Tag='&lt;md:NumericUpDown Style="{StaticResource RoundedNumericUpDown}"&#x0a;    Minimum="1" Maximum="60" Value="{Binding Minutes}" /&gt;'>
+                    <md:NumericUpDown Style="{StaticResource RoundedNumericUpDown}" Minimum="1" Maximum="60" Value="10"
+                                      md:HintAssist.Hint="새로고침 (분)" Width="250"/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="RoundedDatePicker · TimePicker" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="날짜 / 시간 (24시간)"
+                                        Tag='&lt;DatePicker Style="{StaticResource RoundedDatePicker}" SelectedDate="{Binding Date}" /&gt;&#x0a;&lt;md:TimePicker Style="{StaticResource RoundedTimePicker}" SelectedTime="{Binding Time}" /&gt;'>
+                    <StackPanel Width="250">
+                        <DatePicker Style="{StaticResource RoundedDatePicker}" md:HintAssist.Hint="날짜" Margin="0,0,0,12"/>
+                        <md:TimePicker Style="{StaticResource RoundedTimePicker}" md:HintAssist.Hint="시간"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="폼 예시 (조합)" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <HeaderedContentControl Header="로그인 폼" Style="{StaticResource ShowcaseWideCard}" HorizontalAlignment="Left"
+                                    ui:AssetAssist.Hint="입력칸 + 스위치 + 버튼(IsBusy) 을 그대로 조합"
+                                    Tag='&lt;TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="아이디" /&gt;&#x0a;&lt;PasswordBox Style="{StaticResource RevealPasswordBox}" /&gt;&#x0a;&lt;ToggleButton Style="{StaticResource ModernSwitch}" Content="로그인 유지" /&gt;&#x0a;&lt;Button Style="{StaticResource GradientButton}" ui:AssetAssist.IsBusy="{Binding IsBusy}" /&gt;'>
+                <StackPanel Width="320">
+                    <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="아이디" Margin="0,0,0,14"
+                             md:TextFieldAssist.HasLeadingIcon="True" md:TextFieldAssist.LeadingIcon="AccountOutline"/>
+                    <PasswordBox Style="{StaticResource RevealPasswordBox}" md:HintAssist.Hint="비밀번호" Margin="0,0,0,14"/>
+                    <DockPanel Margin="0,0,0,16">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Content="비밀번호 찾기" VerticalAlignment="Center"/>
+                        <ToggleButton Style="{StaticResource ModernSwitch}" Content="로그인 유지"/>
+                    </DockPanel>
+                    <Button Style="{StaticResource GradientButton}" Content="로그인" HorizontalAlignment="Stretch"
+                            ui:AssetAssist.IsBusy="{Binding IsDemoBusy}" Command="{Binding SimulateBusyCommand}"/>
+                </StackPanel>
+            </HeaderedContentControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

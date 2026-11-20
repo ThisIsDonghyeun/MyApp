@@ -1,0 +1,147 @@
+<UserControl x:Class="MyApp.Views.UiFeedbackSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UiAssetsViewModel}"
+             d:DesignHeight="900" d:DesignWidth="1100">
+
+    <!-- Feedback. 정의: Themes/UiAssets/Feedback.xaml -->
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource ThinScrollViewer}">
+        <StackPanel Margin="0,0,0,24">
+
+            <TextBlock Text="알리기" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="Alert 배너 4종" Style="{StaticResource ShowcaseWideCard}"
+                                        ui:AssetAssist.Hint="AlertInfo / Success / Warning / Error · 제목은 ui:AssetAssist.Hint"
+                                        Tag='&lt;ContentControl Style="{StaticResource AlertWarning}"&#x0a;    ui:AssetAssist.Hint="저장되지 않은 변경"&#x0a;    Content="페이지를 떠나면 입력한 내용이 사라집니다." /&gt;'>
+                    <StackPanel Width="560">
+                        <ContentControl Style="{StaticResource AlertInfo}" Content="새 버전(v0.2.0)이 준비되었습니다. Revision History 에서 변경 내용을 확인하세요."/>
+                        <ContentControl Style="{StaticResource AlertSuccess}" ui:AssetAssist.Hint="푸시 완료" Content="main 브랜치에 커밋 3개를 올렸습니다."/>
+                        <ContentControl Style="{StaticResource AlertWarning}" ui:AssetAssist.Hint="저장되지 않은 변경" Content="페이지를 떠나면 입력한 내용이 사라집니다."/>
+                        <ContentControl Style="{StaticResource AlertError}" ui:AssetAssist.Hint="연결 실패" Content="GitHub 인증이 필요합니다. 설정에서 다시 로그인하세요."/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="토스트 (Snackbar)" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="앱 공용 · 화면 아래에 잠깐 뜸"
+                                        Tag='// ViewModel 에서&#x0a;Host.Toast.Enqueue("저장했습니다");'>
+                    <StackPanel>
+                        <Button Style="{StaticResource TonalButton}" Content="저장 토스트" ui:AssetAssist.Icon="MessageOutline" Margin="0,0,0,10"
+                                Command="{Binding ShowToastCommand}" CommandParameter="저장했습니다"/>
+                        <Button Style="{StaticResource GhostButton}" Content="복사 토스트" ui:AssetAssist.Icon="ContentCopy"
+                                Command="{Binding ShowToastCommand}" CommandParameter="클립보드에 복사했습니다"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="배지 · 태그 · 상태" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="NumberBadge" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="Tag = 숫자 · 0 이나 빈 값이면 숨김"
+                                        Tag='&lt;ContentControl Style="{StaticResource NumberBadge}" Tag="{Binding UnreadCount}"&gt;&#x0a;    &lt;md:PackIcon Kind="BellOutline" Width="28" Height="28" /&gt;&#x0a;&lt;/ContentControl&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <ContentControl Style="{StaticResource NumberBadge}" Tag="3" Margin="0,0,24,0">
+                            <md:PackIcon Kind="BellOutline" Width="28" Height="28"/>
+                        </ContentControl>
+                        <ContentControl Style="{StaticResource NumberBadge}" Tag="12" Margin="0,0,24,0" Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                            <md:PackIcon Kind="EmailOutline" Width="28" Height="28"/>
+                        </ContentControl>
+                        <ContentControl Style="{StaticResource NumberBadge}" ToolTip="0 이면 배지 없음">
+                            <ContentControl.Tag><sys:Int32>0</sys:Int32></ContentControl.Tag>
+                            <md:PackIcon Kind="SourceBranch" Width="28" Height="28"/>
+                        </ContentControl>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="TagPill" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="Background 색 하나로 연한 바탕 + 진한 글자"
+                                        Tag='&lt;ContentControl Style="{StaticResource TagPill}" Background="#12B76A" Content="완료" /&gt;'>
+                    <WrapPanel MaxWidth="250">
+                        <ContentControl Style="{StaticResource TagPill}" Content="WPF"/>
+                        <ContentControl Style="{StaticResource TagPill}" Content="완료" Background="#12B76A"/>
+                        <ContentControl Style="{StaticResource TagPill}" Content="검토 중" Background="#F79009"/>
+                        <ContentControl Style="{StaticResource TagPill}" Content="버그" Background="#F04438"/>
+                        <ContentControl Style="{StaticResource TagPill}" Content="3D" Background="#2F80ED"/>
+                        <ContentControl Style="{StaticResource TagPill}" Content="설비" Background="#15B79E"/>
+                    </WrapPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="LiveBadge · StatusDot" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="실시간 표시 · 온라인 / 바쁨 / 자리 비움 / 오프라인"
+                                        Tag='&lt;ContentControl Style="{StaticResource LiveBadge}" Content="LIVE" /&gt;&#x0a;&lt;Ellipse Style="{StaticResource StatusDotBusy}" /&gt;'>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ContentControl Style="{StaticResource LiveBadge}" Content="LIVE" Margin="0,0,8,0"/>
+                            <ContentControl Style="{StaticResource LiveBadge}" Content="설비 가동" Background="#12B76A"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Style="{StaticResource StatusDot}"/><TextBlock Text="온라인" Margin="6,0,14,0"/>
+                            <Ellipse Style="{StaticResource StatusDotBusy}"/><TextBlock Text="바쁨" Margin="6,0,14,0"/>
+                            <Ellipse Style="{StaticResource StatusDotAway}"/><TextBlock Text="자리 비움" Margin="6,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="사람 · 자리 표시 · 도움말" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="Avatar · AvatarStack" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="이니셜 아바타 · StackPanel 에 AvatarStack 이면 겹침"
+                                        Tag='&lt;StackPanel Style="{StaticResource AvatarStack}"&gt;&#x0a;    &lt;ContentControl Content="DH" /&gt;&#x0a;    &lt;ContentControl Content="+3" Background="#98A2B3" /&gt;&#x0a;&lt;/StackPanel&gt;'>
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ContentControl Style="{StaticResource Avatar}" Content="DH" Margin="0,0,8,0"/>
+                            <ContentControl Style="{StaticResource Avatar}" Content="AI" Background="#15B79E" Margin="0,0,8,0"/>
+                            <ContentControl Style="{StaticResource Avatar}" Content="Q" Background="#F79009" Width="32" Height="32" FontSize="12"/>
+                        </StackPanel>
+                        <StackPanel Style="{StaticResource AvatarStack}">
+                            <ContentControl Content="DH"/>
+                            <ContentControl Content="JK" Background="#2F80ED"/>
+                            <ContentControl Content="SY" Background="#EE46BC"/>
+                            <ContentControl Content="+3" Background="#98A2B3"/>
+                        </StackPanel>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="SkeletonBlock" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="불러오는 동안 자리 표시 (빛 띠가 지나감)"
+                                        Tag='&lt;ContentControl Style="{StaticResource SkeletonBlock}" Width="150" /&gt;&#x0a;&lt;ContentControl Style="{StaticResource SkeletonBlock}" Width="44" Height="44"&#x0a;    ui:AssetAssist.CornerRadius="22" /&gt;'>
+                    <DockPanel Width="250">
+                        <ContentControl DockPanel.Dock="Left" Style="{StaticResource SkeletonBlock}" Width="44" Height="44" Margin="0,0,12,0"
+                                        VerticalAlignment="Top" ui:AssetAssist.CornerRadius="22"/>
+                        <StackPanel>
+                            <ContentControl Style="{StaticResource SkeletonBlock}" Width="150" HorizontalAlignment="Left"/>
+                            <ContentControl Style="{StaticResource SkeletonBlock}"/>
+                            <ContentControl Style="{StaticResource SkeletonBlock}" Width="110" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                    </DockPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="ModernToolTip · KeyCap" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="버튼에 마우스를 올려 보기 · 단축키 표시"
+                                        Tag='&lt;Button.ToolTip&gt;&#x0a;    &lt;ToolTip Style="{StaticResource ModernToolTip}" Content="저장 (Ctrl + S)" /&gt;&#x0a;&lt;/Button.ToolTip&gt;&#x0a;&lt;ContentControl Style="{StaticResource KeyCap}" Content="Ctrl" /&gt;'>
+                    <StackPanel>
+                        <Button Style="{StaticResource TonalButton}" Content="마우스를 올려 보세요" HorizontalAlignment="Center" Margin="0,0,0,14">
+                            <Button.ToolTip>
+                                <ToolTip Style="{StaticResource ModernToolTip}" Content="지금까지 작업을 저장합니다. 다른 화면으로 가도 그대로 남아요."/>
+                            </Button.ToolTip>
+                        </Button>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <ContentControl Style="{StaticResource KeyCap}" Content="Ctrl"/>
+                            <TextBlock Text="+" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <ContentControl Style="{StaticResource KeyCap}" Content="S"/>
+                            <TextBlock Text="저장" Margin="8,0,0,0" Opacity="0.65" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

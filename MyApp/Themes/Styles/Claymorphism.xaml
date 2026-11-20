@@ -1,0 +1,78 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- ── Claymorphism ──
+         점토처럼 통통한 면: 아주 둥근 모서리 + 파스텔 그라데이션 + 색이 있는 큰 그림자
+         + 안쪽 빛(왼쪽 위) / 안쪽 그림자(아래). 창 바탕은 옅은 테마 색. (색: Clay.*) -->
+
+    <Thickness x:Key="Shell.PageMargin">0,92,244,0</Thickness>
+    <Thickness x:Key="Shell.SideMenuMargin">0,92,16,18</Thickness>
+    <sys:Double x:Key="Shell.BackdropOpacity">0</sys:Double>
+
+    <Style x:Key="ShellBackground" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Clay.Base}" />
+    </Style>
+
+    <ControlTemplate x:Key="ClayTemplate" TargetType="ContentControl">
+        <Grid>
+            <!-- 면 + 색 그림자 -->
+            <Border CornerRadius="30" Background="{DynamicResource Clay.Fill}">
+                <Border.Effect>
+                    <DropShadowEffect Color="{DynamicResource Clay.ShadowColor}" Direction="270" ShadowDepth="10" BlurRadius="28" Opacity="0.45" />
+                </Border.Effect>
+            </Border>
+            <!-- 안쪽 빛 (왼쪽 위) -->
+            <Border CornerRadius="30" IsHitTestVisible="False">
+                <Border.Background>
+                    <RadialGradientBrush Center="0.2,0.05" GradientOrigin="0.2,0.05" RadiusX="0.8" RadiusY="0.9">
+                        <GradientStop Color="#70FFFFFF" Offset="0" />
+                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </RadialGradientBrush>
+                </Border.Background>
+            </Border>
+            <!-- 안쪽 그림자 (아래) -->
+            <Border CornerRadius="30" IsHitTestVisible="False">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#00000000" Offset="0.6" />
+                        <GradientStop Color="#2A000000" Offset="1" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <!-- 윗면 하이라이트 -->
+            <Border CornerRadius="30" BorderThickness="2,2,0,0" BorderBrush="#66FFFFFF" IsHitTestVisible="False" />
+            <ContentPresenter Margin="{TemplateBinding Padding}" />
+        </Grid>
+    </ControlTemplate>
+
+    <Style x:Key="ShellTopBar" TargetType="ContentControl" BasedOn="{StaticResource ShellSurfaceBase}">
+        <Setter Property="Height" Value="66" />
+        <Setter Property="Margin" Value="16,12,16,0" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary.Foreground}" />
+        <Setter Property="Template" Value="{StaticResource ClayTemplate}" />
+    </Style>
+
+    <Style x:Key="ShellSidePanel" TargetType="ContentControl" BasedOn="{StaticResource ShellSurfaceBase}">
+        <Setter Property="Width" Value="210" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Template" Value="{StaticResource ClayTemplate}" />
+    </Style>
+
+    <Style x:Key="ShellMenuItemFrame" TargetType="Border" BasedOn="{StaticResource SideMenuItemFrameBase}">
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="BorderThickness" Value="2,2,0,0" />
+        <Setter Property="Background" Value="{DynamicResource Clay.Item}" />
+        <Setter Property="BorderBrush" Value="#66FFFFFF" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Clay.ItemHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ShellMenuItemButton" TargetType="Button" BasedOn="{StaticResource SideMenuItemButtonBase}">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary.Foreground}" />
+    </Style>
+</ResourceDictionary>

@@ -1,0 +1,185 @@
+# MyApp 개발 기록 (DEVLOG)
+
+> 대화(세션) 기록은 언제든 사라질 수 있으므로, **무엇을 왜 했는지**를 여기에 남긴다.
+> 새 세션을 시작하면 이 파일을 먼저 읽고 이어서 작업한다. 버전마다 맨 아래에 추가한다.
+
+---
+
+## 0. 프로젝트 원칙 (가장 처음 받은 요청)
+
+- **공부용 소스**다. 과도한 추상화(인터페이스 남발, 제네릭 프레임워크, DI 컨테이너 등)는 피하고 **이미 있는 틀 안에서** 개발한다.
+- 코드에는 한국어 설명 주석을 단다. (왜 이렇게 했는지)
+- 변경할 때마다 버전을 올린다.
+  - `MyApp/Assets/revisions.json` 맨 아래에 항목 추가 (짧은 태그 형태의 변경 내용)
+  - `MyApp/MyApp.csproj` 의 `<Version>` 을 같은 값으로
+  - 각 자리는 0~9 (0.0.9 다음은 0.1.0)
+
+## 1. 구조 한눈에 보기
+
+| 위치 | 역할 |
+|---|---|
+| `Core/AppHost.cs` | 싱글톤. DB, 작업 스레드, 설정, 화면 공장 등을 한 번만 만들고 `AppHost.Instance.xxx` 로 꺼내 씀 |
+| `Core/WorkThread.cs` | 작업 스레드 1개. DB/파일 작업은 `Worker.Run(작업, 끝나면UI에서)` 로 |
+| `Core/PageRequest.cs` · `PageFactory.cs` · `Navigator.cs` | 화면 전환. 새 화면 = `PageKind` 값 1개 + 팩토리 switch 1줄 + `Themes/PageTemplates.xaml` DataTemplate 1줄 |
+| `Core/MenuCatalog.cs` | 오른쪽 탭 메뉴 구성 (DB 그룹/항목 + 고정 메뉴) |
+| `Data/*Repository.cs` · `AppDatabase.cs` | SQLite (`%LOCALAPPDATA%\MyApp\myapp.db`). 테이블 추가/칼럼 추가는 `AppDatabase.Initialize()` 에서 |
+| `Data/ImageStore.cs` | 업로드 파일을 앱 폴더로 복사해 보관하는 방식의 예 |
+| `Data/RevisionStore.cs` | `Assets/revisions.json` (버전 이력, 실행 파일에 포함) |
+| `Themes/*.xaml` | 화면별 ResourceDictionary. View 는 `StaticResource` 로 스타일 키만 씀 |
+| `Themes/Styles/*.xaml` | 디자인 스타일 5종 (Normal, Glass, Neu, Clay, Minimal) – 설정에서 교체 |
+| `ViewModels` / `Views` | MVVM (CommunityToolkit.Mvvm 의 `[ObservableProperty]`, `[RelayCommand]`) |
+
+패키지: CommunityToolkit.Mvvm, MaterialDesignThemes 5.3, LottieSharp, HelixToolkit.Core.Wpf 2.27, Microsoft.Data.Sqlite
+
+DB 의 메뉴 그룹 (사용자가 이름을 바꿈): `Study`(WPF, 3D 항목 포함) · `HTR` · `ARC` · `Device` · `EHS` · `UI Assets`
+
+## 2. 지금까지의 진행 (Revision History 기준)
+
+| 버전 | 날짜 | 내용 | 방향 |
+|---|---|---|---|
+| 0.0.1 | 10-19 | 최초 작성, WPF+MVVM+MaterialDesign, 커스텀 타이틀 바, 우측 탭 메뉴 | 뼈대 |
+| 0.0.2 | 11-10 | M/VM/V 재구성, 싱글톤·팩토리, 작업 스레드, SQLite, 기록 등록·조회, 이미지 뷰어, Dashboard 위젯, 테마 색, Lottie | 공부 기록 앱의 핵심 기능 |
+| 0.0.3~0.0.8 | 11-10 | 서브 메뉴 투명, ResourceDictionary 분기, 메뉴 Lottie 아이콘, Quit 확인, Revision History, 스크롤바, 앱 아이콘 | 디자인 다듬기 + 리소스 정리 |
+| 0.0.9 | 11-10 | 날짜별 조회, 저장 일시, 날씨 Service/Thread/위젯 | 외부 API + 백그라운드 스레드 공부 |
+| 0.1.0~0.1.1 | 11-11 | 미국 주식 Service/Thread/위젯, 업데이트 Thread 공통화, 프리/애프터마켓 | 〃 |
+| 0.1.2~0.1.3 | 11-11 | 글래스모피즘, Trace 로그, 기록 이동, 삭제 확인, Neu/Clay/Minimal 스타일 | 최신 UI 트렌드 디자인 실습 |
+| 0.1.4~0.1.5 | 11-12~13 | Dashboard 영역 분리, 7일 예보, API 위젯 소형화, 재시도 | 대시보드 완성도 |
+| 0.1.6~0.1.7 | 11-13 | 공통 스크롤바, 메뉴/항목 이름 변경·삭제, 로그인, 비밀번호 변경, 오류 로그 | 관리 기능 |
+| 0.1.8 | 11-17 | 용어 사전, 여러 개 등록, 초성 검색, 검색 결과 용어 구역 | 업무 지식 정리 도구로 확장 |
+| (기록 안 됨) | 11-17~18 | 메뉴 관리에서 그룹 아이콘 변경 (Lottie 아이콘 고르기 팝업, `LottieIconCatalog`), `Assets/3D` 에 샘플 STL 2개 준비 | 0.1.9 에 함께 기록 |
+
+**흐름 요약**: 공부 기록 앱 뼈대 → 스레드/DB/API 등 기술 실습 → 최신 디자인 스타일 실습 → 관리 기능 → 업무 용어 사전.
+다음 단계는 **3D(Helix) 실습**과 **UI 에셋(디자인 카탈로그) 정리**.
+
+## 3. 버전별 작업 상세
+
+### 0.1.9 (2026-11-19)
+요청:
+1. 용어 사전에 **카테고리**
+2. HelixToolkit 으로 **STL 업로드 + 3D 뷰어** (Study 그룹의 `3D` 메뉴), 샘플 도형을 만들어 두고 업로드까지
+3. `UI Assets` 탭 안에 **Lottie / Animation / Buttons / Controls** 를 메뉴로 나눠서, MaterialDesign 데모 앱처럼 실물로 보는 카탈로그
+4. 대화 유실 대비 이 문서(DEVLOG) + 루트 `CLAUDE.md` 작성
+
+#### 1. 용어 사전 카테고리
+- DB: `Glossary.Category` 칼럼 (`AppDatabase.Initialize` 에서 없으면 `ALTER TABLE` → 기존 용어는 `''` = 미분류)
+- `TermModel.Category / CategoryText / HasCategory`, `GlossaryRepository.AddMany(terms, category)`, `Update(..., category)`
+  - 여러 개 등록 시 카테고리를 비우면 **기존 용어의 카테고리는 유지** (SQL `CASE WHEN @c = '' THEN Category ELSE @c END`)
+- 화면: 목록 위에 카테고리 칩(전체 / 카테고리들 / 미분류) + 색인 칩 두 줄, 각 줄에 카테고리 표시, 줄 수정 시 카테고리 ComboBox(IsEditable: 고르거나 새로 입력), 오른쪽 등록 칸에도 카테고리 ComboBox
+- 카테고리는 별도 테이블 없이 **용어에 붙은 문자열**. (카테고리 이름 바꾸기 기능은 아직 없음)
+
+#### 2. 3D Viewer (STL)
+- 메뉴: `MenuCatalog` 에서 이름이 `3D` 인 항목은 `MenuAction.Model3D` (부제목 "STL 뷰어"). 화면 오른쪽 위 [3D 공부 기록] 으로 원래 기록 목록에 갈 수 있음
+- 파일: `Data/ModelStore.cs` – 업로드한 STL 을 `%LOCALAPPDATA%\MyApp\Models3D` 로 복사 (ImageStore 와 같은 방식, DB 없이 폴더 = 목록)
+- 샘플: `Data/SampleShapes.cs` – HelixToolkit `MeshBuilder` 로 큐브/구/원기둥/원뿔/피라미드/토러스/파이프/화살표/볼트/계단을 만들고, `ModelStore.WriteBinaryStl` (직접 구현한 Binary STL 쓰기)로 저장 → 업로드한 파일과 똑같이 목록에 나옴. `Assets/3D/*.stl` (픽업 노즐, 그리퍼 브래킷)은 출력 폴더로 복사되고 [샘플 도형] 버튼이 함께 업로드
+- 읽기: 작업 스레드에서 `StLReader { Freeze = true }` → 메쉬만 꺼내 UI 로. 색을 바꿀 땐 파일을 다시 읽지 않고 재질만 새로
+- View: `HelixViewport3D` + `DefaultLights` + `GridLinesVisual3D`. **Visual3D 는 DataContext 를 물려받지 않아** 모델/격자 표시는 `Model3DView.xaml.cs` 에서 넣어 줌 (카메라 맞춤 `ZoomExtents` 도 code-behind)
+- 업로드: [STL 업로드] (여러 개 선택) 또는 3D 화면에 끌어다 놓기. 업로드/샘플/삭제는 로그인 필요 (기존 규칙과 같음)
+- 스타일: `Themes/Viewer3D.xaml`
+
+#### 3. UI Assets 카탈로그
+- 메뉴: `MenuCatalog.UiAssetItems` – `UI Assets` 그룹 탭 앞쪽에 Lottie / Animation / Buttons / Controls 고정 (그 아래 DB 항목은 그대로)
+- 화면: `UiAssetsViewModel` + `Views/UiAssetsView.xaml` (위 세그먼트로 구역 전환, `Section` DataTrigger 로 `Views/UiAssets/Ui*Section.xaml` 교체)
+- 카드 틀: `ShowcaseCard` (HeaderedContentControl) – Header=이름, Content=실물, **Tag=XAML 예시** → [</>] 코드 보기, [복사] 클립보드
+- 직접 만든 스타일은 전부 `Themes/UiAssets.xaml` (다른 화면에서도 Style 키로 바로 사용 가능)
+  - 버튼: `GradientButton` `NeonButton` `GlassButton` `SoftButton`(뉴모피즘) `ClayButton` `FillSweepButton` `ShineButton` `GradientIconButton` `PulseFab` `LoadingButton`(ToggleButton) `ShakeOnClickButton`
+  - 컨트롤: `ModernSwitch` `SegmentedList` `ChipToggle` `ModernSlider` `GradientProgressBar` `SpinnerRing` `PillSearchBox` `LiveBadge` `SkeletonBlock`
+  - 애니메이션(Style, TargetType=FrameworkElement): `AnimPulse` `AnimSpin` `AnimBounce` `AnimHeartbeat` `AnimFloat` `AnimElasticHover` `AnimFadeInUp`
+  - 조합 애니메이션(Ripple, Typing, Gradient Flow, Orbit)은 `UiAnimationSection.xaml` 안에 Storyboard 를 직접 적어 BeginTime 시간차를 보여줌
+  - Lottie 갤러리: `Assets/Lottie` 상태 3개 + `LottieIconCatalog` 메뉴 아이콘 39개, 분류 칩, 마우스 올리면 재생(`LottieAssist`), 왼쪽 크게 보기 + XAML 복사
+  - MaterialDesign 기본 컨트롤도 같은 카드로 옆에 두어 비교
+- 테마 연동: `ThemeService.ApplyAccent` 가 `Accent.Gradient / GradientHover / GradientHorizontal / GlowColor` 를 Primary→Secondary 로 만듦 (기본값은 `Themes/Colors.xaml`)
+
+#### 확인
+- `dotnet build` 경고 0 / 오류 0
+- 화면 6개(용어 사전, 3D, UI Assets 4구역)를 화면 밖 창에 띄워 캡처해서 확인 (XAML 런타임 오류 없음)
+
+#### 다음에 할 만한 것
+- 용어 카테고리 이름 바꾸기 / 합치기
+- 3D: 와이어프레임 보기, 단면(Clipping), 모델별 메모를 3D 기록과 연결
+- UI Assets: 카드 검색, 다크 테마에서 네온/글래스 무대 확인
+
+### 0.2.0 (2026-11-20)
+요청:
+1. UI Assets 의 Controls 를 분리하고 에셋 양을 늘리기. **"말 그대로 asset — 사용성 있어야 함, 퀄리티 높이기"**
+2. Lottie 를 더 다양하게, STL 샘플(2개뿐)을 더 다양하게
+3. **형상 관리 모듈**: GitHub 연동, 프로그램 안에서 커밋 / 업로드 등. Main 상단에 배치
+
+#### 1. UI Assets → 진짜 "가져다 쓰는" 에셋으로
+- `Themes/UiAssets.xaml` 하나 → `Themes/UiAssets/` 폴더로 분리:
+  `Buttons` `Selection` `Inputs` `Progress` `Feedback` `Cards` `Motion` `Lottie` (+ 카탈로그 틀 `Showcase`)
+- 메뉴(UI Assets 탭)와 화면 위 세그먼트: Lottie · Lottie Kit · Motion · Buttons · Selection · Inputs · Progress · Feedback · Cards (9개, `MenuCatalog.UiAssetItems`)
+- **사용성 규칙** (모든 에셋 공통)
+  - 색은 `Background` / `Foreground` 로 바꿈. 마우스/누름 효과는 흰/검정 막(Overlay)을 덮는 방식이라 어떤 색에도 맞음
+  - 크기는 `Height` / `Padding` / `FontSize`, 비활성은 `IsEnabled=False`
+  - `Behaviors/AssetAssist.cs` 첨부 속성 (MaterialDesign 의 ButtonAssist 와 같은 방식):
+    `Icon`(앞 아이콘), `CornerRadius`, `Hint`(안내 문구 / 카드 설명), `IsBusy`(스피너 + 클릭 막기, 버튼 크기 유지)
+  - 표준 컨트롤의 모양만 바꿈 → 바인딩 / 키보드 / Command 그대로
+  - 입력칸은 MaterialDesign 스타일을 BasedOn → 지우기 버튼 · 떠오르는 안내 · 글자 수 · 오류 표시 그대로
+- 에셋 목록 (Style 키)
+  - Buttons: `GradientButton`(+Danger/Success/Dark) `TonalButton` `GhostButton` `LinkButton` `NeonButton` `GlassButton` `SoftButton` `ClayButton` `FillSweepButton` `ShineButton` `GradientIconButton` `PulseFab` `CopyButton` `ShakeOnClickButton` `ButtonGroupFrame/Item`
+  - Selection: `ModernSwitch` `ModernCheckBox`(체크가 그려짐) `ModernRadioButton` `ChoiceCard` `SegmentedList` `UnderlineTabs` `ChipToggle` `IconToggle` `SwatchList`
+  - Inputs: `RoundedTextBox` `PillSearchBox` `SoftFilledTextBox` `MemoTextBox` `RevealPasswordBox` `RoundedComboBox` `RoundedDatePicker` `RoundedTimePicker` `RoundedNumericUpDown` `UnderlineGlowTextBox`
+  - Progress: `ModernSlider` `GradientProgressBar`(IsIndeterminate 지원) `ThinProgressBar` `RingProgress`(값만큼 호 + %, `Converters/RingDashConverter`) `SpinnerRing` `DotsLoader` `BarsLoader`
+  - Feedback: `AlertInfo/Success/Warning/Error` `TagPill`(색 하나로 연한 바탕+진한 글자) `NumberBadge` `LiveBadge` `StatusDot*` `Avatar` `AvatarStack` `SkeletonBlock` `ModernToolTip` `KeyCap`
+  - Cards: `HoverLiftCard` `GlassCard` `GradientCard` `NeuCard` `KpiCard` `FeatureCard` `DashedDropArea`
+  - Motion: `AnimPulse` `AnimSpin` `AnimBounce` `AnimHeartbeat` `AnimFloat` `AnimWiggle` `AnimBlink` `AnimElasticHover` `AnimHoverLift` `AnimFadeInUp` `AnimSlideInLeft` `AnimPopIn`
+- ⚠️ 키 충돌 주의: 처음에 `StatCard`, `CountBadge` 가 기존 Dashboard 스타일(Themes/Cards.xaml)과 이름이 겹쳐 **Dashboard 가 열리지 않는** 문제가 있었음 → `KpiCard`, `NumberBadge` 로 변경. 새 키를 만들 때는 다른 Themes 파일과 겹치는지 확인할 것
+
+#### 2. Lottie
+- `tools/lottie/gen_fx.py` (Python) 로 컬러 애니메이션 28종 생성 → `Assets/Lottie/Fx/*.json`
+  - 로딩 6 · 피드백 7(성공/실패/경고/안내/좋아요/별점/축하) · 인터랙션 15(알림 종, 업로드, 다운로드, 동기화, 검색, 보내기, 삭제, 잠금 해제, 스위치, 신호, 충전, 입력 중, 출발, 모래시계, 체크리스트)
+  - 모양(el/rc/sh) + 칠/선 + 자르기(tm, 그려지는 효과) + 키프레임. **마지막 장면 = 완성된 모습**이 되도록 만듦 (한 번 재생 후 멈춰도 보이게)
+- `Core/LottieLibrary.cs`: 상태 3 + FX 28 + 메뉴 아이콘 39 = 70개 목록
+- `Themes/UiAssets/Lottie.xaml`: 파일 키 `{StaticResource Lottie.Fx.success_check}` + 부품
+  `LottieIconButton`(올리면 다시 재생) `LottieToggle`(켜질 때 한 번) `LottieEmptyState` `LottieBusyOverlay`(IsBusy 덮개) `LottieInlineStatus`
+- `LottieAssist.ReplayWhen` 추가: true 가 될 때마다 처음부터 다시 (AutoPlay + RepeatCount=0 과 같이 → 마지막 장면으로 쉬다가 다시)
+- 갤러리: 찾기 + 분류 + 크게 보기(한 번만 / 왕복 / 크기 / 배경 밝게·어둡게·테마색·체크무늬 / XAML 복사)
+- LottieSharp 2.4 에는 속도 조절이 없음 (RepeatCount, Repeat(Restart/Reverse), Play/Stop 만)
+
+#### 3. STL 샘플
+- `Data/SampleShapes.cs`: `Basic()` 10개 + `Parts()` 19개 (평기어, 육각 너트, 와셔, 플랜지, 볼 베어링, 코일 스프링, 나사 볼트, 엘보, L 브래킷, I 빔, 방열판, PCB, 서보 모터, 바퀴, 체인 고리, 손잡이, 깔때기, 단 축, 흡착 패드)
+  - 구멍 있는 판(너트/와셔/기어)은 `AddRing`: 바깥·안쪽 테두리 점 개수를 같게 해서 사각형으로 이음
+  - 스프링 / 나사산 / 체인은 경로를 따라 관(`AddTube`)
+- `Assets/3D/Basic`, `Assets/3D/Parts` 에 파일로도 저장 (업로드 대화상자에서 고를 수 있게, 출력 폴더로 복사). `cube_ascii.stl` 은 ASCII 형식 예시 (`ModelStore.WriteAsciiStl`)
+
+#### 4. 형상 관리 모듈 (Git · GitHub)
+구조 (날씨 / 주식과 같은 틀):
+| 파일 | 역할 |
+|---|---|
+| `Services/GitService.cs` | git.exe 를 Process 로 실행 · 결과 읽기. 한 번에 하나씩(lock), 네트워크 120초 / 그 외 30초 제한, `GIT_TERMINAL_PROMPT=0` |
+| `Core/GitUpdater.cs` | PeriodicUpdater 스레드: 1분마다 상태 → `GitState`. 작업은 `RunAsync(제목, git => ...)` 한곳에서 (바쁨 표시, 로그, 실패 토스트, 끝나면 새로고침) |
+| `ViewModels/GitQuickPanel.cs` + `MainWindow.xaml` | **상단 바 Git 칩** `[Git main ● 3 ↑1 ↓0]` → 빠른 창: 바뀐 파일, 메시지, [모두 커밋 + 올리기], 당겨오기 / 올리기 |
+| `ViewModels/GitViewModel.cs` + `Views/GitView.xaml` | 형상 관리 화면 (설정 탭 메뉴 "형상 관리" 로도 열림) |
+| `Themes/Git.xaml` | 칩, 빠른 창, 종류 칩, diff 색, 출력 창 |
+| `Models/GitModels.cs` | GitResult, GitStatusModel, GitFileChange, GitCommitInfo, GitBranchInfo, DiffLine |
+
+- 화면 탭: **변경 사항**(체크 = 스테이지, 차이 보기, 커밋 / 커밋+올리기, 변경 버리기) · **히스토리**(커밋 → 파일 → 차이, GitHub 에서 보기) · **브랜치**(바꾸기 / 만들기 / 원격 가져오기) · **연결 · 설정**(GitHub 주소, 작성자, 저장소 폴더, 버전 태그)
+- 저장소가 아니면 처음 연결 안내 (폴더 확인 → 저장소 만들기(git init -b main + .gitignore) → GitHub 연결)
+- 저장소 폴더: 설정 `Git.RepoPath`, 비우면 실행 파일 위쪽에서 `.git` → `.sln` 폴더를 자동으로 찾음 (= 솔루션 폴더)
+- **GitHub 로그인**: Git for Windows 의 Git Credential Manager 가 처음 push 때 창을 띄움. 앱은 비밀번호/토큰을 저장하지 않음. gh CLI 는 쓰지 않고 브라우저 링크(저장소, 커밋, Pull Request, 새 저장소)로 연결
+- Revision History 연동: [버전 정보 넣기] 로 커밋 메시지 채우기, [vX.Y.Z 태그 만들고 올리기]
+- 입력/수정 규칙과 같게, 저장소를 바꾸는 동작은 모두 로그인 필요
+- 솔루션 폴더에 `.gitignore` 추가 (bin / obj / .vs / *.user …)
+
+#### 확인
+- `dotnet build` 경고 0 / 오류 0
+- GitService 통합 테스트 36개 통과 (임시 저장소 + 로컬 bare 저장소를 GitHub 대신 사용): init, 한글/공백 경로, 첫 커밋 전 스테이지 해제, 여러 줄/따옴표 메시지, push -u, ahead/behind, fetch, 다른 PC 커밋 pull, 브랜치, 태그, 버리기
+- UI Assets 9구역 · 3D · Git 화면(4탭) · 메인 창 상단 칩 · 빠른 창을 화면 밖 창에 띄워 캡처 확인
+- 실제 GitHub 로의 push 는 사용자의 GitHub 저장소 / 로그인이 필요해서 아직 하지 않음
+
+#### 처음 GitHub 에 올리는 순서
+1. 앱 상단 Git 칩 → [저장소 만들고 GitHub 연결하기] → [저장소 만들기]
+2. github.com/new 에서 빈 저장소 생성 (README 없이) → 주소 복사
+3. [연결 · 설정] 탭: 주소 붙여넣기 → [연결], 작성자 이름/이메일 저장
+4. [변경 사항] 탭: [버전 정보 넣기] → [커밋 + 올리기] → GitHub 로그인 창에서 로그인
+5. (선택) [v0.2.0 태그 만들고 올리기]
+
+### 0.2.1 (2026-11-20)
+**문제**: GitHub 올리기 실패 — 로그: `git push -u origin "main" → error: src refspec main does not match any`
+- 원인: `git init` 후 **커밋이 0개**인 상태에서 [올리기]를 누름. 커밋이 없으면 `main` 브랜치도 실제로 없어서 push 할 것이 없음
+- 나머지는 정상이었음: 작성자(이름/이메일) 설정됨, Git Credential Manager 2.9 설치됨, 원격 `ThisIsDonghyeun/MyApp` 접속 OK(빈 저장소), 첫 커밋에 들어갈 파일 265개 중 bin/obj/.vs 0개
+- 수정
+  - `GitService.Push`: 올리기 직전 `rev-parse --verify HEAD` 로 커밋 유무 확인 → 없으면 한국어 안내 (화면 상태값이 아니라 git 에 직접 물어봄 → [커밋 + 올리기] 처럼 커밋 직후에도 정확)
+  - `GitService.Explain`: 자주 나는 git 오류(커밋 없음, 로그인 실패, 저장소 없음, 권한, 원격이 앞섬, 갈라짐, 인터넷, 작성자 없음, index.lock)를 "어떻게 하면 되는지" 로 바꿔 토스트와 출력 창에 표시
+  - 커밋이 없어서 실패하면 [변경 사항] 탭으로 이동
+- 회귀 테스트 6개 추가 (GitService 테스트 총 42개 통과)

@@ -1,0 +1,48 @@
+﻿<Application x:Class="MyApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- MaterialDesign 기본 테마. 실제 색은 설정 화면(settings.json) 값으로 시작할 때 덮어쓴다 -->
+                <materialDesign:BundledTheme BaseTheme="Light" PrimaryColor="DeepPurple" SecondaryColor="Purple" />
+                <ResourceDictionary Source="pack://application:,,,/MaterialDesignThemes.Wpf;component/Themes/MaterialDesign2.Defaults.xaml" />
+
+                <!-- 우리 디자인 (Themes 폴더). 앞에 있는 것을 뒤에서 참조하므로 순서 유지 -->
+                <ResourceDictionary Source="Themes/Colors.xaml" />
+                <ResourceDictionary Source="Themes/Converters.xaml" />
+                <ResourceDictionary Source="Themes/Animations.xaml" />
+                <ResourceDictionary Source="Themes/Typography.xaml" />
+                <ResourceDictionary Source="Themes/Buttons.xaml" />
+                <ResourceDictionary Source="Themes/Cards.xaml" />
+                <ResourceDictionary Source="Themes/ScrollBars.xaml" />
+                <!-- Inputs 는 Dialogs 보다 먼저: 팝업(로그인 등) 템플릿이 Inputs 의 스타일(PasswordInput)을 쓴다 -->
+                <ResourceDictionary Source="Themes/Inputs.xaml" />
+                <ResourceDictionary Source="Themes/Dialogs.xaml" />
+                <ResourceDictionary Source="Themes/Revision.xaml" />
+                <ResourceDictionary Source="Themes/Widgets.xaml" />
+                <ResourceDictionary Source="Themes/Shell.xaml" />
+                <ResourceDictionary Source="Themes/SideMenu.xaml" />
+                <ResourceDictionary Source="Themes/Glossary.xaml" />
+                <ResourceDictionary Source="Themes/Viewer3D.xaml" />
+                <!-- UI Assets: 직접 디자인한 에셋 (어느 화면에서든 Style 키로 사용). Showcase 는 카탈로그 화면 전용 틀 -->
+                <ResourceDictionary Source="Themes/UiAssets/Buttons.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Selection.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Inputs.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Progress.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Feedback.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Cards.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Motion.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Lottie.xaml" />
+                <ResourceDictionary Source="Themes/UiAssets/Showcase.xaml" />
+                <!-- 형상 관리 (Git). UI Assets 의 TagPill 등을 쓰므로 그 뒤에 -->
+                <ResourceDictionary Source="Themes/Git.xaml" />
+                <!-- 디자인 스타일 (Normal / Glassmorphism / Neumorphism / Claymorphism / Minimalism). 설정에서 고르면 ThemeService 가 이 줄을 바꿔 끼운다 -->
+                <ResourceDictionary Source="Themes/Styles/Glassmorphism.xaml" />
+                <ResourceDictionary Source="Themes/PageTemplates.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

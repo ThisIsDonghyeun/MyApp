@@ -1,0 +1,113 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"                    >
+
+    <!-- ── 맨 위 타이틀 바 ── -->
+    <!-- 앱 로고 (Assets/AppIcon.png) -->
+    <Style x:Key="TitleBarLogo" TargetType="Image">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="RenderOptions.BitmapScalingMode" Value="HighQuality" />
+    </Style>
+
+    <Style x:Key="TitleBarText" TargetType="TextBlock">
+        <Setter Property="Margin" Value="10,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Foreground}" />
+    </Style>
+
+    <!-- 타이틀 옆 버전 표시 (작은 둥근 칩) -->
+    <Style x:Key="VersionChip" TargetType="Button">
+        <Setter Property="Margin" Value="10,0,0,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chip" CornerRadius="10" Padding="9,2"
+                            Background="{DynamicResource MaterialDesign.Brush.Primary.Light}">
+                        <ContentPresenter TextElement.FontSize="11" TextElement.FontWeight="SemiBold"
+                                          TextElement.Foreground="{DynamicResource MaterialDesign.Brush.Primary.Light.Foreground}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chip" Property="Background" Value="{DynamicResource MaterialDesign.Brush.Secondary.Light}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 최소화/최대화/닫기 -->
+    <Style x:Key="TitleBarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignToolButton}">
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- ── 상단 바 (모양은 Themes/Glass.xaml 의 GlassTopBar) ── -->
+
+    <Style x:Key="TopBarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignToolForegroundButton}">
+        <Setter Property="Margin" Value="4,0" />
+    </Style>
+
+    <Style x:Key="TopBarIcon" TargetType="md:PackIcon">
+        <Setter Property="Width" Value="26" />
+        <Setter Property="Height" Value="26" />
+    </Style>
+
+    <!-- 로그인 상태 아이콘: 잠김(로그아웃) / 열림(로그인). DataContext = MainWindowViewModel -->
+    <Style x:Key="LoginStateIcon" TargetType="md:PackIcon" BasedOn="{StaticResource TopBarIcon}">
+        <Setter Property="Kind" Value="LockOutline" />
+        <Setter Property="ToolTip" Value="로그인 (입력 / 수정 / 삭제하려면 필요)" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Auth.IsLoggedIn}" Value="True">
+                <Setter Property="Kind" Value="LockOpenVariantOutline" />
+                <Setter Property="ToolTip" Value="로그인됨 (누르면 로그아웃)" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="TopBarTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="14,0,24,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="MaxWidth" Value="360" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- 둥근 검색창 -->
+    <Style x:Key="SearchBox" TargetType="md:ColorZone">
+        <Setter Property="Mode" Value="Standard" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="CornerRadius" Value="18" />
+        <Setter Property="md:ElevationAssist.Elevation" Value="Dp2" />
+    </Style>
+    <Style x:Key="SearchTextBox" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignTextBox}">
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="MinWidth" Value="260" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="md:TextFieldAssist.DecorationVisibility" Value="Hidden" />
+    </Style>
+
+    <!-- ── 디자인 스타일 공통 ──
+         상단 바 / 사이드 메뉴 바탕(ShellTopBar, ShellSidePanel)의 부모. 실제 모양은 Themes/Styles/<스타일>.xaml -->
+    <Style x:Key="ShellSurfaceBase" TargetType="ContentControl">
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+
+    <!-- 창 배경의 흐릿한 색 덩어리 (글래스모피즘에서만 보임: Shell.BackdropOpacity) -->
+    <Style x:Key="BackdropBlob" TargetType="Ellipse">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <BlurEffect Radius="160" KernelType="Gaussian" RenderingBias="Performance" />
+            </Setter.Value>
+        </Setter>
+    </Style></ResourceDictionary>

@@ -1,0 +1,75 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- 테마(Primary/Secondary)와 상관없이 고정으로 쓰는 색.
+         테마 색은 MaterialDesign 의 MaterialDesign.Brush.Primary 등을 DynamicResource 로 쓴다. -->
+
+    <!-- 글래스모피즘 기본값. 실행 중에는 ThemeService 가 테마 색으로 다시 만든다 -->
+    <SolidColorBrush x:Key="Glass.Tint" Color="#A6673AB7"/>
+    <SolidColorBrush x:Key="Glass.Item" Color="#F58D6BC9"/>
+    <SolidColorBrush x:Key="Glass.ItemHover" Color="#F28C2DB3"/>
+    <SolidColorBrush x:Key="Glass.Border" Color="#8CFFFFFF"/>
+    <LinearGradientBrush x:Key="Glass.Highlight" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#59FFFFFF" Offset="0"/>
+        <GradientStop Color="#08FFFFFF" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Backdrop.Blob1" Color="#66673AB7"/>
+    <SolidColorBrush x:Key="Backdrop.Blob2" Color="#559C27B0"/>
+    <SolidColorBrush x:Key="Backdrop.Blob3" Color="#4D8231B3"/>
+
+    <!-- 뉴모피즘 / 클레이모피즘 기본값 (실행 중에는 ThemeService 가 테마 색으로 다시 만든다) -->
+    <SolidColorBrush x:Key="Neu.Base" Color="#E6E9EF"/>
+    <SolidColorBrush x:Key="Neu.BaseHover" Color="#DCDCEF"/>
+    <Color x:Key="Neu.LightColor">White</Color>
+    <Color x:Key="Neu.DarkColor">#A3ACBD</Color>
+    <LinearGradientBrush x:Key="Neu.Edge" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="White" Offset="0"/>
+        <GradientStop Color="#A3ACBD" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Neu.Accent" Color="#673AB7"/>
+    <SolidColorBrush x:Key="Clay.Base" Color="#EFE9F7"/>
+    <SolidColorBrush x:Key="Clay.Fill" Color="#8E6BCB"/>
+    <SolidColorBrush x:Key="Clay.Item" Color="#A68BD8"/>
+    <SolidColorBrush x:Key="Clay.ItemHover" Color="#B565C4"/>
+    <Color x:Key="Clay.ShadowColor">#432677</Color>
+
+    <!-- UI Assets 카탈로그 기본값 (실행 중에는 ThemeService 가 Primary → Secondary 로 다시 만든다) -->
+    <LinearGradientBrush x:Key="Accent.Gradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#673AB7" Offset="0"/>
+        <GradientStop Color="#9C27B0" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Accent.GradientHover" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8561C5" Offset="0"/>
+        <GradientStop Color="#B052C0" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Accent.GradientHorizontal" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#673AB7" Offset="0"/>
+        <GradientStop Color="#9C27B0" Offset="1"/>
+    </LinearGradientBrush>
+    <Color x:Key="Accent.GlowColor">#673AB7</Color>
+    <Color x:Key="Accent.SecondaryColor">#9C27B0</Color>
+
+    <!-- 네온 (테마와 상관없이 고정) -->
+    <Color x:Key="Neon.Color">#00E5FF</Color>
+    <SolidColorBrush x:Key="Neon.Brush" Color="#00E5FF"/>
+    <SolidColorBrush x:Key="Neon.Background" Color="#0D1117"/>
+
+    <!-- 반투명 덮개 -->
+    <SolidColorBrush x:Key="DimOverlayBrush" Color="#66000000"/>      <!-- 저장 완료 팝업 뒤 -->
+    <SolidColorBrush x:Key="ViewerBackdropBrush" Color="#E6000000"/>  <!-- 이미지 뷰어 배경 -->
+    <SolidColorBrush x:Key="ViewerBarBrush" Color="#B0000000"/>       <!-- 이미지 뷰어 하단 바 -->
+    <SolidColorBrush x:Key="ViewerForegroundBrush" Color="White"/>
+
+    <!-- 주식 상승/하락 (한국식: 상승 빨강, 하락 파랑) -->
+    <SolidColorBrush x:Key="StockUpBrush" Color="#E53935"/>
+    <SolidColorBrush x:Key="StockDownBrush" Color="#1E88E5"/>
+
+    <!-- 메뉴 탭 빛 효과 -->
+    <Color x:Key="MenuSelectedGlowColor">BurlyWood</Color>
+    <Color x:Key="MenuHoverGlowColor">White</Color>
+
+    <!-- 모서리 둥글기 -->
+    <sys:Double x:Key="CardRadius">14</sys:Double>
+    <sys:Double x:Key="LargeCardRadius">16</sys:Double>
+    <CornerRadius x:Key="PillCornerRadius">16</CornerRadius>
+</ResourceDictionary>

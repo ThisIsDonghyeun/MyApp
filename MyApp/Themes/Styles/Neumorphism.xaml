@@ -1,0 +1,84 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- ── Neumorphism ──
+         바탕과 같은 색의 면이 살짝 튀어나온 느낌: 왼쪽 위 밝은 그림자 + 오른쪽 아래 어두운 그림자.
+         창 바탕도 같은 색(Neu.Base). 사이드 메뉴는 흰 아이콘이 보이도록 테마 색 면으로. (색: Neu.*) -->
+
+    <Thickness x:Key="Shell.PageMargin">0,90,240,0</Thickness>
+    <Thickness x:Key="Shell.SideMenuMargin">0,90,16,16</Thickness>
+    <sys:Double x:Key="Shell.BackdropOpacity">0</sys:Double>
+
+    <Style x:Key="ShellBackground" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource Neu.Base}" />
+    </Style>
+
+    <Style x:Key="ShellTopBar" TargetType="ContentControl" BasedOn="{StaticResource ShellSurfaceBase}">
+        <Setter Property="Height" Value="64" />
+        <Setter Property="Margin" Value="16,12,16,0" />
+        <Setter Property="Padding" Value="14,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <!-- 어두운 그림자 (오른쪽 아래) -->
+                        <Border CornerRadius="22" Background="{DynamicResource Neu.Base}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{DynamicResource Neu.DarkColor}" Direction="315" ShadowDepth="7" BlurRadius="18" Opacity="0.85" />
+                            </Border.Effect>
+                        </Border>
+                        <!-- 밝은 그림자 (왼쪽 위) -->
+                        <Border CornerRadius="22" Background="{DynamicResource Neu.Base}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{DynamicResource Neu.LightColor}" Direction="135" ShadowDepth="7" BlurRadius="18" Opacity="1" />
+                            </Border.Effect>
+                        </Border>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ShellSidePanel" TargetType="ContentControl" BasedOn="{StaticResource ShellSurfaceBase}">
+        <Setter Property="Width" Value="210" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border CornerRadius="24" Background="{DynamicResource Neu.Accent}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{DynamicResource Neu.DarkColor}" Direction="315" ShadowDepth="8" BlurRadius="20" Opacity="0.85" />
+                            </Border.Effect>
+                        </Border>
+                        <Border CornerRadius="24" Background="{DynamicResource Neu.Accent}">
+                            <Border.Effect>
+                                <DropShadowEffect Color="{DynamicResource Neu.LightColor}" Direction="135" ShadowDepth="8" BlurRadius="20" Opacity="1" />
+                            </Border.Effect>
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 서브 메뉴 버튼: 바탕색 면 + 밝은/어두운 가장자리 (Neu.Edge) -->
+    <Style x:Key="ShellMenuItemFrame" TargetType="Border" BasedOn="{StaticResource SideMenuItemFrameBase}">
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BorderThickness" Value="1.5" />
+        <Setter Property="Background" Value="{DynamicResource Neu.Base}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource Neu.Edge}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource Neu.BaseHover}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ShellMenuItemButton" TargetType="Button" BasedOn="{StaticResource SideMenuItemButtonBase}">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+    </Style>
+</ResourceDictionary>

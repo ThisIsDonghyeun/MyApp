@@ -1,0 +1,149 @@
+<UserControl x:Class="MyApp.Views.Model3DView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:h="http://helix-toolkit.org/wpf"
+             xmlns:lottie="clr-namespace:LottieSharp.WPF;assembly=LottieSharp"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             xmlns:models="clr-namespace:MyApp.Models"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:Model3DViewModel}"
+             d:DesignHeight="800" d:DesignWidth="1200">
+
+    <!-- 스타일: Themes/Viewer3D.xaml (3D 뷰어 전용), Themes/Cards.xaml, Themes/Buttons.xaml -->
+
+    <md:TransitioningContent OpeningEffect="{md:TransitionEffect Kind=FadeIn}">
+        <Grid Margin="28,24,16,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 제목 + 버튼 -->
+            <DockPanel Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TextButton}" Command="{Binding OpenEntriesCommand}" Margin="0,0,8,0"
+                            Visibility="{Binding HasTopic, Converter={StaticResource ShowIfHasValue}}">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="NotebookOutline" Style="{StaticResource ButtonLeadingIcon}"/>
+                            <TextBlock Text="3D 공부 기록"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PillOutlinedButton}" Command="{Binding AddSamplesCommand}" Margin="0,0,8,0"
+                            ToolTip="코드로 만든 기본 도형(MeshBuilder) + 샘플 부품을 목록에 넣습니다">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="ShapePlusOutline" Style="{StaticResource ButtonLeadingIcon}"/>
+                            <TextBlock Text="샘플 도형"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource PillButton}" Command="{Binding UploadCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="Upload" Style="{StaticResource ButtonLeadingIcon}"/>
+                            <TextBlock Text="STL 업로드"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Text="{Binding SubTitle}" Style="{StaticResource PageSubTitle}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 왼쪽: 모델 목록 -->
+                <md:Card Grid.Column="0" Style="{StaticResource PageCard}" Padding="10">
+                    <Grid>
+                        <ListBox Style="{StaticResource ModelFileList}" ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:Model3DFileModel}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource ModelRowDeleteButton}" ToolTip="삭제"
+                                                Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}">
+                                            <md:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                        </Button>
+                                        <Border Style="{StaticResource ModelFileIcon}">
+                                            <md:PackIcon Kind="CubeOutline" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource ListItemTitle}" FontSize="14"/>
+                                            <TextBlock Text="{Binding InfoText}" Style="{StaticResource CaptionText}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- 비어 있음 -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Visibility="{Binding IsEmpty, Converter={StaticResource ShowIfHasValue}}">
+                            <lottie:LottieAnimationView Style="{StaticResource LottieLoop}" Width="130" Height="130"
+                                                        ResourcePath="{StaticResource LottieEmpty}"/>
+                            <TextBlock Text="아직 모델이 없어요" Style="{StaticResource HintText}"/>
+                            <Button Content="샘플 도형 넣기" Style="{StaticResource TextButton}" Margin="0,10,0,0"
+                                    Command="{Binding AddSamplesCommand}"/>
+                        </StackPanel>
+                    </Grid>
+                </md:Card>
+
+                <!-- 오른쪽: 3D 화면. STL 파일을 끌어다 놓으면 업로드 -->
+                <md:Card Grid.Column="2" Style="{StaticResource PageCard}" Padding="0" ClipToBounds="True"
+                         AllowDrop="True" DragOver="Viewer_DragOver" Drop="Viewer_Drop">
+                    <Grid>
+                        <!-- 마우스: 오른쪽 드래그 회전, 가운데 드래그 이동, 휠 확대 (Helix 기본) -->
+                        <h:HelixViewport3D x:Name="Viewport" Style="{StaticResource ModelViewport}"
+                                           ShowCoordinateSystem="{Binding ShowAxes}">
+                            <h:DefaultLights/>
+                            <!-- Visual3D 는 DataContext 를 물려받지 않아 바인딩이 안 된다 → code-behind 에서 Content / Visible 을 넣는다 -->
+                            <ModelVisual3D x:Name="ModelHost"/>
+                            <h:GridLinesVisual3D x:Name="FloorGrid" Width="200" Length="200" MinorDistance="10" MajorDistance="50"
+                                                 Thickness="0.25" Fill="{StaticResource ViewerGridBrush}"/>
+                        </h:HelixViewport3D>
+
+                        <!-- 위: 색 / 바닥 / 축 / 맞춤 -->
+                        <Border Style="{StaticResource ViewerToolbar}">
+                            <StackPanel Orientation="Horizontal">
+                                <ListBox Style="{StaticResource ModelColorList}" ItemsSource="{Binding ColorOptions}"
+                                         SelectedItem="{Binding SelectedColor}"/>
+                                <Separator Style="{StaticResource ViewerToolbarSeparator}"/>
+                                <ToggleButton Style="{StaticResource ViewerToggle}" IsChecked="{Binding ShowGrid}" ToolTip="바닥 격자">
+                                    <md:PackIcon Kind="Grid"/>
+                                </ToggleButton>
+                                <ToggleButton Style="{StaticResource ViewerToggle}" IsChecked="{Binding ShowAxes}" ToolTip="좌표축">
+                                    <md:PackIcon Kind="AxisArrow"/>
+                                </ToggleButton>
+                                <Button Style="{StaticResource SmallIconButton}" Command="{Binding ZoomFitCommand}" ToolTip="모델에 맞춤">
+                                    <md:PackIcon Kind="FitToScreenOutline"/>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 아래: 모델 정보 -->
+                        <Border Style="{StaticResource ViewerInfoBar}"
+                                Visibility="{Binding ModelInfo, Converter={StaticResource ShowIfHasValue}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding SelectedFile.Name}" FontWeight="SemiBold" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding ModelInfo}" Opacity="0.75"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- 읽는 중 -->
+                        <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True"
+                                     Width="40" Height="40" Visibility="{Binding IsLoading, Converter={StaticResource ShowIfHasValue}}"/>
+
+                        <TextBlock Text="왼쪽에서 모델을 고르거나 STL 파일을 여기에 끌어다 놓으세요" Style="{StaticResource HintText}"
+                                   Visibility="{Binding CurrentModel, Converter={StaticResource ShowIfEmpty}}"/>
+                    </Grid>
+                </md:Card>
+            </Grid>
+        </Grid>
+    </md:TransitioningContent>
+</UserControl>

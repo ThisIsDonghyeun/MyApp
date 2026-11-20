@@ -1,0 +1,195 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+                    xmlns:models="clr-namespace:MyApp.Models">
+
+    <!-- 형상 관리 (Git): 상단 바 칩 + 빠른 창, Git 화면 (Views/GitView.xaml) -->
+
+    <SolidColorBrush x:Key="Git.CleanBrush" Color="#12B76A" />
+    <SolidColorBrush x:Key="Git.DirtyBrush" Color="#F79009" />
+    <SolidColorBrush x:Key="Git.OffBrush" Color="#98A2B3" />
+    <SolidColorBrush x:Key="Git.AddedBrush" Color="#12B76A" />
+    <SolidColorBrush x:Key="Git.RemovedBrush" Color="#F04438" />
+    <SolidColorBrush x:Key="Git.RenamedBrush" Color="#2F80ED" />
+    <SolidColorBrush x:Key="Git.AddedLine" Color="#2412B76A" />
+    <SolidColorBrush x:Key="Git.RemovedLine" Color="#24F04438" />
+    <SolidColorBrush x:Key="Git.HunkLine" Color="#142F80ED" />
+
+    <!-- ── 상단 바 칩: [가지 아이콘 브랜치  ● 바뀐 수  ↑↓] (DataContext = GitState) ── -->
+    <Style x:Key="GitChipButton" TargetType="Button">
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chip" CornerRadius="17" Padding="10,0,12,0" BorderThickness="1"
+                            BorderBrush="{DynamicResource MaterialDesign.Brush.Card.Border}" Background="{DynamicResource MaterialDesign.Brush.Card.Background}">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 칩 안의 상태 점: 깨끗함(초록) / 바뀜(주황) / 연결 안 됨(회색) -->
+    <Style x:Key="GitStateDot" TargetType="Ellipse">
+        <Setter Property="Width" Value="8" />
+        <Setter Property="Height" Value="8" />
+        <Setter Property="Margin" Value="8,0,4,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{StaticResource Git.CleanBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsDirty}" Value="True">
+                <Setter Property="Fill" Value="{StaticResource Git.DirtyBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsRepo}" Value="False">
+                <Setter Property="Fill" Value="{StaticResource Git.OffBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ── 빠른 창 (Popup) ── -->
+    <Style x:Key="GitQuickCard" TargetType="Border">
+        <Setter Property="Width" Value="360" />
+        <Setter Property="Margin" Value="10,0,10,14" />
+        <Setter Property="Padding" Value="18,14,18,16" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Card.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Card.Border}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesign.Brush.Foreground}" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.22" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 바뀐 종류 글자 칩 (수정 / 추가 / 삭제 / 이름 / 새 파일 / 충돌) -->
+    <Style x:Key="GitKindChip" TargetType="ContentControl" BasedOn="{StaticResource TagPill}">
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{StaticResource Git.DirtyBrush}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:GitChangeKind.Added}">
+                <Setter Property="Background" Value="{StaticResource Git.AddedBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:GitChangeKind.Untracked}">
+                <Setter Property="Background" Value="{StaticResource Git.AddedBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:GitChangeKind.Deleted}">
+                <Setter Property="Background" Value="{StaticResource Git.RemovedBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:GitChangeKind.Renamed}">
+                <Setter Property="Background" Value="{StaticResource Git.RenamedBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:GitChangeKind.Conflict}">
+                <Setter Property="Background" Value="#C11574" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ── Git 화면: 목록 ── -->
+    <Style x:Key="GitList" TargetType="ListBox" BasedOn="{StaticResource MaterialDesignListBox}">
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource MaterialDesignListBoxItem}">
+                    <Setter Property="Padding" Value="8,6" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 줄 오른쪽 버튼: 줄에 마우스를 올렸을 때만 보임 -->
+    <Style x:Key="GitRowAction" TargetType="Button" BasedOn="{StaticResource SmallIconButton}">
+        <Setter Property="Opacity" Value="0" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                <Setter Property="Opacity" Value="1" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 브랜치 / 태그 표시 (히스토리 줄) -->
+    <Style x:Key="GitRefPill" TargetType="ContentControl" BasedOn="{StaticResource TagPill}">
+        <Setter Property="Margin" Value="0,0,4,0" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding}" Value="main">
+                <Setter Property="Background" Value="{StaticResource Git.CleanBrush}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="GitHashChip" TargetType="Border">
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="6,1" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Separator.Background}" />
+        <Setter Property="TextElement.FontFamily" Value="Consolas" />
+        <Setter Property="TextElement.FontSize" Value="12" />
+    </Style>
+
+    <!-- ── 차이(diff) 보기: 줄 종류별 색 ── -->
+    <Style x:Key="DiffViewer" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Card.Border}" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Card.Background}" />
+        <Setter Property="TextElement.FontFamily" Value="Consolas, Malgun Gothic" />
+        <Setter Property="TextElement.FontSize" Value="12.5" />
+    </Style>
+    <Style x:Key="DiffLineRow" TargetType="Border">
+        <Setter Property="Padding" Value="12,1" />
+        <Setter Property="Background" Value="Transparent" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:DiffLineKind.Added}">
+                <Setter Property="Background" Value="{StaticResource Git.AddedLine}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:DiffLineKind.Removed}">
+                <Setter Property="Background" Value="{StaticResource Git.RemovedLine}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:DiffLineKind.Hunk}">
+                <Setter Property="Background" Value="{StaticResource Git.HunkLine}" />
+                <Setter Property="TextElement.Foreground" Value="{StaticResource Git.RenamedBrush}" />
+                <Setter Property="Margin" Value="0,6,0,2" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Kind}" Value="{x:Static models:DiffLineKind.Meta}">
+                <Setter Property="Opacity" Value="0.5" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- ── 출력 창 (마지막 git 명령) ── -->
+    <Style x:Key="GitConsole" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="Background" Value="#1B1D24" />
+        <Setter Property="TextElement.Foreground" Value="#D0D5DD" />
+        <Setter Property="TextElement.FontFamily" Value="Consolas, Malgun Gothic" />
+        <Setter Property="TextElement.FontSize" Value="12" />
+    </Style>
+
+    <!-- ── 처음 연결 안내 단계 (번호 원 + 내용) ── -->
+    <Style x:Key="GitStepNumber" TargetType="Border">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="CornerRadius" Value="15" />
+        <Setter Property="Margin" Value="0,0,14,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Background" Value="{DynamicResource Accent.Gradient}" />
+        <Setter Property="TextElement.Foreground" Value="White" />
+        <Setter Property="TextElement.FontWeight" Value="Bold" />
+    </Style>
+</ResourceDictionary>

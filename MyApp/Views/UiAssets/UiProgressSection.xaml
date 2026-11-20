@@ -1,0 +1,85 @@
+<UserControl x:Class="MyApp.Views.UiProgressSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UiAssetsViewModel}"
+             d:DesignHeight="900" d:DesignWidth="1100">
+
+    <!-- Progress. 정의: Themes/UiAssets/Progress.xaml
+         아래 샘플은 모두 같은 값(DemoProgress)에 연결되어 있어서 슬라이더를 움직이면 같이 바뀐다 -->
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource ThinScrollViewer}">
+        <StackPanel Margin="0,0,0,24">
+
+            <TextBlock Text="값 (슬라이더를 움직이면 아래가 같이 바뀜)" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="ModernSlider" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="두꺼운 홈 · 누른 곳으로 바로 이동 · Background 로 채움 색"
+                                        Tag='&lt;Slider Style="{StaticResource ModernSlider}" Minimum="0" Maximum="100"&#x0a;    Value="{Binding Volume}" /&gt;'>
+                    <StackPanel Width="250">
+                        <DockPanel Margin="0,0,0,6">
+                            <TextBlock DockPanel.Dock="Right" FontWeight="Bold" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"
+                                       Text="{Binding DemoProgress, StringFormat={}{0:0}%}"/>
+                            <TextBlock Text="진행률" Opacity="0.7"/>
+                        </DockPanel>
+                        <Slider Style="{StaticResource ModernSlider}" Minimum="0" Maximum="100" Value="{Binding DemoProgress}" Margin="0,0,0,14"/>
+                        <Slider Style="{StaticResource ModernSlider}" Minimum="0" Maximum="100" Value="35" Background="#12B76A"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="GradientProgressBar" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="값 / IsIndeterminate (끝을 모를 때)"
+                                        Tag='&lt;ProgressBar Style="{StaticResource GradientProgressBar}" Value="{Binding Percent}" /&gt;&#x0a;&lt;ProgressBar Style="{StaticResource ThinProgressBar}" IsIndeterminate="True" /&gt;'>
+                    <StackPanel Width="250">
+                        <ProgressBar Style="{StaticResource GradientProgressBar}" Value="{Binding DemoProgress}" Margin="0,0,0,16"/>
+                        <ProgressBar Style="{StaticResource GradientProgressBar}" Value="80" Background="#F79009" Margin="0,0,0,16"/>
+                        <ProgressBar Style="{StaticResource ThinProgressBar}" IsIndeterminate="True"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="RingProgress" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="원형 진행 + % · 크기 Width/Height, 두께 BorderThickness"
+                                        Tag='&lt;ProgressBar Style="{StaticResource RingProgress}" Value="{Binding Percent}" /&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <ProgressBar Style="{StaticResource RingProgress}" Value="{Binding DemoProgress}" Margin="0,0,18,0"/>
+                        <ProgressBar Style="{StaticResource RingProgress}" Value="92" Width="64" Height="64" BorderThickness="6" Background="#12B76A"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="기다리기 (값 없음)" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="SpinnerRing" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="Content 를 주면 가운데에"
+                                        Tag='&lt;ContentControl Style="{StaticResource SpinnerRing}" /&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <ContentControl Style="{StaticResource SpinnerRing}" Margin="0,0,24,0"/>
+                        <ContentControl Style="{StaticResource SpinnerRing}" Width="64" Height="64">
+                            <TextBlock Text="AI" FontWeight="Bold" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                        </ContentControl>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="DotsLoader" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="점 3개 · 줄 안 / 말풍선 안"
+                                        Tag='&lt;Control Style="{StaticResource DotsLoader}" /&gt;'>
+                    <StackPanel>
+                        <Control Style="{StaticResource DotsLoader}" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                        <Control Style="{StaticResource DotsLoader}" Foreground="#F04438" HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="BarsLoader" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="막대 4개 · 음성 / 데이터 수신"
+                                        Tag='&lt;Control Style="{StaticResource BarsLoader}" /&gt;'>
+                    <Control Style="{StaticResource BarsLoader}" Height="40"/>
+                </HeaderedContentControl>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

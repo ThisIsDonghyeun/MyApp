@@ -1,0 +1,44 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:MyApp.ViewModels"
+                    xmlns:views="clr-namespace:MyApp.Views">
+
+    <!-- 페이지 ViewModel ↔ View 연결.
+         MainWindow 의 CurrentPage 에 어떤 ViewModel 이 들어오면 어떤 화면을 그릴지 정한다.
+         새 페이지를 만들면 여기에 한 줄 추가. -->
+
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+        <views:DashboardView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:EntryListViewModel}">
+        <views:EntryListView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:EntryEditorViewModel}">
+        <views:EntryEditorView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+        <views:SettingsView />
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:RevisionHistoryViewModel}">
+        <views:RevisionHistoryView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MenuManageViewModel}">
+        <views:MenuManageView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GlossaryViewModel}">
+        <views:GlossaryView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:Model3DViewModel}">
+        <views:Model3DView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:UiAssetsViewModel}">
+        <views:UiAssetsView />
+    </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GitViewModel}">
+        <views:GitView />
+    </DataTemplate>
+</ResourceDictionary>

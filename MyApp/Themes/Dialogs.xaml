@@ -1,0 +1,276 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+                    xmlns:models="clr-namespace:MyApp.Models"
+                    xmlns:vm="clr-namespace:MyApp.ViewModels"
+                    xmlns:lottie="clr-namespace:LottieSharp.WPF;assembly=LottieSharp"
+                    xmlns:behaviors="clr-namespace:MyApp.Behaviors">
+
+    <!-- 확인/취소 팝업 (DialogService.ConfirmAsync 로 띄움) -->
+
+    <Style x:Key="DialogIconCircle" TargetType="Border">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+    </Style>
+
+    <Style x:Key="DialogTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="14,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="DialogMessage" TargetType="TextBlock">
+        <Setter Property="Margin" Value="0,16,0,0" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="Opacity" Value="0.8" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <DataTemplate DataType="{x:Type models:ConfirmDialogModel}">
+        <StackPanel Margin="28,24,24,18" Width="340">
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource DialogIconCircle}">
+                    <md:PackIcon Kind="{Binding Icon}" Width="24" Height="24"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MaterialDesign.Brush.Primary}" />
+                </Border>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource DialogTitle}" />
+            </StackPanel>
+
+            <TextBlock Text="{Binding Message}" Style="{StaticResource DialogMessage}" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                <Button Content="{Binding CancelText}" Style="{StaticResource TextButton}" IsCancel="True"
+                        Command="{x:Static md:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>False</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <Button Content="{Binding ConfirmText}" Style="{StaticResource PrimaryActionButton}" IsDefault="True" Margin="8,0,0,0"
+                        Command="{x:Static md:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+    <!-- 기록 이동 팝업 (그룹 → 항목 선택) -->
+    <DataTemplate DataType="{x:Type vm:MoveEntryDialogModel}">
+        <StackPanel Margin="28,24,24,18" Width="380">
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource DialogIconCircle}">
+                    <md:PackIcon Kind="FolderMoveOutline" Width="24" Height="24"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MaterialDesign.Brush.Primary}" />
+                </Border>
+                <TextBlock Text="기록 이동" Style="{StaticResource DialogTitle}" />
+            </StackPanel>
+
+            <TextBlock Style="{StaticResource DialogMessage}">
+                <Run Text="{Binding Entry.Title, Mode=OneWay}" FontWeight="SemiBold" />
+                <LineBreak />
+                <Run Text="현재 위치: " /><Run Text="{Binding Entry.TopicFullName, Mode=OneWay}" />
+            </TextBlock>
+
+            <ComboBox ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}" Margin="0,18,0,0"
+                      Style="{StaticResource MaterialDesignOutlinedComboBox}" md:HintAssist.Hint="옮길 그룹" />
+            <ComboBox ItemsSource="{Binding TopicsInGroup}" SelectedItem="{Binding SelectedTopic}" DisplayMemberPath="Name" Margin="0,12,0,0"
+                      Style="{StaticResource MaterialDesignOutlinedComboBox}" md:HintAssist.Hint="옮길 항목" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                <Button Content="취소" Style="{StaticResource TextButton}" IsCancel="True"
+                        Command="{x:Static md:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>False</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <Button Content="이동" Style="{StaticResource PrimaryActionButton}" Margin="8,0,0,0"
+                        IsEnabled="{Binding CanMove}"
+                        Command="{x:Static md:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+    <!-- 로그인 팝업 (비밀번호만). Enter 로 로그인 -->
+    <DataTemplate DataType="{x:Type vm:LoginDialogModel}">
+        <StackPanel Margin="28,24,24,18" Width="340" FocusManager.FocusedElement="{Binding ElementName=PasswordInput}">
+            <StackPanel Orientation="Horizontal">
+                <Border Style="{StaticResource DialogIconCircle}">
+                    <md:PackIcon Kind="LockOutline" Width="24" Height="24"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MaterialDesign.Brush.Primary}" />
+                </Border>
+                <TextBlock Text="로그인" Style="{StaticResource DialogTitle}" />
+            </StackPanel>
+
+            <TextBlock Text="기록 입력 / 수정 / 삭제는 로그인해야 할 수 있습니다." Style="{StaticResource DialogMessage}" />
+
+            <PasswordBox x:Name="PasswordInput" Style="{StaticResource PasswordInput}" Width="Auto" HorizontalAlignment="Stretch" Margin="0,16,0,0"
+                         md:HintAssist.Hint="비밀번호"
+                         md:PasswordBoxAssist.Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                <PasswordBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding LoginCommand}" />
+                </PasswordBox.InputBindings>
+            </PasswordBox>
+            <TextBlock Text="{Binding Message}" Margin="2,6,0,0" FontSize="12"
+                       Foreground="{DynamicResource MaterialDesign.Brush.ValidationError}" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="취소" Style="{StaticResource TextButton}" IsCancel="True"
+                        Command="{x:Static md:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>False</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <Button Content="로그인" Style="{StaticResource PrimaryActionButton}" Margin="8,0,0,0"
+                        Command="{Binding LoginCommand}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+<!-- ── 메뉴 아이콘(Lottie) 고르기 팝업 (LottieIconPickerModel) ── -->
+    <!-- 아이콘은 흰 선이라 메뉴와 같은 Primary 바탕 위에 보여준다 -->
+    <Style x:Key="IconPickTile" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,10,12" />
+        <Setter Property="Width" Value="76" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <ContentPresenter />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="IconPickFrame" TargetType="Border">
+        <Setter Property="Width" Value="60" />
+        <Setter Property="Height" Value="60" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BorderThickness" Value="3" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Secondary}" />
+                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Dark}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="IconPickLottie" TargetType="lottie:LottieAnimationView">
+        <Setter Property="Width" Value="38" />
+        <Setter Property="Height" Value="38" />
+        <Setter Property="AutoPlay" Value="False" />
+        <Setter Property="RepeatCount" Value="-1" />
+    </Style>
+    <Style x:Key="IconPickName" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Margin" Value="0,4,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Secondary}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+    <Style x:Key="IconPickCategory" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="2,6,0,8" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+    </Style>
+
+    <DataTemplate DataType="{x:Type vm:LottieIconPickerModel}">
+        <DockPanel Margin="26,22,22,16" Width="640">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                <Border Style="{StaticResource DialogIconCircle}">
+                    <md:PackIcon Kind="AnimationPlayOutline" Width="24" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource MaterialDesign.Brush.Primary}" />
+                </Border>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource DialogTitle}" />
+            </StackPanel>
+
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+                <Button DockPanel.Dock="Right" Content="적용" Style="{StaticResource PrimaryActionButton}" IsDefault="True" Margin="8,0,0,0"
+                        Command="{x:Static md:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>True</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <Button DockPanel.Dock="Right" Content="취소" Style="{StaticResource TextButton}" IsCancel="True"
+                        Command="{x:Static md:DialogHost.CloseDialogCommand}">
+                    <Button.CommandParameter>
+                        <sys:Boolean>False</sys:Boolean>
+                    </Button.CommandParameter>
+                </Button>
+                <TextBlock Text="{Binding SelectedText}" VerticalAlignment="Center" Opacity="0.7" />
+            </DockPanel>
+
+            <ScrollViewer Margin="0,14,0,0" MaxHeight="470" VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Groups}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type vm:LottieIconGroup}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Category}" Style="{StaticResource IconPickCategory}" />
+                                <ItemsControl ItemsSource="{Binding Icons}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:LottieIconChoice}">
+                                            <Button Style="{StaticResource IconPickTile}" ToolTip="{Binding Info.Name}" CommandParameter="{Binding}"
+                                                    Command="{Binding DataContext.ChooseCommand, RelativeSource={RelativeSource AncestorType=ScrollViewer}}">
+                                                <StackPanel>
+                                                    <Border Style="{StaticResource IconPickFrame}">
+                                                        <lottie:LottieAnimationView Style="{StaticResource IconPickLottie}" ResourcePath="{Binding Info.IconPath}"
+                                                                                    behaviors:LottieAssist.IsPlaying="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Info.Name}" Style="{StaticResource IconPickName}" />
+                                                </StackPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </DataTemplate>
+
+    <!-- 메뉴 관리 화면: 그룹 이름 왼쪽의 아이콘 버튼 (누르면 위 팝업) -->
+    <Style x:Key="GroupIconButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Margin" Value="0,0,10,0" />
+        <Setter Property="ToolTip" Value="메뉴 아이콘 고르기" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Frame" Width="40" Height="40" CornerRadius="12" Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Frame" Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Dark}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style x:Key="GroupIconLottie" TargetType="lottie:LottieAnimationView" BasedOn="{StaticResource IconPickLottie}">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+    </Style>
+</ResourceDictionary>

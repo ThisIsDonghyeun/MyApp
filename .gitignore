@@ -1,0 +1,15 @@
+# Visual Studio / .NET (MyApp 형상 관리)
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.cache
+[Dd]ebug/
+[Rr]elease/
+x64/
+TestResults/
+*.log
+
+# Python (tools/)
+__pycache__/

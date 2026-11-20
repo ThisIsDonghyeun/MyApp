@@ -1,0 +1,246 @@
+<UserControl x:Class="MyApp.Views.UiMotionSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UiAssetsViewModel}"
+             d:DesignHeight="900" d:DesignWidth="1100">
+
+    <!-- Motion: Lottie 없이 WPF Storyboard 만으로 만든 움직임.
+         위쪽: 재사용 Style (Themes/UiAssets/Motion.xaml) → 아무 요소에 Style 만 붙이면 됨
+         아래쪽: 여러 요소를 시간차(BeginTime)로 움직이는 조합 → 이 파일 안에 Storyboard 를 직접 적음 -->
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource ThinScrollViewer}">
+        <StackPanel Margin="0,0,0,24">
+
+            <TextBlock Text="계속 움직이기 (Loaded)" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="AnimPulse" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="숨쉬기 · 녹화 중 / 실시간"
+                                        Tag='&lt;Ellipse Style="{StaticResource AnimPulse}" Width="56" Height="56" Fill="..." /&gt;'>
+                    <Ellipse Style="{StaticResource AnimPulse}" Width="56" Height="56" Fill="{DynamicResource Accent.Gradient}"/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimSpin" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="회전 · 동기화 / 설정"
+                                        Tag='&lt;md:PackIcon Kind="Cog" Style="{StaticResource AnimSpin}" Width="56" Height="56" /&gt;'>
+                    <md:PackIcon Kind="Cog" Style="{StaticResource AnimSpin}" Width="56" Height="56" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimBounce" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="통통 (BounceEase) · 새 항목"
+                                        Tag='&lt;Ellipse Style="{StaticResource AnimBounce}" Width="34" Height="34" /&gt;'>
+                    <Grid Height="90" Width="80">
+                        <Ellipse Style="{StaticResource AnimBounce}" Width="34" Height="34" VerticalAlignment="Bottom" Margin="0,0,0,6"
+                                 Fill="{DynamicResource MaterialDesign.Brush.Secondary}"/>
+                        <Rectangle Height="3" VerticalAlignment="Bottom" RadiusX="1.5" RadiusY="1.5" Fill="{DynamicResource MaterialDesign.Brush.Separator.Background}"/>
+                    </Grid>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimHeartbeat" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="두근두근 (키 프레임 6개)"
+                                        Tag='&lt;md:PackIcon Kind="Heart" Style="{StaticResource AnimHeartbeat}" /&gt;'>
+                    <md:PackIcon Kind="Heart" Style="{StaticResource AnimHeartbeat}" Width="60" Height="60" Foreground="#E53935"/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimFloat" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="둥실둥실 · 일러스트 / 빈 화면"
+                                        Tag='&lt;Border Style="{StaticResource AnimFloat}" ... /&gt;'>
+                    <Border Style="{StaticResource AnimFloat}" Width="70" Height="70" CornerRadius="20" Background="{DynamicResource Accent.Gradient}">
+                        <Border.Effect>
+                            <DropShadowEffect Color="{DynamicResource Accent.GlowColor}" ShadowDepth="10" BlurRadius="20" Opacity="0.35"/>
+                        </Border.Effect>
+                        <md:PackIcon Kind="RocketLaunch" Width="34" Height="34" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimWiggle" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="흔들고 쉬기 · 알림 종"
+                                        Tag='&lt;md:PackIcon Kind="Bell" Style="{StaticResource AnimWiggle}" /&gt;'>
+                    <md:PackIcon Kind="BellRing" Style="{StaticResource AnimWiggle}" Width="54" Height="54" Foreground="#F59E0B"/>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimBlink" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="깜빡임 · 녹화 / 경고 / 커서"
+                                        Tag='&lt;Ellipse Style="{StaticResource AnimBlink}" ... /&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <Ellipse Style="{StaticResource AnimBlink}" Width="14" Height="14" Fill="#E53935" Margin="0,0,8,0"/>
+                        <TextBlock Text="REC 00:12" FontFamily="Consolas" FontWeight="Bold" FontSize="18" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="반응하기 (마우스 / 클릭)" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="AnimElasticHover" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="올리면 탱글 (ElasticEase)"
+                                        Tag='&lt;Border Style="{StaticResource AnimElasticHover}" ... /&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource AnimElasticHover}" Width="54" Height="54" CornerRadius="16" Margin="0,0,14,0"
+                                Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                            <md:PackIcon Kind="Star" Width="26" Height="26" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <Border Style="{StaticResource AnimElasticHover}" Width="54" Height="54" CornerRadius="27"
+                                Background="{DynamicResource MaterialDesign.Brush.Secondary}">
+                            <md:PackIcon Kind="ThumbUp" Width="24" Height="24" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimHoverLift" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="올리면 살짝 떠오름 · 타일"
+                                        Tag='&lt;Border Style="{StaticResource AnimHoverLift}" ... /&gt;'>
+                    <Border Style="{StaticResource AnimHoverLift}" Padding="18,12" CornerRadius="12" Background="{DynamicResource MaterialDesign.Brush.Primary.Light}">
+                        <TextBlock Text="마우스를 올려 보세요" Foreground="{DynamicResource MaterialDesign.Brush.Primary.Light.Foreground}"/>
+                    </Border>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimFadeInUp" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="떠오르며 나타남 · 클릭하면 다시"
+                                        Tag='&lt;Border Style="{StaticResource AnimFadeInUp}" ... /&gt;'>
+                    <Border Style="{StaticResource AnimFadeInUp}" Padding="18,12" CornerRadius="12" Background="{DynamicResource MaterialDesign.Brush.Primary.Light}">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="CheckCircle" Width="22" Height="22" Margin="0,0,8,0" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                            <TextBlock Text="저장했습니다" VerticalAlignment="Center" Foreground="{DynamicResource MaterialDesign.Brush.Primary.Light.Foreground}"/>
+                        </StackPanel>
+                    </Border>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimSlideInLeft" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="왼쪽에서 들어옴 · 클릭하면 다시"
+                                        Tag='&lt;Border Style="{StaticResource AnimSlideInLeft}" ... /&gt;'>
+                    <Border Style="{StaticResource AnimSlideInLeft}" Padding="14,10" CornerRadius="12" Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                            BorderThickness="1" BorderBrush="{DynamicResource MaterialDesign.Brush.Card.Border}" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="EmailOutline" Width="22" Height="22" Margin="0,0,8,0" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                            <TextBlock Text="새 메일 1통" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="AnimPopIn" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="튀어나오듯 등장 · 팝업 · 클릭하면 다시"
+                                        Tag='&lt;Border Style="{StaticResource AnimPopIn}" ... /&gt;'>
+                    <Border Style="{StaticResource AnimPopIn}" Width="120" Height="76" CornerRadius="16" Background="{DynamicResource Accent.Gradient}" Cursor="Hand">
+                        <TextBlock Text="완료!" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="여러 요소 조합 (BeginTime 시간차)" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="Ripple · 물결" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="같은 원 3개를 0.6초씩 늦게"
+                                        Tag='&lt;!-- 같은 원 3개, BeginTime 0 / 0.6 / 1.2초 --&gt;&#x0a;&lt;Storyboard RepeatBehavior="Forever" BeginTime="0:0:0.6"&gt;&#x0a;    &lt;DoubleAnimation Storyboard.TargetName="Wave2"&#x0a;        Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)"&#x0a;        From="0.3" To="1" Duration="0:0:1.8" /&gt;'>
+                    <Grid Width="110" Height="110">
+                        <Grid.Triggers>
+                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever" Duration="0:0:1.8">
+                                        <DoubleAnimation Storyboard.TargetName="Wave1" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.3" To="1" Duration="0:0:1.8"/>
+                                        <DoubleAnimation Storyboard.TargetName="Wave1" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.3" To="1" Duration="0:0:1.8"/>
+                                        <DoubleAnimation Storyboard.TargetName="Wave1" Storyboard.TargetProperty="Opacity" From="0.8" To="0" Duration="0:0:1.8"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever" Duration="0:0:1.8" BeginTime="0:0:0.6">
+                                        <DoubleAnimation Storyboard.TargetName="Wave2" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.3" To="1" Duration="0:0:1.8"/>
+                                        <DoubleAnimation Storyboard.TargetName="Wave2" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.3" To="1" Duration="0:0:1.8"/>
+                                        <DoubleAnimation Storyboard.TargetName="Wave2" Storyboard.TargetProperty="Opacity" From="0.8" To="0" Duration="0:0:1.8"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                                <BeginStoryboard>
+                                    <Storyboard RepeatBehavior="Forever" Duration="0:0:1.8" BeginTime="0:0:1.2">
+                                        <DoubleAnimation Storyboard.TargetName="Wave3" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" From="0.3" To="1" Duration="0:0:1.8"/>
+                                        <DoubleAnimation Storyboard.TargetName="Wave3" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" From="0.3" To="1" Duration="0:0:1.8"/>
+                                        <DoubleAnimation Storyboard.TargetName="Wave3" Storyboard.TargetProperty="Opacity" From="0.8" To="0" Duration="0:0:1.8"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Grid.Triggers>
+                        <Ellipse x:Name="Wave1" StrokeThickness="3" Stroke="{DynamicResource MaterialDesign.Brush.Primary}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="Wave2" StrokeThickness="3" Stroke="{DynamicResource MaterialDesign.Brush.Primary}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse x:Name="Wave3" StrokeThickness="3" Stroke="{DynamicResource MaterialDesign.Brush.Primary}" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse Width="26" Height="26" Fill="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                    </Grid>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="Typing · 입력 중" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="같은 키 프레임 + 0.15초 시간차"
+                                        Tag='&lt;DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot2" BeginTime="0:0:0.15"&#x0a;    Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)"&gt;'>
+                    <Border Padding="18,14" CornerRadius="18,18,18,4" Background="{DynamicResource MaterialDesign.Brush.Separator.Background}">
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel.Triggers>
+                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard RepeatBehavior="Forever" Duration="0:0:1.2">
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot1" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.25" Value="-7"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="0"/>
+                                            </DoubleAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot2" BeginTime="0:0:0.15" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.25" Value="-7"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="0"/>
+                                            </DoubleAnimationUsingKeyFrames>
+                                            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Dot3" BeginTime="0:0:0.3" Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)">
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="0"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.25" Value="-7"/>
+                                                <EasingDoubleKeyFrame KeyTime="0:0:0.5" Value="0"/>
+                                            </DoubleAnimationUsingKeyFrames>
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </StackPanel.Triggers>
+                            <Ellipse x:Name="Dot1" Width="9" Height="9" Margin="3,0" Fill="{DynamicResource MaterialDesign.Brush.Primary}">
+                                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="Dot2" Width="9" Height="9" Margin="3,0" Fill="{DynamicResource MaterialDesign.Brush.Primary}">
+                                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                            </Ellipse>
+                            <Ellipse x:Name="Dot3" Width="9" Height="9" Margin="3,0" Fill="{DynamicResource MaterialDesign.Brush.Primary}">
+                                <Ellipse.RenderTransform><TranslateTransform/></Ellipse.RenderTransform>
+                            </Ellipse>
+                        </StackPanel>
+                    </Border>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="Gradient Flow · 흐르는 색" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="반복 그라데이션(Repeat)을 옆으로 이동"
+                                        Tag='&lt;DoubleAnimation Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"&#x0a;    From="0" To="1" Duration="0:0:3" RepeatBehavior="Forever" /&gt;'>
+                    <Border Width="230" Height="70" CornerRadius="16">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5" SpreadMethod="Repeat">
+                                <LinearGradientBrush.RelativeTransform>
+                                    <TranslateTransform/>
+                                </LinearGradientBrush.RelativeTransform>
+                                <GradientStop Color="#FF6A88" Offset="0"/>
+                                <GradientStop Color="#8E54E9" Offset="0.33"/>
+                                <GradientStop Color="#4776E6" Offset="0.66"/>
+                                <GradientStop Color="#FF6A88" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Triggers>
+                            <EventTrigger RoutedEvent="FrameworkElement.Loaded">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(Border.Background).(Brush.RelativeTransform).(TranslateTransform.X)"
+                                                         From="0" To="1" Duration="0:0:3" RepeatBehavior="Forever"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </Border.Triggers>
+                        <TextBlock Text="NEW ARRIVAL" Foreground="White" FontWeight="Bold" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="Orbit · 궤도" Style="{StaticResource ShowcaseCard}" ui:AssetAssist.Hint="점을 가장자리에 둔 Grid 를 통째로 회전"
+                                        Tag='&lt;Grid Style="{StaticResource AnimSpin}" Width="100" Height="100"&gt;&#x0a;    &lt;Ellipse Width="14" Height="14" VerticalAlignment="Top" /&gt;&#x0a;&lt;/Grid&gt;'>
+                    <Grid Width="100" Height="100">
+                        <Ellipse StrokeThickness="1.5" StrokeDashArray="3 3" Stroke="{DynamicResource MaterialDesign.Brush.Separator.Background}" Margin="7"/>
+                        <md:PackIcon Kind="Earth" Width="38" Height="38" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                        <Grid Style="{StaticResource AnimSpin}">
+                            <Ellipse Width="14" Height="14" VerticalAlignment="Top" Fill="{DynamicResource MaterialDesign.Brush.Secondary}"/>
+                        </Grid>
+                    </Grid>
+                </HeaderedContentControl>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

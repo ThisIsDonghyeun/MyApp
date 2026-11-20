@@ -1,0 +1,220 @@
+<UserControl x:Class="MyApp.Views.GlossaryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:lottie="clr-namespace:LottieSharp.WPF;assembly=LottieSharp"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:GlossaryViewModel}"
+             d:DesignHeight="800" d:DesignWidth="1200">
+
+    <!-- 스타일: Themes/Glossary.xaml (용어 사전 전용), Themes/Cards.xaml, Themes/Buttons.xaml -->
+
+    <md:TransitioningContent OpeningEffect="{md:TransitionEffect Kind=FadeIn}">
+        <Grid Margin="28,24,16,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 제목 -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,18">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+                    <Border Style="{StaticResource GlossarySpaceBadge}">
+                        <TextBlock Text="업무 용어"/>
+                    </Border>
+                </StackPanel>
+                <TextBlock Text="{Binding SubTitle}" Style="{StaticResource PageSubTitle}"/>
+            </StackPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="420"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 왼쪽: 찾기 + 색인 + 목록 -->
+                <md:Card Grid.Column="0" Style="{StaticResource PageCard}" Padding="18,16,10,10">
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Top" Style="{StaticResource GlossaryFilterBox}" Margin="0,0,8,12"
+                                 Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}"
+                                 md:HintAssist.Hint="용어 · 설명 찾기 (초성 가능: ㅇㄷㅇㅌ)"/>
+
+                        <!-- 카테고리 칩 (전체 / 카테고리들 / 미분류) -->
+                        <DockPanel DockPanel.Dock="Top">
+                            <md:PackIcon Kind="TagOutline" Style="{StaticResource GlossaryChipRowIcon}" ToolTip="카테고리"/>
+                            <ListBox Style="{StaticResource GlossaryCategoryList}"
+                                     ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
+                        </DockPanel>
+
+                        <!-- 색인 칩 (전체 / ㄱ ~ ㅎ / A ~ Z) -->
+                        <DockPanel DockPanel.Dock="Top">
+                            <md:PackIcon Kind="SortAlphabeticalAscending" Style="{StaticResource GlossaryChipRowIcon}" ToolTip="색인"/>
+                            <ListBox Style="{StaticResource GlossaryIndexList}"
+                                     ItemsSource="{Binding Indexes}" SelectedItem="{Binding SelectedIndex}"/>
+                        </DockPanel>
+
+                        <Grid DockPanel.Dock="Top" Margin="14,0,8,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="220"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="용어" Style="{StaticResource TermColumnHeader}"/>
+                            <TextBlock Grid.Column="1" Text="설명" Style="{StaticResource TermColumnHeader}"/>
+                        </Grid>
+                        <Separator DockPanel.Dock="Top" Margin="0,0,8,6"/>
+
+                        <Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,8,0">
+                                <ItemsControl ItemsSource="{Binding Terms}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type vm:TermRow}">
+                                            <Border Style="{StaticResource TermRowFrame}">
+                                                <Grid>
+                                                    <!-- 보기 -->
+                                                    <Grid Visibility="{Binding IsEditing, Converter={StaticResource ShowIfEmpty}}">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="206"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Model.Term}" Style="{StaticResource TermKeyText}"/>
+                                                            <Border Style="{StaticResource TermCategoryChip}">
+                                                                <TextBlock Text="{Binding Model.CategoryText}"/>
+                                                            </Border>
+                                                        </StackPanel>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Model.Meaning}" Style="{StaticResource TermValueText}"/>
+                                                        <StackPanel Grid.Column="2" Style="{StaticResource TermRowActions}">
+                                                            <Button Style="{StaticResource SmallIconButton}" ToolTip="복사 (용어 : 설명)"
+                                                                    Command="{Binding DataContext.CopyTermCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <md:PackIcon Kind="ContentCopy" Width="16" Height="16"/>
+                                                            </Button>
+                                                            <Button Style="{StaticResource SmallIconButton}" ToolTip="수정"
+                                                                    Command="{Binding DataContext.BeginEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <md:PackIcon Kind="PencilOutline" Width="18" Height="18"/>
+                                                            </Button>
+                                                            <Button Style="{StaticResource SmallIconButton}" ToolTip="삭제"
+                                                                    Command="{Binding DataContext.DeleteTermCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <md:PackIcon Kind="DeleteOutline" Width="18" Height="18"/>
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+
+                                                    <!-- 바로 수정 (Enter 저장, Esc 취소) -->
+                                                    <Grid Visibility="{Binding IsEditing, Converter={StaticResource ShowIfHasValue}}">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="206"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <Grid.InputBindings>
+                                                            <KeyBinding Key="Enter" CommandParameter="{Binding}"
+                                                                        Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                            <KeyBinding Key="Escape" CommandParameter="{Binding}"
+                                                                        Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                                        </Grid.InputBindings>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBox Text="{Binding EditTerm, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TermEditBox}"
+                                                                     md:HintAssist.Hint="용어"/>
+                                                            <ComboBox Style="{StaticResource TermEditCategoryBox}"
+                                                                      ItemsSource="{Binding DataContext.CategoryNames, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                      Text="{Binding EditCategory, UpdateSourceTrigger=PropertyChanged}"
+                                                                      md:HintAssist.Hint="카테고리 (비우면 미분류)"/>
+                                                        </StackPanel>
+                                                        <TextBox Grid.Column="1" Text="{Binding EditMeaning, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TermEditBox}"
+                                                                 md:HintAssist.Hint="설명"/>
+                                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <Button Style="{StaticResource SmallIconButton}" ToolTip="저장 (Enter)"
+                                                                    Command="{Binding DataContext.SaveEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <md:PackIcon Kind="Check"/>
+                                                            </Button>
+                                                            <Button Style="{StaticResource SmallIconButton}" ToolTip="취소 (Esc)"
+                                                                    Command="{Binding DataContext.CancelEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                    CommandParameter="{Binding}">
+                                                                <md:PackIcon Kind="Close"/>
+                                                            </Button>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        Visibility="{Binding IsEmpty, Converter={StaticResource ShowIfHasValue}}">
+                                <lottie:LottieAnimationView Style="{StaticResource LottieLoop}" Width="150" Height="150"
+                                                            ResourcePath="{StaticResource LottieEmpty}"/>
+                                <TextBlock Text="해당하는 용어가 없어요" Style="{StaticResource HintText}"/>
+                                <Button Content="찾기 지우기" Style="{StaticResource TextButton}" Margin="0,10,0,0"
+                                        Command="{Binding ClearFilterCommand}"/>
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </md:Card>
+
+                <!-- 오른쪽: 여러 개 한 번에 등록 -->
+                <md:Card Grid.Column="2" Style="{StaticResource PageCard}" Padding="22,16,22,18">
+                    <DockPanel DataContext="{Binding Bulk}">
+                        <TextBlock DockPanel.Dock="Top" Text="여러 개 한 번에 등록" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource BulkFormatHint}"
+                                   Text="한 줄에 하나씩 '용어 = 설명'. 구분은 = : Tab 모두 가능하고, 엑셀에서 두 칸을 복사해 붙여넣어도 됩니다. 이미 있는 용어는 설명을 덮어씁니다."/>
+                        <!-- 이번에 등록하는 용어 전체의 카테고리. 목록에서 고르거나 새 이름을 직접 입력 -->
+                        <ComboBox DockPanel.Dock="Top" Style="{StaticResource GlossaryCategoryBox}"
+                                  ItemsSource="{Binding DataContext.CategoryNames, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}"
+                                  md:HintAssist.Hint="카테고리 (고르거나 새로 입력 · 비우면 미분류)"/>
+                        <TextBox DockPanel.Dock="Top" Style="{StaticResource BulkTermInput}"
+                                 Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                                 md:HintAssist.Hint="PLC = 설비 제어용 컨트롤러&#x0a;HMI : 작업자 조작 화면&#x0a;UPH&#x09;시간당 생산량 (엑셀 붙여넣기)"/>
+
+                        <!-- 아래: 요약 + 버튼 -->
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource PillButton}" Content="{Binding RegisterText}"
+                                    Command="{Binding DataContext.RegisterBulkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="지우기" Margin="0,0,6,0"
+                                    Command="{Binding ClearCommand}"/>
+                            <TextBlock Text="{Binding SummaryText}" Style="{StaticResource CaptionText}" FontSize="12" VerticalAlignment="Center"/>
+                        </DockPanel>
+
+                        <!-- 미리보기 -->
+                        <Grid Margin="0,14,0,0">
+                            <DockPanel Visibility="{Binding HasLines, Converter={StaticResource ShowIfHasValue}}">
+                                <TextBlock DockPanel.Dock="Top" Text="미리보기" Style="{StaticResource TermColumnHeader}" Margin="0,0,0,6"/>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsControl ItemsSource="{Binding Lines}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:BulkTermLine}">
+                                                <DockPanel Style="{StaticResource BulkPreviewRow}">
+                                                    <TextBlock Text="{Binding LineNo}" Style="{StaticResource BulkLineNo}"/>
+                                                    <Border Style="{StaticResource BulkStatusChip}">
+                                                        <TextBlock Text="{Binding StatusText}" HorizontalAlignment="Center"/>
+                                                    </Border>
+                                                    <TextBlock Text="{Binding Term}" FontWeight="SemiBold" Width="110" Margin="0,0,8,0"
+                                                               TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding MeaningText}" Opacity="0.75" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+                            <TextBlock Text="붙여넣으면 여기에 등록될 내용이 미리 보입니다" Style="{StaticResource HintText}" FontSize="12"
+                                       Visibility="{Binding HasLines, Converter={StaticResource ShowIfEmpty}}"/>
+                        </Grid>
+                    </DockPanel>
+                </md:Card>
+            </Grid>
+        </Grid>
+    </md:TransitioningContent>
+</UserControl>

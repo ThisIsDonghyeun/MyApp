@@ -1,0 +1,166 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib"
+                    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+                    xmlns:lottie="clr-namespace:LottieSharp.WPF;assembly=LottieSharp"
+                    xmlns:behaviors="clr-namespace:MyApp.Behaviors"
+                    xmlns:ui="clr-namespace:MyApp.Behaviors">
+
+    <!--  UI Assets · Lottie
+          1) 파일 키: ResourcePath="{StaticResource Lottie.Fx.success_check}"  (기본 3개는 Themes/Animations.xaml 의 LottieLoading / LottieEmpty / LottieSuccess)
+          2) 바로 쓰는 부품: Tag 에 Lottie 경로(또는 위 키)를 넣는다
+             LottieIconButton   마우스를 올리면 재생되는 아이콘 버튼
+             LottieToggle       켜질 때 한 번 재생 (좋아요, 즐겨찾기)
+             LottieEmptyState   비어 있음 안내 (제목 = ui:AssetAssist.Hint, 아래 Content)
+             LottieBusyOverlay  ui:AssetAssist.IsBusy 가 true 면 내용 위에 로딩 덮개
+             LottieInlineStatus 한 줄 상태 (아이콘 애니메이션 + 글자) -->
+
+    <!-- ── 1) 파일 키 (tools/lottie/gen_fx.py 로 만든 Assets/Lottie/Fx) ── -->
+    <sys:String x:Key="Lottie.Fx.bars_wave">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/bars_wave.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.battery_charge">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/battery_charge.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.bell_ring">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/bell_ring.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.chat_typing">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/chat_typing.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.checklist">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/checklist.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.confetti">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/confetti.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.dots_bounce">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/dots_bounce.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.download_tray">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/download_tray.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.error_cross">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/error_cross.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.heart_like">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/heart_like.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.hourglass">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/hourglass.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.info_bubble">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/info_bubble.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.lock_unlock">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/lock_unlock.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.orbit_dots">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/orbit_dots.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.paper_plane">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/paper_plane.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.progress_done">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/progress_done.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.pulse_ring">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/pulse_ring.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.rocket_launch">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/rocket_launch.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.search_scan">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/search_scan.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.spinner_arc">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/spinner_arc.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.star_rating">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/star_rating.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.success_check">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/success_check.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.sync_rotate">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/sync_rotate.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.toggle_switch">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/toggle_switch.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.trash_delete">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/trash_delete.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.upload_cloud">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/upload_cloud.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.warning_alert">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/warning_alert.json</sys:String>
+    <sys:String x:Key="Lottie.Fx.wifi_signal">pack://application:,,,/MyApp;component/Assets/Lottie/Fx/wifi_signal.json</sys:String>
+
+    <!-- ── 2) 마우스를 올리면 재생되는 아이콘 버튼 (Tag = 경로) ── -->
+    <Style x:Key="LottieIconButton" TargetType="Button">
+        <Setter Property="Width" Value="52" />
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Border x:Name="Halo" CornerRadius="14" Background="{TemplateBinding Background}" Opacity="0" />
+                        <!-- 한 번 재생 후 마지막 장면으로 쉬고, 마우스를 올릴 때마다 다시 -->
+                        <lottie:LottieAnimationView Margin="8" AutoPlay="True" RepeatCount="0"
+                                                    ResourcePath="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                                    behaviors:LottieAssist.ReplayWhen="{Binding IsMouseOver, RelativeSource={RelativeSource TemplatedParent}}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Halo" Property="Opacity" Value="0.1" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Halo" Property="Opacity" Value="0.2" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── 켜질 때 한 번 재생하는 토글 (Tag = 경로, Content 를 주면 오른쪽 글자) ── -->
+    <Style x:Key="LottieToggle" TargetType="ToggleButton">
+        <Setter Property="Height" Value="52" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToggleButton">
+                    <StackPanel Orientation="Horizontal" Background="Transparent">
+                        <Grid Width="{Binding ActualHeight, RelativeSource={RelativeSource TemplatedParent}}">
+                            <!-- 꺼져 있을 때: 마지막 장면을 흐리게 / 켜질 때: 처음부터 한 번 재생 -->
+                            <lottie:LottieAnimationView x:Name="Anim" AutoPlay="True" RepeatCount="0" Opacity="0.3"
+                                                        ResourcePath="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                                        behaviors:LottieAssist.ReplayWhen="{Binding IsChecked, RelativeSource={RelativeSource TemplatedParent}}" />
+                        </Grid>
+                        <ContentPresenter Margin="4,0,0,0" VerticalAlignment="Center"
+                                          Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ShowIfHasValue}}" />
+                    </StackPanel>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Anim" Property="Opacity" Value="1" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── 비어 있음 안내: Tag = 다른 애니메이션(없으면 기본 empty), ui:AssetAssist.Hint = 제목, Content = 설명이나 버튼 ── -->
+    <Style x:Key="LottieEmptyState" TargetType="ContentControl">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <StackPanel>
+                        <lottie:LottieAnimationView Style="{StaticResource LottieLoop}" Width="140" Height="140"
+                                                    ResourcePath="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={StaticResource LottieEmpty}}" />
+                        <TextBlock Text="{TemplateBinding ui:AssetAssist.Hint}" HorizontalAlignment="Center" FontSize="16" FontWeight="SemiBold" Margin="0,4,0,4" />
+                        <ContentPresenter HorizontalAlignment="Center" TextElement.FontSize="13" Opacity="0.75" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── 처리 중 덮개: ui:AssetAssist.IsBusy="{Binding IsLoading}" 이면 내용 위에 반투명 + 로딩 애니메이션 (Tag 로 바꿀 수 있음) ── -->
+    <Style x:Key="LottieBusyOverlay" TargetType="ContentControl">
+        <Setter Property="Tag" Value="{StaticResource Lottie.Fx.spinner_arc}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <ContentPresenter />
+                        <Border x:Name="Cover" Visibility="Collapsed" CornerRadius="12" Background="{DynamicResource MaterialDesign.Brush.Card.Background}" Opacity="0.85" />
+                        <lottie:LottieAnimationView x:Name="Anim" Width="72" Height="72" AutoPlay="False" RepeatCount="-1" Visibility="Collapsed"
+                                                    ResourcePath="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                                    behaviors:LottieAssist.IsPlaying="{Binding (ui:AssetAssist.IsBusy), RelativeSource={RelativeSource TemplatedParent}}" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="ui:AssetAssist.IsBusy" Value="True">
+                            <Setter TargetName="Cover" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="Anim" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- ── 한 줄 상태: [작은 애니메이션] 글자. Tag = 경로 (나타날 때 한 번 재생) ── -->
+    <Style x:Key="LottieInlineStatus" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border CornerRadius="12" Padding="6,4,14,4" Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                            BorderThickness="1" BorderBrush="{DynamicResource MaterialDesign.Brush.Card.Border}">
+                        <StackPanel Orientation="Horizontal">
+                            <lottie:LottieAnimationView Width="34" Height="34" AutoPlay="True" RepeatCount="0" Margin="0,0,6,0"
+                                                        ResourcePath="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                            <ContentPresenter VerticalAlignment="Center" TextElement.FontWeight="SemiBold" />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

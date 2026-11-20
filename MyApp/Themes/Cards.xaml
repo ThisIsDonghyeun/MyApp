@@ -1,0 +1,120 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"                    >
+
+    <!-- 페이지의 기본 카드 (목록, 상세) -->
+    <Style x:Key="PageCard" TargetType="md:Card">
+        <Setter Property="UniformCornerRadius" Value="{StaticResource CardRadius}" />
+        <Setter Property="md:ElevationAssist.Elevation" Value="Dp2" />
+    </Style>
+
+    <!-- 입력 폼 카드 (등록, 설정) -->
+    <Style x:Key="FormCard" TargetType="md:Card" BasedOn="{StaticResource PageCard}">
+        <Setter Property="UniformCornerRadius" Value="{StaticResource LargeCardRadius}" />
+        <Setter Property="Padding" Value="28,8,28,24" />
+        <Setter Property="Margin" Value="0,20,0,0" />
+    </Style>
+
+    <!-- 대시보드 상단 요약 숫자 카드 -->
+    <Style x:Key="StatCard" TargetType="md:Card" BasedOn="{StaticResource PageCard}">
+        <Setter Property="Width" Value="180" />
+        <Setter Property="Margin" Value="0,0,16,0" />
+        <Setter Property="Padding" Value="18,14" />
+    </Style>
+    <Style x:Key="StatIcon" TargetType="md:PackIcon">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+    </Style>
+
+    <!-- 대시보드 편집 바 -->
+    <Style x:Key="EditBarCard" TargetType="md:Card">
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="UniformCornerRadius" Value="12" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+    </Style>
+
+    <!-- 대시보드 위젯 카드: 마우스를 올리면 살짝 떠오름 -->
+    <Style x:Key="WidgetCard" TargetType="md:Card">
+        <Setter Property="Height" Value="240" />
+        <Setter Property="Margin" Value="0,0,16,16" />
+        <Setter Property="UniformCornerRadius" Value="{StaticResource LargeCardRadius}" />
+        <Setter Property="md:ElevationAssist.Elevation" Value="Dp2" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="md:ElevationAssist.Elevation" Value="Dp8" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 위젯 카드 윗부분 색 띠 -->
+    <Style x:Key="WidgetHeader" TargetType="Border">
+        <Setter Property="CornerRadius" Value="16,16,0,0" />
+        <Setter Property="Padding" Value="18,12" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary.Foreground}" />
+    </Style>
+    <Style x:Key="WidgetGroupText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+    <Style x:Key="WidgetTitleText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="19" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!-- 기록 수 배지 -->
+    <Style x:Key="CountBadge" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Secondary}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesign.Brush.Secondary.Foreground}" />
+        <Setter Property="TextElement.FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- 둥근 이미지 틀 -->
+    <Style x:Key="ImageFrame" TargetType="Border">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+    </Style>
+
+    <!-- 목록 왼쪽 썸네일 칸 (이미지 없으면 아이콘) -->
+    <Style x:Key="ThumbnailFrame" TargetType="Border" BasedOn="{StaticResource ImageFrame}">
+        <Setter Property="Width" Value="48" />
+        <Setter Property="Height" Value="48" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+
+    <!-- 상세 화면의 큰 이미지 틀 -->
+    <Style x:Key="PreviewImageFrame" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Separator.Background}" />
+    </Style>
+
+    <!-- 이미지 끌어다 놓기 영역 -->
+    <Style x:Key="DropZone" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Padding" Value="16" />
+        <Setter Property="MinHeight" Value="120" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+    </Style>
+
+    <!-- 화면 전체 반투명 덮개 + 가운데 팝업 카드 -->
+    <Style x:Key="DimOverlay" TargetType="Grid">
+        <Setter Property="Background" Value="{StaticResource DimOverlayBrush}" />
+    </Style>
+    <Style x:Key="PopupCard" TargetType="md:Card">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="40,24" />
+        <Setter Property="UniformCornerRadius" Value="20" />
+    </Style>
+</ResourceDictionary>

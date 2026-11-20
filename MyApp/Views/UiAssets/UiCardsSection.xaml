@@ -1,0 +1,115 @@
+<UserControl x:Class="MyApp.Views.UiCardsSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UiAssetsViewModel}"
+             d:DesignHeight="900" d:DesignWidth="1100">
+
+    <!-- Cards. 정의: Themes/UiAssets/Cards.xaml (안에 아무 내용이나 넣는 ContentControl / HeaderedContentControl) -->
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource ThinScrollViewer}">
+        <StackPanel Margin="0,0,0,24">
+
+            <TextBlock Text="숫자 · 기능 소개" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="KpiCard" Style="{StaticResource ShowcaseFullCard}"
+                                        ui:AssetAssist.Hint="Header 이름, Content 숫자, ui:AssetAssist.Icon 아이콘, ui:AssetAssist.Hint 변화, Background 아이콘 색"
+                                        Tag='&lt;HeaderedContentControl Style="{StaticResource KpiCard}" Header="이번 주 기록"&#x0a;    Content="{Binding WeekCount}" ui:AssetAssist.Icon="NotebookOutline" ui:AssetAssist.Hint="+12%" /&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Style="{StaticResource KpiCard}" Header="이번 주 기록" Content="24" Margin="0,0,14,0"
+                                                ui:AssetAssist.Icon="NotebookOutline" ui:AssetAssist.Hint="▲ 12% 지난주보다"/>
+                        <HeaderedContentControl Style="{StaticResource KpiCard}" Header="용어" Content="138" Margin="0,0,14,0" Background="#15B79E"
+                                                ui:AssetAssist.Icon="BookAlphabet" ui:AssetAssist.Hint="▲ 9개 새로"/>
+                        <HeaderedContentControl Style="{StaticResource KpiCard}" Header="3D 모델" Content="31" Margin="0,0,14,0" Background="#2F80ED"
+                                                ui:AssetAssist.Icon="CubeOutline"/>
+                        <HeaderedContentControl Style="{StaticResource KpiCard}" Header="커밋" Content="57" Background="#F79009"
+                                                ui:AssetAssist.Icon="SourceCommit" ui:AssetAssist.Hint="오늘 3개"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="FeatureCard" Style="{StaticResource ShowcaseFullCard}"
+                                        ui:AssetAssist.Hint="아이콘 + 제목 + 설명 · 마우스를 올리면 떠오름 (HoverLiftCard 를 안에 사용)"
+                                        Tag='&lt;HeaderedContentControl Style="{StaticResource FeatureCard}" Header="3D 뷰어"&#x0a;    ui:AssetAssist.Icon="CubeOutline" Content="STL 을 올려서 돌려 보기" /&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <HeaderedContentControl Style="{StaticResource FeatureCard}" Header="3D 뷰어" Margin="0,0,16,0"
+                                                ui:AssetAssist.Icon="CubeOutline" Content="STL 파일을 올리고 마우스로 돌려 보며 부품 구조를 공부합니다."/>
+                        <HeaderedContentControl Style="{StaticResource FeatureCard}" Header="형상 관리" Margin="0,0,16,0" Background="{StaticResource Asset.SuccessGradient}"
+                                                ui:AssetAssist.Icon="Git" Content="프로그램 안에서 커밋하고 GitHub 로 올립니다."/>
+                        <HeaderedContentControl Style="{StaticResource FeatureCard}" Header="UI Assets" Background="{StaticResource Asset.DangerGradient}"
+                                                ui:AssetAssist.Icon="Palette" Content="직접 만든 버튼 · 입력 · 애니메이션을 Style 키로 가져다 씁니다."/>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="바탕 카드" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="HoverLiftCard" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="목록 / 대시보드 항목 · 올리면 떠오름"
+                                        Tag='&lt;ContentControl Style="{StaticResource HoverLiftCard}"&gt;&#x0a;    ...&#x0a;&lt;/ContentControl&gt;'>
+                    <ContentControl Style="{StaticResource HoverLiftCard}" Width="240">
+                        <StackPanel>
+                            <ContentControl Style="{StaticResource TagPill}" Content="WPF" HorizontalAlignment="Left"/>
+                            <TextBlock Text="DataTemplate 고르기" FontWeight="Bold" FontSize="15" Margin="0,4,0,4"/>
+                            <TextBlock Text="DataTrigger 로 ContentTemplate 을 바꾸는 방법" Opacity="0.65" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </ContentControl>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="GradientCard" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="강조 / 배너 · 오른쪽 위 장식 원"
+                                        Tag='&lt;ContentControl Style="{StaticResource GradientCard}"&gt; ... &lt;/ContentControl&gt;'>
+                    <ContentControl Style="{StaticResource GradientCard}" Width="240">
+                        <StackPanel>
+                            <TextBlock Text="오늘의 목표" Opacity="0.85"/>
+                            <TextBlock Text="기록 3개" FontSize="24" FontWeight="Bold" Margin="0,4,0,10"/>
+                            <ProgressBar Style="{StaticResource ThinProgressBar}" Value="66" Background="White"/>
+                        </StackPanel>
+                    </ContentControl>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="GlassCard" Style="{StaticResource ShowcaseCard}" Background="{StaticResource ShowcaseColorfulStage}"
+                                        ui:AssetAssist.Hint="색 있는 배경 위 반투명"
+                                        Tag='&lt;ContentControl Style="{StaticResource GlassCard}"&gt; ... &lt;/ContentControl&gt;'>
+                    <ContentControl Style="{StaticResource GlassCard}" Width="220">
+                        <StackPanel>
+                            <md:PackIcon Kind="WeatherPartlyCloudy" Width="32" Height="32"/>
+                            <TextBlock Text="18°" FontSize="30" FontWeight="Bold" Margin="0,4,0,0"/>
+                            <TextBlock Text="구름 조금 · 화성" Opacity="0.85"/>
+                        </StackPanel>
+                    </ContentControl>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="NeuCard" Style="{StaticResource ShowcaseCard}" Background="{DynamicResource Neu.Base}"
+                                        ui:AssetAssist.Hint="뉴모피즘 · Neu.Base 바탕 위"
+                                        Tag='&lt;ContentControl Style="{StaticResource NeuCard}"&gt; ... &lt;/ContentControl&gt;'>
+                    <ContentControl Style="{StaticResource NeuCard}" Width="220">
+                        <DockPanel>
+                            <ToggleButton DockPanel.Dock="Right" Style="{StaticResource ModernSwitch}" IsChecked="True"/>
+                            <StackPanel>
+                                <TextBlock Text="자동 백업" FontWeight="Bold"/>
+                                <TextBlock Text="매일 18:00" Opacity="0.6" FontSize="12"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </ContentControl>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="DashedDropArea" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="파일 끌어다 놓기 안내 (AllowDrop + Drop 이벤트와 같이)"
+                                        Tag='&lt;ContentControl Style="{StaticResource DashedDropArea}" AllowDrop="True" Drop="OnDrop"&gt; ... &lt;/ContentControl&gt;'>
+                    <ContentControl Style="{StaticResource DashedDropArea}" Width="240">
+                        <StackPanel>
+                            <md:PackIcon Kind="CloudUploadOutline" Width="32" Height="32" HorizontalAlignment="Center" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                            <TextBlock Text="STL 파일을 끌어다 놓으세요" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+                            <TextBlock Text="또는 눌러서 고르기" Opacity="0.55" FontSize="12" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </ContentControl>
+                </HeaderedContentControl>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

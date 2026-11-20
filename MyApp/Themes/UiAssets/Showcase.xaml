@@ -1,0 +1,164 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+                    xmlns:ui="clr-namespace:MyApp.Behaviors">
+
+    <!-- UI Assets 카탈로그 화면의 틀 (샘플 카드, 무대 배경, Lottie 타일).
+         실제로 가져다 쓰는 에셋은 같은 폴더의 Buttons / Selection / Inputs / Progress / Feedback / Cards / Motion / Lottie.xaml -->
+
+    <!-- 샘플 카드: Header = 이름, ui:AssetAssist.Hint = 한 줄 설명, Tag = XAML 예시, Content = 실물, Background = 무대 배경.
+         [</>] 누르면 코드가 펼쳐지고, [복사] 는 화면 ViewModel 의 CopyXamlCommand 로 Tag 를 보낸다 -->
+    <Style x:Key="ShowcaseCard" TargetType="HeaderedContentControl">
+        <Setter Property="Width" Value="300" />
+        <Setter Property="Margin" Value="0,0,16,16" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="HeaderedContentControl">
+                    <Border CornerRadius="16" BorderThickness="1"
+                            Background="{DynamicResource MaterialDesign.Brush.Card.Background}"
+                            BorderBrush="{DynamicResource MaterialDesign.Brush.Card.Border}">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="16,10,8,0">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButton}" ToolTip="XAML 복사"
+                                        Command="{Binding DataContext.CopyXamlCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <md:PackIcon Kind="ContentCopy" Width="16" Height="16" />
+                                </Button>
+                                <ToggleButton x:Name="CodeToggle" DockPanel.Dock="Right" Style="{StaticResource MaterialDesignFlatToggleButton}"
+                                              Width="32" Height="32" ToolTip="코드 보기">
+                                    <md:PackIcon Kind="CodeTags" Width="18" Height="18" />
+                                </ToggleButton>
+                                <StackPanel VerticalAlignment="Center">
+                                    <ContentPresenter ContentSource="Header" TextElement.FontWeight="SemiBold" TextElement.FontSize="14" />
+                                    <TextBlock Text="{TemplateBinding ui:AssetAssist.Hint}" FontSize="11" Opacity="0.55" TextWrapping="Wrap" Margin="0,2,0,0"
+                                               Visibility="{Binding (ui:AssetAssist.Hint), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ShowIfHasValue}}" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <Border x:Name="CodePanel" DockPanel.Dock="Bottom" Visibility="Collapsed"
+                                    Margin="10,0,10,10" Padding="12,8" CornerRadius="10"
+                                    Background="{DynamicResource MaterialDesign.Brush.Separator.Background}">
+                                <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                           FontFamily="Consolas" FontSize="11" TextWrapping="Wrap" />
+                            </Border>
+
+                            <!-- 무대 -->
+                            <Border Margin="10" MinHeight="140" CornerRadius="12" ClipToBounds="True"
+                                    Background="{TemplateBinding Background}">
+                                <ContentPresenter Margin="14" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </DockPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger SourceName="CodeToggle" Property="IsChecked" Value="True">
+                            <Setter TargetName="CodePanel" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 넓은 카드 (카드 2칸 / 3칸) -->
+    <Style x:Key="ShowcaseWideCard" TargetType="HeaderedContentControl" BasedOn="{StaticResource ShowcaseCard}">
+        <Setter Property="Width" Value="616" />
+    </Style>
+    <Style x:Key="ShowcaseFullCard" TargetType="HeaderedContentControl" BasedOn="{StaticResource ShowcaseCard}">
+        <Setter Property="Width" Value="932" />
+    </Style>
+
+    <!-- 묶음 제목 -->
+    <Style x:Key="ShowcaseGroupTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionTitle}">
+        <Setter Property="Margin" Value="2,4,0,12" />
+    </Style>
+
+    <!-- 색이 있는 무대 (유리 에셋용) / 어두운 무대 (네온용) -->
+    <LinearGradientBrush x:Key="ShowcaseColorfulStage" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF6A88" Offset="0" />
+        <GradientStop Color="#8E54E9" Offset="0.55" />
+        <GradientStop Color="#4776E6" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="ShowcaseDarkStage" Color="#0D1117" />
+
+    <!-- 체크무늬 무대 (Lottie 투명 배경 확인용) -->
+    <DrawingBrush x:Key="ShowcaseCheckerStage" TileMode="Tile" Viewport="0,0,20,20" ViewportUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFFFF" Geometry="M0,0 H2 V2 H0Z" />
+                <GeometryDrawing Brush="#FFE8E8EE" Geometry="M0,0 H1 V1 H0Z M1,1 H2 V2 H1Z" />
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+
+    <!-- 코드 상자 -->
+    <Style x:Key="ShowcaseCodeBox" TargetType="Border">
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Separator.Background}" />
+        <Setter Property="TextElement.FontFamily" Value="Consolas" />
+        <Setter Property="TextElement.FontSize" Value="11" />
+    </Style>
+
+    <!-- 작은 라벨 (미리보기 옵션 이름) -->
+    <Style x:Key="ShowcaseOptionLabel" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Opacity" Value="0.55" />
+        <Setter Property="Margin" Value="0,14,0,6" />
+    </Style>
+
+    <!-- Lottie 갤러리 타일 (마우스를 올리면 재생, 고르면 테두리) -->
+    <Style x:Key="LottieTileList" TargetType="ListBox">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        <Setter Property="ItemsPanel">
+            <Setter.Value>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </Setter.Value>
+        </Setter>
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ListBoxItem">
+                    <Setter Property="Cursor" Value="Hand" />
+                    <Setter Property="Margin" Value="0,0,12,12" />
+                    <Setter Property="ToolTip" Value="{Binding Hint}" />
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ListBoxItem">
+                                <Border x:Name="Tile" Width="108" Padding="8,10" CornerRadius="14" BorderThickness="2"
+                                        BorderBrush="Transparent" Background="{DynamicResource MaterialDesign.Brush.Card.Background}">
+                                    <ContentPresenter />
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Card.Border}" />
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Lottie 그림 바탕. 메뉴 아이콘(흰 선)은 Primary 바탕, 컬러 애니메이션은 연한 바탕 -->
+    <Style x:Key="LottieFrame" TargetType="Border">
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Separator.Background}" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding OnColor}" Value="True">
+                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+</ResourceDictionary>

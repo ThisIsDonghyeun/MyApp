@@ -1,0 +1,122 @@
+<UserControl x:Class="MyApp.Views.UiLottieSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:lottie="clr-namespace:LottieSharp.WPF;assembly=LottieSharp"
+             xmlns:behaviors="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             xmlns:models="clr-namespace:MyApp.Models"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UiAssetsViewModel}"
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <!-- Lottie 갤러리: 왼쪽 크게 보기(옵션), 오른쪽 찾기 + 분류 + 목록 (마우스를 올리면 재생: behaviors:LottieAssist) -->
+
+    <Grid Margin="0,0,0,16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ── 크게 보기 ── -->
+        <md:Card Style="{StaticResource PageCard}" Padding="18" VerticalAlignment="Top">
+            <StackPanel>
+                <!-- 무대: 밝게 / 어둡게 / 테마색 / 체크무늬 -->
+                <Border Height="250" CornerRadius="16" ClipToBounds="True">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{Binding SelectedStage.Brush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedStage.Name}" Value="테마색">
+                                    <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding SelectedStage.IsChecker}" Value="True">
+                                    <Setter Property="Background" Value="{StaticResource ShowcaseCheckerStage}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <!-- Preview 가 바뀔 때마다 새 LottieAnimationView 가 만들어져 처음부터 재생 -->
+                    <ContentControl Content="{Binding Preview}" Focusable="False">
+                        <ContentControl.ContentTemplate>
+                            <DataTemplate DataType="{x:Type vm:LottiePreview}">
+                                <lottie:LottieAnimationView AutoPlay="True" RepeatCount="{Binding RepeatCount}" Repeat="{Binding Mode}"
+                                                            ResourcePath="{Binding Info.Path}"
+                                                            Width="{Binding DataContext.PreviewSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            Height="{Binding DataContext.PreviewSize, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                            </DataTemplate>
+                        </ContentControl.ContentTemplate>
+                    </ContentControl>
+                </Border>
+
+                <DockPanel Margin="0,14,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" behaviors:AssetAssist.Icon="Replay"
+                            Content="다시" Command="{Binding ReplayCommand}" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="{Binding SelectedLottie.Name}" FontSize="20" FontWeight="SemiBold"/>
+                        <TextBlock Style="{StaticResource PageSubTitle}" Margin="0,2,0,0">
+                            <Run Text="{Binding SelectedLottie.Category, Mode=OneWay}"/> · <Run Text="{Binding SelectedLottie.Hint, Mode=OneWay}"/>
+                        </TextBlock>
+                    </StackPanel>
+                </DockPanel>
+
+                <!-- 재생 옵션 -->
+                <TextBlock Text="재생" Style="{StaticResource ShowcaseOptionLabel}"/>
+                <WrapPanel>
+                    <ToggleButton Style="{StaticResource ModernSwitch}" Content="한 번만" IsChecked="{Binding PlayOnce}" Margin="0,0,24,0"/>
+                    <ToggleButton Style="{StaticResource ModernSwitch}" Content="왕복 (Reverse)" IsChecked="{Binding Reverse}"/>
+                </WrapPanel>
+
+                <TextBlock Style="{StaticResource ShowcaseOptionLabel}">
+                    <Run Text="크기"/> <Run Text="{Binding PreviewSize, Mode=OneWay, StringFormat={}{0:0}px}"/>
+                </TextBlock>
+                <Slider Style="{StaticResource ModernSlider}" Minimum="60" Maximum="240" Value="{Binding PreviewSize}"/>
+
+                <TextBlock Text="배경" Style="{StaticResource ShowcaseOptionLabel}"/>
+                <ListBox Style="{StaticResource SegmentedList}" DisplayMemberPath="Name"
+                         ItemsSource="{Binding Stages}" SelectedItem="{Binding SelectedStage}"/>
+
+                <DockPanel Margin="0,16,0,6">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource CopyButton}" ToolTip="XAML 복사"
+                            Command="{Binding CopyXamlCommand}" CommandParameter="{Binding SelectedLottie.Xaml}"/>
+                    <TextBlock Text="XAML" Style="{StaticResource TermColumnHeader}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Border Style="{StaticResource ShowcaseCodeBox}">
+                    <TextBlock Text="{Binding SelectedLottie.Xaml}" TextWrapping="Wrap"/>
+                </Border>
+                <TextBlock Text="{Binding SelectedLottie.FileName}" Style="{StaticResource CaptionText}" Margin="2,6,0,0"/>
+            </StackPanel>
+        </md:Card>
+
+        <!-- ── 찾기 + 분류 + 목록 ── -->
+        <DockPanel Grid.Column="2">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <TextBox DockPanel.Dock="Left" Style="{StaticResource PillSearchBox}" Width="260" Margin="0,0,16,0"
+                         md:HintAssist.Hint="이름 · 쓰임 찾기 (예: 완료, 알림)"
+                         Text="{Binding LottieFilter, UpdateSourceTrigger=PropertyChanged}"/>
+                <ListBox Style="{StaticResource SegmentedList}" VerticalAlignment="Center"
+                         ItemsSource="{Binding LottieCategories}" SelectedItem="{Binding SelectedLottieCategory}"/>
+            </DockPanel>
+
+            <ListBox Style="{StaticResource LottieTileList}"
+                     ItemsSource="{Binding LottieItems}" SelectedItem="{Binding SelectedLottie}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate DataType="{x:Type models:LottieAssetInfo}">
+                        <StackPanel>
+                            <Border Style="{StaticResource LottieFrame}" Width="68" Height="68">
+                                <!-- 한 번 재생하고 마지막 장면에서 멈춤 → 마우스를 올릴 때마다 다시 -->
+                                <lottie:LottieAnimationView Width="52" Height="52" AutoPlay="True" RepeatCount="0" ResourcePath="{Binding Path}"
+                                                            behaviors:LottieAssist.ReplayWhen="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+                            </Border>
+                            <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold" Margin="0,8,0,0" HorizontalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock Text="{Binding Category}" Style="{StaticResource CaptionText}" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+    </Grid>
+</UserControl>

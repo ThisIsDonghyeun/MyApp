@@ -1,0 +1,64 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <!-- ── Normal ──
+         처음 디자인: 화면 끝까지 꽉 찬 테마 색 상단 바 + 사이드 메뉴, 각진 모서리, 살짝 그림자.
+         모든 스타일 파일은 같은 키(ShellTopBar, ShellSidePanel, ShellMenuItemFrame ...)를 정의한다. -->
+
+    <Thickness x:Key="Shell.PageMargin">0,78,220,0</Thickness>
+    <Thickness x:Key="Shell.SideMenuMargin">0,76,0,0</Thickness>
+    <sys:Double x:Key="Shell.BackdropOpacity">0</sys:Double>
+
+    <Style x:Key="ShellBackground" TargetType="Border">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+
+    <Style x:Key="ShellTopBar" TargetType="ContentControl" BasedOn="{StaticResource ShellSurfaceBase}">
+        <Setter Property="Height" Value="78" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary.Foreground}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Border Background="{DynamicResource MaterialDesign.Brush.Primary}">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="12" ShadowDepth="2" Direction="270" Opacity="0.3" />
+                            </Border.Effect>
+                        </Border>
+                        <ContentPresenter Margin="{TemplateBinding Padding}" />
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ShellSidePanel" TargetType="ContentControl" BasedOn="{StaticResource ShellSurfaceBase}">
+        <Setter Property="Width" Value="210" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Border Background="{DynamicResource MaterialDesign.Brush.Primary}" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="ShellMenuItemFrame" TargetType="Border" BasedOn="{StaticResource SideMenuItemFrameBase}">
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Primary.Light}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Secondary}" />
+        <Style.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Secondary.Light}" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="ShellMenuItemButton" TargetType="Button" BasedOn="{StaticResource SideMenuItemButtonBase}">
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary.Foreground}" />
+    </Style>
+</ResourceDictionary>

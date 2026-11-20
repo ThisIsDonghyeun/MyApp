@@ -1,0 +1,159 @@
+<UserControl x:Class="MyApp.Views.UiSelectionSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:UiAssetsViewModel}"
+             d:DesignHeight="900" d:DesignWidth="1100">
+
+    <!-- Selection. 정의: Themes/UiAssets/Selection.xaml (표준 컨트롤 모양만 바꿈 → IsChecked / SelectedItem 바인딩 그대로) -->
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource ThinScrollViewer}">
+        <StackPanel Margin="0,0,0,24">
+
+            <TextBlock Text="켜기 / 끄기" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="ModernSwitch" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="Content 를 주면 오른쪽 글자 · Background 로 켜진 색"
+                                        Tag='&lt;ToggleButton Style="{StaticResource ModernSwitch}" Content="자동 저장"&#x0a;    IsChecked="{Binding AutoSave}" /&gt;'>
+                    <StackPanel>
+                        <ToggleButton Style="{StaticResource ModernSwitch}" Content="자동 저장" IsChecked="True" Margin="0,0,0,12"/>
+                        <ToggleButton Style="{StaticResource ModernSwitch}" Content="알림 받기" Margin="0,0,0,12"/>
+                        <ToggleButton Style="{StaticResource ModernSwitch}" Content="초록색 (Background)" IsChecked="True" Background="#12B76A" Margin="0,0,0,12"/>
+                        <ToggleButton Style="{StaticResource ModernSwitch}" Content="비활성" IsEnabled="False"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="ModernCheckBox" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="체크 표시가 그려지듯 나타남"
+                                        Tag='&lt;CheckBox Style="{StaticResource ModernCheckBox}" Content="MVVM 복습"&#x0a;    IsChecked="{Binding IsDone}" /&gt;'>
+                    <StackPanel>
+                        <CheckBox Style="{StaticResource ModernCheckBox}" Content="MVVM 복습" IsChecked="True"/>
+                        <CheckBox Style="{StaticResource ModernCheckBox}" Content="Helix 예제 정리"/>
+                        <CheckBox Style="{StaticResource ModernCheckBox}" Content="Lottie 부품 만들기"/>
+                        <CheckBox Style="{StaticResource ModernCheckBox}" Content="빨강 (Background)" IsChecked="True" Background="#E53935"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="IconToggle" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="Content = 아이콘 · 켜지면 Background 색 + 톡"
+                                        Tag='&lt;ToggleButton Style="{StaticResource IconToggle}" IsChecked="{Binding IsLiked}"&gt;&#x0a;    &lt;md:PackIcon Kind="Heart" Width="24" Height="24" /&gt;&#x0a;&lt;/ToggleButton&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton Style="{StaticResource IconToggle}" IsChecked="True" ToolTip="좋아요">
+                            <md:PackIcon Kind="Heart" Width="24" Height="24"/>
+                        </ToggleButton>
+                        <ToggleButton Style="{StaticResource IconToggle}" Background="#F59E0B" ToolTip="즐겨찾기">
+                            <md:PackIcon Kind="Star" Width="24" Height="24"/>
+                        </ToggleButton>
+                        <ToggleButton Style="{StaticResource IconToggle}" Background="{DynamicResource MaterialDesign.Brush.Primary}" ToolTip="북마크">
+                            <md:PackIcon Kind="Bookmark" Width="24" Height="24"/>
+                        </ToggleButton>
+                        <ToggleButton Style="{StaticResource IconToggle}" Background="#12B76A" ToolTip="고정">
+                            <md:PackIcon Kind="Pin" Width="24" Height="24"/>
+                        </ToggleButton>
+                    </StackPanel>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="하나 고르기" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="ModernRadioButton" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="가운데 점이 튕기듯 커짐 · GroupName 으로 묶기"
+                                        Tag='&lt;RadioButton Style="{StaticResource ModernRadioButton}" GroupName="Period" Content="매일" /&gt;'>
+                    <StackPanel>
+                        <RadioButton Style="{StaticResource ModernRadioButton}" GroupName="Period" Content="매일" IsChecked="True"/>
+                        <RadioButton Style="{StaticResource ModernRadioButton}" GroupName="Period" Content="매주"/>
+                        <RadioButton Style="{StaticResource ModernRadioButton}" GroupName="Period" Content="매월"/>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="ChoiceCard" Style="{StaticResource ShowcaseWideCard}"
+                                        ui:AssetAssist.Hint="카드 전체가 라디오 버튼 (요금제 / 옵션 / 템플릿 고르기)"
+                                        Tag='&lt;RadioButton Style="{StaticResource ChoiceCard}" GroupName="Plan" Width="150"&gt;&#x0a;    &lt;!-- 아무 내용 --&gt;&#x0a;&lt;/RadioButton&gt;'>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton Style="{StaticResource ChoiceCard}" GroupName="Plan" Width="160">
+                            <StackPanel>
+                                <md:PackIcon Kind="Feather" Width="24" Height="24" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                <TextBlock Text="Basic" FontWeight="Bold" FontSize="15" Margin="0,8,0,2"/>
+                                <TextBlock Text="기록 · 용어 사전" Opacity="0.65" FontSize="12"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource ChoiceCard}" GroupName="Plan" Width="160" IsChecked="True">
+                            <StackPanel>
+                                <md:PackIcon Kind="RocketLaunchOutline" Width="24" Height="24" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                <TextBlock Text="Pro" FontWeight="Bold" FontSize="15" Margin="0,8,0,2"/>
+                                <TextBlock Text="+ 3D 뷰어 · Git" Opacity="0.65" FontSize="12"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton Style="{StaticResource ChoiceCard}" GroupName="Plan" Width="160">
+                            <StackPanel>
+                                <md:PackIcon Kind="DiamondStone" Width="24" Height="24" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                <TextBlock Text="Team" FontWeight="Bold" FontSize="15" Margin="0,8,0,2"/>
+                                <TextBlock Text="+ 공유 · 백업" Opacity="0.65" FontSize="12"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="SegmentedList" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="회색 홈 안에서 고른 칸만 떠오름 (이 화면 위쪽 구역 전환도 이것)"
+                                        Tag='&lt;ListBox Style="{StaticResource SegmentedList}"&#x0a;    ItemsSource="{Binding Periods}" SelectedItem="{Binding Period}" /&gt;'>
+                    <ListBox Style="{StaticResource SegmentedList}" SelectedIndex="1">
+                        <sys:String>일</sys:String>
+                        <sys:String>주</sys:String>
+                        <sys:String>월</sys:String>
+                        <sys:String>년</sys:String>
+                    </ListBox>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="UnderlineTabs" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="고른 탭 아래 막대가 펼쳐짐"
+                                        Tag='&lt;ListBox Style="{StaticResource UnderlineTabs}"&#x0a;    ItemsSource="{Binding Tabs}" SelectedItem="{Binding CurrentTab}" /&gt;'>
+                    <ListBox Style="{StaticResource UnderlineTabs}" SelectedIndex="0">
+                        <sys:String>변경 사항</sys:String>
+                        <sys:String>히스토리</sys:String>
+                        <sys:String>브랜치</sys:String>
+                    </ListBox>
+                </HeaderedContentControl>
+            </WrapPanel>
+
+            <TextBlock Text="여러 개 고르기" Style="{StaticResource ShowcaseGroupTitle}"/>
+            <WrapPanel>
+                <HeaderedContentControl Header="ChipToggle" Style="{StaticResource ShowcaseWideCard}"
+                                        ui:AssetAssist.Hint="필터 / 태그 고르기 · ui:AssetAssist.Icon 으로 앞 아이콘 (켜지면 체크로 바뀜)"
+                                        Tag='&lt;ToggleButton Style="{StaticResource ChipToggle}" Content="WPF" ui:AssetAssist.Icon="LanguageCsharp" /&gt;'>
+                    <WrapPanel MaxWidth="560">
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="WPF" IsChecked="True" ui:AssetAssist.Icon="LanguageCsharp"/>
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="MVVM" IsChecked="True" ui:AssetAssist.Icon="Sitemap"/>
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="3D" ui:AssetAssist.Icon="CubeOutline"/>
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="Lottie" ui:AssetAssist.Icon="Animation"/>
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="SQLite" ui:AssetAssist.Icon="Database"/>
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="Git" ui:AssetAssist.Icon="Git"/>
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="설비"/>
+                        <ToggleButton Style="{StaticResource ChipToggle}" Content="환경안전"/>
+                    </WrapPanel>
+                </HeaderedContentControl>
+
+                <HeaderedContentControl Header="SwatchList" Style="{StaticResource ShowcaseCard}"
+                                        ui:AssetAssist.Hint="색 고르기 (항목 = Brush)"
+                                        Tag='&lt;ListBox Style="{StaticResource SwatchList}"&#x0a;    ItemsSource="{Binding Colors}" SelectedItem="{Binding Color}" /&gt;'>
+                    <ListBox Style="{StaticResource SwatchList}" SelectedIndex="0" MaxWidth="250">
+                        <SolidColorBrush Color="#7C4DFF"/>
+                        <SolidColorBrush Color="#2F80ED"/>
+                        <SolidColorBrush Color="#15B79E"/>
+                        <SolidColorBrush Color="#12B76A"/>
+                        <SolidColorBrush Color="#F79009"/>
+                        <SolidColorBrush Color="#F04438"/>
+                        <SolidColorBrush Color="#EE46BC"/>
+                        <SolidColorBrush Color="#475467"/>
+                    </ListBox>
+                </HeaderedContentControl>
+            </WrapPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
