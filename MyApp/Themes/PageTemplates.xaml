@@ -41,4 +41,7 @@
     <DataTemplate DataType="{x:Type vm:GitViewModel}">
         <views:GitView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StudyViewModel}">
+        <views:StudyView />
+    </DataTemplate>
 </ResourceDictionary>

@@ -5,8 +5,8 @@
     <!-- 날짜 필터 바 (기록 목록 화면) -->
     <Style x:Key="FilterBar" TargetType="Border">
         <Setter Property="CornerRadius" Value="12" />
-        <Setter Property="Padding" Value="14,6" />
-        <Setter Property="Margin" Value="0,0,0,14" />
+        <Setter Property="Padding" Value="18,10" />
+        <Setter Property="Margin" Value="0,0,0,18" />
         <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Card.Background}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Card.Border}" />

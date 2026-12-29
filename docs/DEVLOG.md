@@ -183,3 +183,48 @@ DB 의 메뉴 그룹 (사용자가 이름을 바꿈): `Study`(WPF, 3D 항목 포
   - `GitService.Explain`: 자주 나는 git 오류(커밋 없음, 로그인 실패, 저장소 없음, 권한, 원격이 앞섬, 갈라짐, 인터넷, 작성자 없음, index.lock)를 "어떻게 하면 되는지" 로 바꿔 토스트와 출력 창에 표시
   - 커밋이 없어서 실패하면 [변경 사항] 탭으로 이동
 - 회귀 테스트 6개 추가 (GitService 테스트 총 42개 통과)
+
+### 0.2.2 (2026-11-20)
+- 요청: "올리기 / 당겨오기 / 커밋 같은 건 번역하지 말고 원래 이름으로. push · pull · commit 은 고유명사 취급"
+- **규칙**: git 명령 · 개념은 영어 그대로 — Commit, Push, Pull, Fetch, Stage / Unstage, Discard, Branch, Switch, Checkout, Tag, Remote, Init, Merge, History, Changes
+  파일 상태 칩도 Modified / Added / Deleted / Renamed / Untracked / Conflict. 그 밖의 설명 문장은 한국어 ("Commit 할 변경이 없습니다")
+- 바꾼 곳: GitView.xaml, MainWindow.xaml(빠른 창), GitViewModel, GitQuickPanel, GitUpdater, GitService(오류 안내), GitModels(상태 칩)
+
+### 0.2.3 (2026-11-23)
+요청: "공부도 하고 싶다. 내 수준을 넘는 건 타이트한 설명이 필요. 별도로 말고 앱 안에 녹이자. Revision History 에 개념이 처음 나온 시점에 공부 문서를 링크. md 는 설명 + 코드 위치를 자세히, 개념 하나에 하나씩, 중복 제외"
+- **공부 노트 화면** (설정 탭 → 공부 노트, 또는 Revision History 카드의 노트 칩)
+  - 왼쪽 목록(버전 순) · 가운데 Markdown(MdXaml) · 오른쪽 코드 패널(AvalonEdit)
+  - 노트 링크 규칙: `src:Core/AppHost.cs#찾을+글자` → 실제 소스를 열고 그 글자가 있는 줄로 이동 (+ = 공백, 경로는 MyApp 프로젝트 기준, `../tools/...` 가능) / `note:04-singleton` → 다른 노트
+  - 소스가 있는 PC(솔루션 폴더 아래에서 실행)에서만 코드 패널이 열림
+- **노트 29개** `MyApp/Study/NN-주제.md`, `revisions.json` 의 `"studies"` 로 처음 나온 버전에 연결
+  - 0.0.1 MVVM·WindowChrome·MaterialDesign / 0.0.2 싱글톤·화면 공장·작업 스레드·SQLite·Lottie / 0.0.4 ResourceDictionary / 0.0.5 의존성·첨부 속성 / 0.0.6 Resource·ControlTemplate / 0.0.9 HTTP·JSON / 0.1.0 주기 스레드 / 0.1.3 실행 중 테마 / 0.1.6 비밀번호 해시·팝업 async / 0.1.8 초성 검색 / 0.1.9 Helix 3D·Freeze·STL·Storyboard·DataTrigger / 0.2.0 템플릿 값 전달(AssetAssist)·변환기·Process(git)·async 심화·Lottie JSON / 0.2.3 공부 노트 화면
+  - 같은 틀: 한 줄 요약 → 왜 필요했나(이 앱의 실제 상황) → 핵심 개념 → 이 앱에서 따라가기(코드 링크) → 흔한 실수(가능하면 실제로 겪은 것) → 직접 해 보기 → 자가 점검 + 정답
+- **링크 검사기** `python tools/study/check_links.py` : 코드 링크의 파일·글자, 노트 링크, 버전 연결을 모두 검사 (현재 29개 · 문제 0)
+- 만들며 고친 것
+  - MdXaml `ClickAction` 을 Style Setter 에 넣어 화면이 안 열림 → 일반 속성이라 요소에 직접 (노트 10 의 "흔한 실수" 로 기록)
+  - 버튼 공통 몸체(AssetButtonBody)의 아이콘이 바인딩 실패 때 보이는 버그 → `FallbackValue=Collapsed` (노트 24)
+  - Revision 노트 칩 글자 대비 수정
+- **규칙 추가**: 새 개념을 쓰면 같은 작업에서 노트도 추가하고 revisions.json 에 연결, 검사기 실행 (CLAUDE.md)
+
+### 0.2.4 (2026-11-26)
+요청: "앞으로의 공부 계획을 탭으로 만들어 볼 수 있게"
+- **공부 계획 메뉴** (설정 그룹, 공부 노트 아래): 공부 노트 화면에서 `Study/00-study-plan.md` 를 바로 연다 (`MenuAction.StudyPlan` → `PageRequest.Study("00-study-plan")`). 새 화면을 만들지 않고 기존 노트 뷰어 재사용
+  - 내용: 추천 공부 순서 7단계(각 단계 파일을 `src:` 링크 + 관련 노트), 공부 방법, 넘어가도 되는 기준
+  - 파일 이름이 00 이라 노트 목록 맨 위. revisions.json 0.2.4 의 studies 에 연결 (check_links 통과)
+- 참고: 사용자의 개인 공부 기록(질문 정리)은 저장소가 아니라 **앱 DB**(공부 기록 / 용어 사전)에 넣는다 — 이번 대화에서 Study › WPF 1·3~5, C# 2, OOP 6 기록 추가 (코드 변경 아님)
+
+### 0.2.5 (2026-11-26)
+요청: "기록이 너무 빽빽하고 가독성이 안 좋다. 번호도 이상하다(탭마다 번호). 정렬 기준이 날짜인지 입력순인지 표시"
+- **가독성** (`Views/EntryListView.xaml`, `Themes/Typography.xaml`)
+  - 본문 `ReadOnlyBodyText`: 줄 간격 `TextBlock.LineHeight` 26 (BlockLineHeight), 왼쪽 정렬
+  - 오른쪽 내용: 안쪽 여백 40,30 / 본문 폭 MaxWidth 900 (긴 줄 방지) / 구분선 위아래 여백
+  - '설명' 은 테두리 상자 `EntryNoteBox` 로 본문과 구분, 글자 14
+  - 왼쪽 목록 항목 간격 넓힘
+- **항목별 번호**: `EntryModel.Number` (DB 칼럼 아님). `EntryListViewModel.ReadEntries` 에서 항목(Topic)마다 저장 순서(CreatedAt, 같으면 Id)로 1, 2, 3 … 계산. 목록 제목 앞 "3." , 내용 위 "Study › WPF · 3번째 기록"
+  - 기존 공부 기록 제목의 전체 번호("1. ~ 6.")는 DB 에서 제거
+- **정렬**: 기본 저장 날짜 최신순. 필터 막대의 정렬 버튼으로 최신순 ↔ 오래된순(번호순). 부제목에 "총 N개 · 저장 날짜 최신순" 표시. 정렬을 바꿔도 번호는 그대로
+
+### 0.2.6 (2026-11-27)
+요청: "전체 기록 탭이 뒤죽박죽 — 어느 탭에서 등록된 건지 있어야 하고 번호(1.2.3.)가 겹친다. 좌우 상하 컨트롤과 글씨가 붙어 있다"
+- **위치 꼬리표**: 여러 항목이 섞이는 목록(전체 · 검색 · 날짜별, `EntryListViewModel.ShowTopicTag`)은 각 기록 위에 `Study › WPF  #3` 꼬리표(`EntryTopicTag`, Typography.xaml). 제목 앞 번호는 한 항목 목록에서만
+- **여백**: 오른쪽 내용 영역 여백이 실제로는 0 이었음 — **이 앱의 ScrollViewer 스타일은 Padding 을 무시**해서 0.2.5 의 `Padding="40,30"` 이 적용 안 됨 → 안쪽 StackPanel `Margin` 으로 옮김. 목록 ListBox 안쪽 여백 · 항목 간격, 필터 막대 `FilterBar` Padding 18,10, 설명 상자 Padding 22,16 으로 넓힘

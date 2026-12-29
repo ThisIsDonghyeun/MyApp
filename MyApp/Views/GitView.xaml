@@ -27,19 +27,19 @@
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="6,0,0,8">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                <Button Style="{StaticResource GhostButton}" Height="32" Padding="10,0" Content="모두 넣기" Command="{Binding StageAllCommand}"/>
-                                <Button Style="{StaticResource GhostButton}" Height="32" Padding="10,0" Content="모두 빼기" Command="{Binding UnstageAllCommand}"/>
+                                <Button Style="{StaticResource GhostButton}" Height="32" Padding="10,0" Content="Stage All" Command="{Binding StageAllCommand}"/>
+                                <Button Style="{StaticResource GhostButton}" Height="32" Padding="10,0" Content="Unstage All" Command="{Binding UnstageAllCommand}"/>
                             </StackPanel>
                             <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
-                                <Run Text="바뀐 파일"/> <Run Text="{Binding Changes.Count, Mode=OneWay}"/>
-                                <Run Text=" · 체크"/> <Run Text="{Binding StagedCount, Mode=OneWay}" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                <Run Text="Changes"/> <Run Text="{Binding Changes.Count, Mode=OneWay}"/>
+                                <Run Text=" · Staged"/> <Run Text="{Binding StagedCount, Mode=OneWay}" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
                             </TextBlock>
                         </DockPanel>
 
                         <!-- 커밋 입력 -->
                         <StackPanel DockPanel.Dock="Bottom" Margin="4,10,4,2">
                             <Separator Margin="0,0,0,12"/>
-                            <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="커밋 메시지 (요약 한 줄)" Margin="0,0,0,8"
+                            <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="Commit 메시지 (요약 한 줄)" Margin="0,0,0,8"
                                      Text="{Binding CommitSummary, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBox Style="{StaticResource MemoTextBox}" Height="76" md:HintAssist.Hint="자세한 설명 (선택)"
                                      md:TextFieldAssist.CharacterCounterVisibility="Collapsed"
@@ -48,9 +48,9 @@
                                 <Button DockPanel.Dock="Left" Style="{StaticResource LinkButton}" Content="버전 정보 넣기" VerticalAlignment="Center"
                                         ToolTip="Revision History 의 현재 버전과 변경 내용으로 메시지를 채웁니다" Command="{Binding FillVersionMessageCommand}"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button Style="{StaticResource TonalButton}" Height="40" Padding="16,0" Content="커밋" Margin="0,0,8,0"
+                                    <Button Style="{StaticResource TonalButton}" Height="40" Padding="16,0" Content="Commit" Margin="0,0,8,0"
                                             ui:AssetAssist.Icon="SourceCommit" Command="{Binding CommitCommand}"/>
-                                    <Button Style="{StaticResource GradientButton}" Height="40" Padding="16,0" Content="커밋 + 올리기"
+                                    <Button Style="{StaticResource GradientButton}" Height="40" Padding="16,0" Content="Commit + Push"
                                             ui:AssetAssist.Icon="CloudUploadOutline" ui:AssetAssist.IsBusy="{Binding Git.IsBusy}" Command="{Binding CommitAndPushCommand}"/>
                                 </StackPanel>
                             </DockPanel>
@@ -62,10 +62,10 @@
                                     <DataTemplate DataType="{x:Type models:GitFileChange}">
                                         <DockPanel>
                                             <CheckBox DockPanel.Dock="Left" Style="{StaticResource ModernCheckBox}" Margin="0,0,6,0" VerticalAlignment="Center"
-                                                      ToolTip="커밋에 넣기 / 빼기 (스테이지)" IsChecked="{Binding IsStaged, Mode=OneWay}"
+                                                      ToolTip="Stage / Unstage" IsChecked="{Binding IsStaged, Mode=OneWay}"
                                                       Command="{Binding DataContext.ToggleStageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                       CommandParameter="{Binding}"/>
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource GitRowAction}" ToolTip="변경 버리기"
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource GitRowAction}" ToolTip="Discard"
                                                     Command="{Binding DataContext.DiscardCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
                                                 <md:PackIcon Kind="UndoVariant" Width="16" Height="16"/>
@@ -80,7 +80,7 @@
                                 </ListBox.ItemTemplate>
                             </ListBox>
                             <ContentControl Style="{StaticResource LottieEmptyState}" Tag="{StaticResource Lottie.Fx.success_check}"
-                                            ui:AssetAssist.Hint="바뀐 파일이 없어요" Content="마지막 커밋과 같습니다"
+                                            ui:AssetAssist.Hint="바뀐 파일이 없어요" Content="마지막 Commit 과 같습니다"
                                             Visibility="{Binding Changes.Count, Converter={StaticResource ShowIfEmpty}}"/>
                         </Grid>
                     </DockPanel>
@@ -157,7 +157,7 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <ContentControl Style="{StaticResource LottieEmptyState}" Tag="{StaticResource Lottie.Fx.hourglass}"
-                                        ui:AssetAssist.Hint="아직 커밋이 없어요" Content="변경 사항 탭에서 첫 커밋을 만들어 보세요"
+                                        ui:AssetAssist.Hint="아직 Commit 이 없어요" Content="Changes 탭에서 첫 Commit 을 만들어 보세요"
                                         Visibility="{Binding Commits.Count, Converter={StaticResource ShowIfEmpty}}"/>
                     </Grid>
                 </md:Card>
@@ -220,12 +220,12 @@
                 <WrapPanel>
                     <md:Card Style="{StaticResource PageCard}" Width="460" Padding="18" Margin="0,0,16,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="내 컴퓨터 (로컬)" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Local" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
                             <ItemsControl ItemsSource="{Binding LocalBranches}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type models:GitBranchInfo}">
                                         <DockPanel Margin="0,0,0,8">
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Content="바꾸기"
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Content="Switch"
                                                     Command="{Binding DataContext.SwitchBranchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}" Visibility="{Binding IsCurrent, Converter={StaticResource ShowIfEmpty}}"/>
                                             <md:PackIcon DockPanel.Dock="Left" Kind="SourceBranch" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center"
@@ -233,7 +233,7 @@
                                             <StackPanel>
                                                 <StackPanel Orientation="Horizontal">
                                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
-                                                    <ContentControl Style="{StaticResource TagPill}" Content="지금" Margin="8,0,0,0" Background="{StaticResource Git.CleanBrush}"
+                                                    <ContentControl Style="{StaticResource TagPill}" Content="HEAD" Margin="8,0,0,0" Background="{StaticResource Git.CleanBrush}"
                                                                     Visibility="{Binding IsCurrent, Converter={StaticResource ShowIfHasValue}}"/>
                                                 </StackPanel>
                                                 <TextBlock Style="{StaticResource CaptionText}">
@@ -245,9 +245,9 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                             <DockPanel Margin="0,12,0,0">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource GradientButton}" Height="40" Padding="16,0" Content="만들기" Margin="10,0,0,0"
+                                <Button DockPanel.Dock="Right" Style="{StaticResource GradientButton}" Height="40" Padding="16,0" Content="Create" Margin="10,0,0,0"
                                         ui:AssetAssist.Icon="SourceBranchPlus" Command="{Binding CreateBranchCommand}"/>
-                                <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="새 브랜치 이름 (예: feature/git-module)"
+                                <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="새 Branch 이름 (예: feature/git-module)"
                                          Text="{Binding NewBranchName, UpdateSourceTrigger=PropertyChanged}"/>
                             </DockPanel>
                         </StackPanel>
@@ -255,12 +255,12 @@
 
                     <md:Card Style="{StaticResource PageCard}" Width="460" Padding="18" Margin="0,0,16,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="GitHub (원격)" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
+                            <TextBlock Text="Remote (GitHub)" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
                             <ItemsControl ItemsSource="{Binding RemoteBranches}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="{x:Type models:GitBranchInfo}">
                                         <DockPanel Margin="0,0,0,8">
-                                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Content="가져와서 바꾸기"
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="32" Content="Checkout"
                                                     Command="{Binding DataContext.SwitchBranchCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                             <md:PackIcon DockPanel.Dock="Left" Kind="CloudOutline" Width="20" Height="20" Margin="0,0,10,0" VerticalAlignment="Center" Opacity="0.6"/>
                                             <StackPanel>
@@ -271,7 +271,7 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="원격 브랜치가 없으면 [가져오기] 를 눌러 보세요" Style="{StaticResource CaptionText}" FontSize="12"
+                            <TextBlock Text="Remote Branch 가 없으면 [Fetch] 를 눌러 보세요" Style="{StaticResource CaptionText}" FontSize="12"
                                        Visibility="{Binding RemoteBranches.Count, Converter={StaticResource ShowIfEmpty}}"/>
                         </StackPanel>
                     </md:Card>
@@ -285,9 +285,9 @@
                 <WrapPanel>
                     <md:Card Style="{StaticResource PageCard}" Width="520" Padding="20" Margin="0,0,16,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="GitHub 연결" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+                            <TextBlock Text="Remote (GitHub) 연결" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
                             <TextBlock TextWrapping="Wrap" Opacity="0.7" FontSize="12" Margin="0,0,0,12"
-                                       Text="GitHub 에서 빈 저장소를 만들고 주소를 붙여 넣으세요. 처음 올릴 때 GitHub 로그인 창(Git Credential Manager)이 뜹니다. 이 앱은 비밀번호나 토큰을 저장하지 않습니다."/>
+                                       Text="GitHub 에서 빈 저장소를 만들고 주소를 붙여 넣으세요. 처음 Push 할 때 GitHub 로그인 창(Git Credential Manager)이 뜹니다. 이 앱은 비밀번호나 토큰을 저장하지 않습니다."/>
                             <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="https://github.com/아이디/저장소.git" Margin="0,0,0,10"
                                      md:TextFieldAssist.HasLeadingIcon="True" md:TextFieldAssist.LeadingIcon="Github"
                                      Text="{Binding RemoteInput, UpdateSourceTrigger=PropertyChanged}"/>
@@ -306,7 +306,7 @@
 
                     <md:Card Style="{StaticResource PageCard}" Width="400" Padding="20" Margin="0,0,16,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="커밋 작성자 (이 저장소만)" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
+                            <TextBlock Text="Commit 작성자 (이 저장소만)" Style="{StaticResource SectionTitle}" Margin="0,0,0,12"/>
                             <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="이름" Margin="0,0,0,10" Text="{Binding UserName, UpdateSourceTrigger=PropertyChanged}"/>
                             <TextBox Style="{StaticResource RoundedTextBox}" md:HintAssist.Hint="이메일 (GitHub 계정 이메일)" Margin="0,0,0,12" Text="{Binding UserEmail, UpdateSourceTrigger=PropertyChanged}"/>
                             <Button Style="{StaticResource TonalButton}" Height="40" Content="저장" HorizontalAlignment="Left" ui:AssetAssist.Icon="AccountCheckOutline"
@@ -328,11 +328,11 @@
 
                     <md:Card Style="{StaticResource PageCard}" Width="400" Padding="20" Margin="0,0,16,16" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="버전 태그" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
+                            <TextBlock Text="버전 Tag" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
                             <TextBlock TextWrapping="Wrap" Opacity="0.7" FontSize="12" Margin="0,0,0,12"
-                                       Text="Revision History 의 현재 버전 이름으로 태그를 만들고 GitHub 에 올립니다. GitHub 의 Releases / Tags 에서 버전별로 볼 수 있어요."/>
+                                       Text="Revision History 의 현재 버전 이름으로 Tag 를 만들고 GitHub 에 Push 합니다. GitHub 의 Releases / Tags 에서 버전별로 볼 수 있어요."/>
                             <Button Style="{StaticResource GradientButton}" HorizontalAlignment="Left" ui:AssetAssist.Icon="TagOutline"
-                                    Content="{Binding VersionTag}" ContentStringFormat="{}{0} 태그 만들고 올리기" Command="{Binding TagVersionCommand}"/>
+                                    Content="{Binding VersionTag}" ContentStringFormat="{}{0} Tag + Push" Command="{Binding TagVersionCommand}"/>
                         </StackPanel>
                     </md:Card>
                 </WrapPanel>
@@ -353,12 +353,12 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
                             Visibility="{Binding Git.IsRepo, Converter={StaticResource ShowIfHasValue}}">
                     <Button Style="{StaticResource GhostButton}" Content="새로고침" ui:AssetAssist.Icon="Refresh" Command="{Binding RefreshCommand}"/>
-                    <Button Style="{StaticResource GhostButton}" Content="가져오기" ui:AssetAssist.Icon="CloudSyncOutline" Command="{Binding FetchCommand}"
+                    <Button Style="{StaticResource GhostButton}" Content="Fetch" ui:AssetAssist.Icon="CloudSyncOutline" Command="{Binding FetchCommand}"
                             ToolTip="GitHub 의 새 정보만 확인 (내 파일은 그대로)"/>
                     <Button Style="{StaticResource TonalButton}" Height="40" Padding="16,0" Margin="6,0,0,0" ui:AssetAssist.Icon="ArrowDown"
-                            Content="{Binding Git.Behind}" ContentStringFormat="당겨오기 {0}" Command="{Binding PullCommand}"/>
+                            Content="{Binding Git.Behind}" ContentStringFormat="Pull {0}" Command="{Binding PullCommand}"/>
                     <Button Style="{StaticResource GradientButton}" Height="40" Padding="16,0" Margin="8,0,0,0" ui:AssetAssist.Icon="ArrowUp"
-                            Content="{Binding Git.Ahead}" ContentStringFormat="올리기 {0}" ui:AssetAssist.IsBusy="{Binding Git.IsBusy}" Command="{Binding PushCommand}"/>
+                            Content="{Binding Git.Ahead}" ContentStringFormat="Push {0}" ui:AssetAssist.IsBusy="{Binding Git.IsBusy}" Command="{Binding PushCommand}"/>
                     <Button Style="{StaticResource LottieIconButton}" Tag="{StaticResource Lottie.Fx.rocket_launch}" Width="44" Height="44" Margin="6,0,0,0"
                             ToolTip="GitHub 저장소 열기" Command="{Binding OpenGitHubCommand}"/>
                 </StackPanel>
@@ -411,17 +411,17 @@
                         <DockPanel Margin="0,0,0,16">
                             <Border DockPanel.Dock="Left" Style="{StaticResource GitStepNumber}"><TextBlock Text="2" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                             <StackPanel>
-                                <TextBlock Text="저장소 만들기" FontWeight="SemiBold" Margin="0,4,0,4"/>
+                                <TextBlock Text="저장소 만들기 (Init)" FontWeight="SemiBold" Margin="0,4,0,4"/>
                                 <TextBlock Text="git init 을 하고 .gitignore (bin / obj / .vs 제외) 를 만듭니다." Opacity="0.65" FontSize="12" Margin="0,0,0,8"/>
-                                <Button Style="{StaticResource GradientButton}" HorizontalAlignment="Left" Content="저장소 만들기" ui:AssetAssist.Icon="SourceRepository"
+                                <Button Style="{StaticResource GradientButton}" HorizontalAlignment="Left" Content="git init" ui:AssetAssist.Icon="SourceRepository"
                                         ui:AssetAssist.IsBusy="{Binding Git.IsBusy}" Command="{Binding InitRepoCommand}"/>
                             </StackPanel>
                         </DockPanel>
                         <DockPanel>
                             <Border DockPanel.Dock="Left" Style="{StaticResource GitStepNumber}" Opacity="0.5"><TextBlock Text="3" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
                             <StackPanel Opacity="0.7">
-                                <TextBlock Text="GitHub 연결 → 첫 커밋 → 올리기" FontWeight="SemiBold" Margin="0,4,0,4"/>
-                                <TextBlock Text="저장소를 만들면 [연결 · 설정] 탭에서 GitHub 주소를 넣고, [변경 사항] 탭에서 커밋 + 올리기를 합니다." Opacity="0.8" FontSize="12" TextWrapping="Wrap"/>
+                                <TextBlock Text="Remote 연결 → 첫 Commit → Push" FontWeight="SemiBold" Margin="0,4,0,4"/>
+                                <TextBlock Text="저장소를 만들면 [Remote · 설정] 탭에서 GitHub 주소를 넣고, [Changes] 탭에서 Commit + Push 를 합니다." Opacity="0.8" FontSize="12" TextWrapping="Wrap"/>
                             </StackPanel>
                         </DockPanel>
                     </StackPanel>

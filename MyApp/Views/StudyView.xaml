@@ -1,0 +1,100 @@
+<UserControl x:Class="MyApp.Views.StudyView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mdxam="clr-namespace:MdXaml;assembly=MdXaml"
+             xmlns:avalon="http://icsharpcode.net/sharpdevelop/avalonedit"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             xmlns:models="clr-namespace:MyApp.Models"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:StudyViewModel}"
+             d:DesignHeight="800" d:DesignWidth="1400">
+
+    <!-- 공부 노트: 목록 | Markdown 본문 | 코드 패널. 스타일: Themes/Study.xaml
+         Markdown → 화면: MdXaml 패키지, 코드 패널: AvalonEdit (MdXaml 과 함께 설치됨) -->
+
+    <md:TransitioningContent OpeningEffect="{md:TransitionEffect Kind=FadeIn}">
+        <Grid Margin="28,24,16,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,16">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource TextButton}" Command="{Binding PreviousCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="ChevronLeft" Style="{StaticResource ButtonLeadingIcon}"/>
+                            <TextBlock Text="이전"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource TextButton}" Command="{Binding NextCommand}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="다음"/>
+                            <md:PackIcon Kind="ChevronRight" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+                    <TextBlock Style="{StaticResource PageSubTitle}"
+                               Text="버전마다 처음 나온 개념을 하나씩. 본문의 코드 링크를 누르면 오른쪽에 실제 소스가 열립니다."/>
+                </StackPanel>
+            </DockPanel>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="300"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*" MinWidth="420"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 노트 목록 (버전 순) -->
+                <md:Card Style="{StaticResource PageCard}" Padding="8">
+                    <ListBox Style="{StaticResource StudyNoteList}" ItemsSource="{Binding Notes}" SelectedItem="{Binding SelectedNote}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate DataType="{x:Type models:StudyNote}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding Number}" Style="{StaticResource StudyNoteNumber}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource StudyNoteTitle}"/>
+                                        <TextBlock Text="{Binding VersionText}" Style="{StaticResource CaptionText}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </md:Card>
+
+                <!-- 본문 -->
+                <md:Card Grid.Column="2" Style="{StaticResource PageCard}" Padding="36,24,24,24">
+                    <mdxam:MarkdownScrollViewer x:Name="Viewer" Style="{StaticResource StudyMarkdown}" ClickAction="None"
+                                                Markdown="{Binding Markdown}"/>
+                </md:Card>
+
+                <!-- 코드 패널 (코드 링크를 눌렀을 때만) -->
+                <Border Grid.Column="3" Style="{StaticResource StudyCodePanel}"
+                        Visibility="{Binding IsCodeOpen, Converter={StaticResource ShowIfHasValue}}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="14,8,6,8">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButton}" ToolTip="닫기" Command="{Binding CloseCodeCommand}">
+                                <md:PackIcon Kind="Close"/>
+                            </Button>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource SmallIconButton}" ToolTip="Visual Studio 등 기본 프로그램으로 열기"
+                                    Command="{Binding OpenInEditorCommand}">
+                                <md:PackIcon Kind="OpenInNew" Width="18" Height="18"/>
+                            </Button>
+                            <md:PackIcon DockPanel.Dock="Left" Kind="CodeBraces" Width="18" Height="18" VerticalAlignment="Center" Margin="0,0,8,0"
+                                         Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                            <TextBlock Text="{Binding CodeTitle}" FontFamily="Consolas" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                        </DockPanel>
+                        <avalon:TextEditor x:Name="CodeEditor" Style="{StaticResource StudyCodeEditor}"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </md:TransitioningContent>
+</UserControl>

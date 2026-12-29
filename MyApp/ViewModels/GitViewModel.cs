@@ -21,10 +21,10 @@ namespace MyApp.ViewModels
 
         public List<GitTabItem> Tabs { get; } = new List<GitTabItem>
         {
-            new(GitTab.Changes, "변경 사항"),
-            new(GitTab.History, "히스토리"),
-            new(GitTab.Branches, "브랜치"),
-            new(GitTab.Connect, "연결 · 설정"),
+            new(GitTab.Changes, "Changes"),
+            new(GitTab.History, "History"),
+            new(GitTab.Branches, "Branches"),
+            new(GitTab.Connect, "Remote · 설정"),
         };
 
         [ObservableProperty]
@@ -216,7 +216,7 @@ namespace MyApp.ViewModels
                 return;
             }
             bool hasHead = !Git.IsInitial;
-            await Host.Git.RunAsync(file.IsStaged ? "빼기" : "넣기",
+            await Host.Git.RunAsync(file.IsStaged ? "Unstage" : "Stage",
                 git => file.IsStaged ? git.Unstage(new[] { file.Path }, hasHead) : git.Stage(new[] { file.Path }));
         }
 
@@ -224,7 +224,7 @@ namespace MyApp.ViewModels
         private async Task StageAll()
         {
             if (await EnsureLoginAsync())
-                await Host.Git.RunAsync("모두 넣기", git => git.StageAll());
+                await Host.Git.RunAsync("Stage All", git => git.StageAll());
         }
 
         [RelayCommand]
@@ -236,7 +236,7 @@ namespace MyApp.ViewModels
             if (staged.Count > 0)
             {
                 bool hasHead = !Git.IsInitial;
-                await Host.Git.RunAsync("모두 빼기", git => git.Unstage(staged, hasHead));
+                await Host.Git.RunAsync("Unstage All", git => git.Unstage(staged, hasHead));
             }
         }
 
@@ -247,15 +247,15 @@ namespace MyApp.ViewModels
                 return;
             bool confirmed = await Host.Dialogs.ConfirmAsync(new ConfirmDialogModel
             {
-                Title = "변경 버리기",
+                Title = "Discard",
                 Message = file.IsUntracked
                     ? $"'{file.Path}' 새 파일을 지울까요?\n되돌릴 수 없습니다."
-                    : $"'{file.Path}' 의 바뀐 내용을 버리고 마지막 커밋으로 되돌릴까요?\n되돌릴 수 없습니다.",
-                ConfirmText = "버리기",
+                    : $"'{file.Path}' 의 바뀐 내용을 버리고 마지막 Commit 으로 되돌릴까요?\n되돌릴 수 없습니다.",
+                ConfirmText = "Discard",
                 Icon = "UndoVariant",
             });
             if (confirmed)
-                await Host.Git.RunAsync("변경 버리기", git => git.Discard(file));
+                await Host.Git.RunAsync("Discard", git => git.Discard(file));
         }
 
         // Revision History 의 현재 버전으로 메시지 채우기
@@ -279,12 +279,12 @@ namespace MyApp.ViewModels
             string summary = CommitSummary.Trim();
             if (summary.Length == 0)
             {
-                Host.Toast.Enqueue("커밋 메시지(요약)를 입력하세요");
+                Host.Toast.Enqueue("Commit 메시지(요약)를 입력하세요");
                 return;
             }
             if (Changes.Count == 0)
             {
-                Host.Toast.Enqueue("커밋할 변경이 없습니다");
+                Host.Toast.Enqueue("Commit 할 변경이 없습니다");
                 return;
             }
             if (!await EnsureLoginAsync())
@@ -295,23 +295,23 @@ namespace MyApp.ViewModels
             {
                 bool all = await Host.Dialogs.ConfirmAsync(new ConfirmDialogModel
                 {
-                    Title = "모두 커밋",
-                    Message = $"체크한 파일이 없습니다.\n바뀐 파일 {Changes.Count}개를 모두 커밋할까요?",
-                    ConfirmText = "모두 커밋",
+                    Title = "Commit All",
+                    Message = $"체크한 파일이 없습니다.\n바뀐 파일 {Changes.Count}개를 모두 Commit 할까요?",
+                    ConfirmText = "Commit All",
                     Icon = "SourceCommit",
                 });
-                if (!all || !(await Host.Git.RunAsync("모두 넣기", git => git.StageAll())).Ok)
+                if (!all || !(await Host.Git.RunAsync("Stage All", git => git.StageAll())).Ok)
                     return;
             }
 
             string message = CommitBody.Trim().Length > 0 ? summary + "\n\n" + CommitBody.Trim() : summary;
-            GitResult committed = await Host.Git.RunAsync("커밋", git => git.Commit(message));
+            GitResult committed = await Host.Git.RunAsync("Commit", git => git.Commit(message));
             if (!committed.Ok)
                 return;
 
             CommitSummary = string.Empty;
             CommitBody = string.Empty;
-            Host.Toast.Enqueue("커밋했습니다");
+            Host.Toast.Enqueue("Commit 했습니다");
             if (push)
                 await Push();
         }
@@ -322,7 +322,7 @@ namespace MyApp.ViewModels
         private async Task Fetch()
         {
             if (await NeedRemote())
-                await Host.Git.RunAsync("가져오기", git => git.Fetch());
+                await Host.Git.RunAsync("Fetch", git => git.Fetch());
         }
 
         [RelayCommand]
@@ -330,9 +330,9 @@ namespace MyApp.ViewModels
         {
             if (await NeedRemote() && await EnsureLoginAsync())
             {
-                GitResult r = await Host.Git.RunAsync("당겨오기", git => git.Pull());
+                GitResult r = await Host.Git.RunAsync("Pull", git => git.Pull());
                 if (r.Ok)
-                    Host.Toast.Enqueue("최신 내용을 받았습니다");
+                    Host.Toast.Enqueue("Pull 했습니다 (최신 내용을 받았습니다)");
             }
         }
 
@@ -343,11 +343,11 @@ namespace MyApp.ViewModels
                 return;
             string branch = Git.Branch;
             bool hasUpstream = Git.HasUpstream;
-            GitResult r = await Host.Git.RunAsync("올리기", git => git.Push(branch, hasUpstream));
+            GitResult r = await Host.Git.RunAsync("Push", git => git.Push(branch, hasUpstream));
             if (r.Ok)
-                Host.Toast.Enqueue("GitHub 에 올렸습니다");
-            else if (GitService.Explain(r)?.StartsWith("아직 커밋이 없") == true)
-                SelectedTab = Tabs.First(t => t.Tab == GitTab.Changes);   // 커밋이 없어서 실패 → 커밋하는 곳으로
+                Host.Toast.Enqueue("GitHub 에 Push 했습니다");
+            else if (GitService.Explain(r)?.StartsWith("아직 Commit 이 없") == true)
+                SelectedTab = Tabs.First(t => t.Tab == GitTab.Changes);   // Commit 이 없어서 실패 → Commit 하는 곳으로
         }
 
         // 원격(GitHub)이 없으면 연결 탭으로 안내
@@ -367,7 +367,7 @@ namespace MyApp.ViewModels
         {
             if (branch.IsCurrent || !await EnsureLoginAsync())
                 return;
-            GitResult r = await Host.Git.RunAsync("브랜치 바꾸기", git => git.Switch(branch));
+            GitResult r = await Host.Git.RunAsync("Switch", git => git.Switch(branch));
             if (r.Ok)
                 await LoadTabAsync();
         }
@@ -378,11 +378,11 @@ namespace MyApp.ViewModels
             string name = NewBranchName.Trim().Replace(' ', '-');
             if (name.Length == 0 || !await EnsureLoginAsync())
                 return;
-            GitResult r = await Host.Git.RunAsync("브랜치 만들기", git => git.CreateBranch(name));
+            GitResult r = await Host.Git.RunAsync("Create Branch", git => git.CreateBranch(name));
             if (r.Ok)
             {
                 NewBranchName = string.Empty;
-                Host.Toast.Enqueue($"'{name}' 브랜치로 바꿨습니다");
+                Host.Toast.Enqueue($"'{name}' Branch 로 Switch 했습니다");
                 await LoadTabAsync();
             }
         }
@@ -418,12 +418,12 @@ namespace MyApp.ViewModels
                 return;
             bool confirmed = await Host.Dialogs.ConfirmAsync(new ConfirmDialogModel
             {
-                Title = "저장소 만들기",
+                Title = "저장소 만들기 (Init)",
                 Message = $"'{Host.GitApi.RepoPath}' 폴더를 Git 으로 형상 관리할까요?\n(bin / obj / .vs 는 .gitignore 로 제외)",
-                ConfirmText = "만들기",
+                ConfirmText = "git init",
                 Icon = "SourceRepository",
             });
-            if (confirmed && (await Host.Git.RunAsync("저장소 만들기", git => git.Init())).Ok)
+            if (confirmed && (await Host.Git.RunAsync("Init", git => git.Init())).Ok)
             {
                 Host.Toast.Enqueue("저장소를 만들었습니다");
                 SelectedTab = Tabs.First(t => t.Tab == GitTab.Connect);
@@ -447,7 +447,7 @@ namespace MyApp.ViewModels
                 return a.Ok ? git.SetConfig("user.email", email) : a;
             });
             if (r.Ok)
-                Host.Toast.Enqueue("커밋 작성자를 저장했습니다 (이 저장소만)");
+                Host.Toast.Enqueue("Commit 작성자를 저장했습니다 (이 저장소만)");
         }
 
         [RelayCommand]
@@ -456,8 +456,8 @@ namespace MyApp.ViewModels
             string url = RemoteInput.Trim();
             if (url.Length == 0 || !await EnsureLoginAsync())
                 return;
-            if ((await Host.Git.RunAsync("원격 연결", git => git.SetRemoteUrl(url))).Ok)
-                Host.Toast.Enqueue("GitHub 저장소를 연결했습니다");
+            if ((await Host.Git.RunAsync("Remote 연결", git => git.SetRemoteUrl(url))).Ok)
+                Host.Toast.Enqueue("Remote (GitHub) 를 연결했습니다");
         }
 
         // Revision History 버전 = Git 태그 (v0.2.0) 만들고 올리기
@@ -468,8 +468,8 @@ namespace MyApp.ViewModels
                 return;
             RevisionModel current = Host.Revisions.Current;
             string message = current.VersionText + "\n\n" + string.Join("\n", current.Changes.Select(c => "- " + c));
-            if ((await Host.Git.RunAsync("버전 태그", git => git.TagVersion(VersionTag, message))).Ok)
-                Host.Toast.Enqueue($"{VersionTag} 태그를 올렸습니다");
+            if ((await Host.Git.RunAsync("Tag", git => git.TagVersion(VersionTag, message))).Ok)
+                Host.Toast.Enqueue($"{VersionTag} Tag 를 Push 했습니다");
         }
 
         // ── GitHub 열기 (브라우저) ─────────────────────────────

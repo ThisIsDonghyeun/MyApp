@@ -57,6 +57,33 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="FontSize" Value="15" />
+        <!-- 줄 간격: 글자 크기의 약 1.75배 (빽빽하지 않게). TextBox 도 TextBlock.LineHeight 를 따른다 -->
+        <Setter Property="TextBlock.LineHeight" Value="26" />
+        <Setter Property="TextBlock.LineStackingStrategy" Value="BlockLineHeight" />
+        <!-- 양쪽 정렬이면 단어 사이가 벌어져 읽기 힘들어서 왼쪽 정렬 -->
+        <Setter Property="TextAlignment" Value="Left" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
         <Setter Property="md:TextFieldAssist.DecorationVisibility" Value="Hidden" />
+    </Style>
+
+    <!-- 기록 목록의 위치 꼬리표 (전체 · 검색 목록에서 "Study › WPF  #3") -->
+    <Style x:Key="EntryTopicTag" TargetType="Border">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+        <Setter Property="TextElement.FontSize" Value="11" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+    </Style>
+
+    <!-- 기록 화면의 '설명' 상자 (본문과 구분되게 테두리 + 안쪽 여백) -->
+    <Style x:Key="EntryNoteBox" TargetType="Border">
+        <Setter Property="Margin" Value="0,26,0,0" />
+        <Setter Property="Padding" Value="22,16,22,18" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Card.Border}" />
     </Style>
 </ResourceDictionary>

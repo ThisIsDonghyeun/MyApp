@@ -267,7 +267,7 @@ namespace MyApp.Services
         public GitResult Push(string branch, bool hasUpstream)
         {
             if (!HasCommits())
-                return GitResult.Fail("git push", "아직 커밋이 없어서 올릴 것이 없습니다. [변경 사항] 탭에서 먼저 커밋하세요.");
+                return GitResult.Fail("git push", "아직 Commit 이 없어서 Push 할 것이 없습니다. [Changes] 탭에서 먼저 Commit 하세요.");
             return hasUpstream ? Run("push", network: true) : Run($"push -u origin \"{branch}\"", network: true);
         }
 
@@ -279,26 +279,26 @@ namespace MyApp.Services
             string text = result.Text;
             bool Has(string s) => text.Contains(s, StringComparison.OrdinalIgnoreCase);
 
-            if (Has("src refspec") || Has("does not have any commits") || Has("아직 커밋이 없"))
-                return "아직 커밋이 없습니다. [변경 사항] 탭에서 먼저 커밋한 뒤 올리세요.";
+            if (Has("src refspec") || Has("does not have any commits") || Has("아직 Commit 이 없"))
+                return "아직 Commit 이 없습니다. [Changes] 탭에서 먼저 Commit 한 뒤 Push 하세요.";
             if (Has("Authentication failed") || Has("could not read Username") || Has("terminal prompts disabled") || Has("Invalid username or password"))
-                return "GitHub 로그인이 되지 않았습니다. 다시 올리기를 누르고 뜨는 GitHub 로그인 창에서 로그인하세요.";
+                return "GitHub 로그인이 되지 않았습니다. 다시 Push 를 누르고 뜨는 GitHub 로그인 창에서 로그인하세요.";
             if (Has("Repository not found"))
                 return "GitHub 저장소를 찾을 수 없습니다. 주소가 맞는지, 그 저장소에 쓰기 권한이 있는 계정으로 로그인했는지 확인하세요.";
             if (Has("Permission to") && Has("denied") || Has("403"))
-                return "이 GitHub 계정에는 저장소에 올릴 권한이 없습니다. 저장소 주인 계정으로 로그인했는지 확인하세요.";
+                return "이 GitHub 계정에는 저장소에 Push 할 권한이 없습니다. 저장소 주인 계정으로 로그인했는지 확인하세요.";
             if (Has("fetch first") || Has("non-fast-forward") || Has("[rejected]"))
-                return "GitHub 에 이 PC 에 없는 커밋이 있습니다. 먼저 [당겨오기] 한 뒤 다시 올리세요.";
+                return "GitHub 에 이 PC 에 없는 Commit 이 있습니다. 먼저 [Pull] 한 뒤 다시 Push 하세요.";
             if (Has("Not possible to fast-forward") || Has("diverged"))
-                return "이 PC 와 GitHub 의 커밋이 서로 갈라졌습니다. 같은 파일을 양쪽에서 고친 경우라 직접 합치기(merge)가 필요합니다.";
+                return "이 PC 와 GitHub 의 Commit 이 서로 갈라졌습니다. 같은 파일을 양쪽에서 고친 경우라 직접 Merge 가 필요합니다.";
             if (Has("Could not resolve host") || Has("unable to access") || Has("Failed to connect"))
                 return "GitHub 에 연결할 수 없습니다. 인터넷 연결을 확인하세요.";
             if (Has("Please tell me who you are") || Has("empty ident"))
-                return "커밋 작성자가 없습니다. [연결 · 설정] 탭에서 이름과 이메일을 저장하세요.";
+                return "Commit 작성자가 없습니다. [Remote · 설정] 탭에서 이름과 이메일을 저장하세요.";
             if (Has("nothing to commit") || Has("no changes added to commit"))
-                return "커밋할 변경이 없습니다.";
+                return "Commit 할 변경이 없습니다.";
             if (Has("No configured push destination") || Has("does not appear to be a git repository") && Has("origin"))
-                return "GitHub 저장소가 연결되어 있지 않습니다. [연결 · 설정] 탭에서 주소를 연결하세요.";
+                return "Remote (GitHub) 가 연결되어 있지 않습니다. [Remote · 설정] 탭에서 주소를 연결하세요.";
             if (Has("index.lock"))
                 return "다른 git 작업(Visual Studio 등)이 저장소를 쓰는 중입니다. 잠시 뒤 다시 시도하세요.";
             return null;

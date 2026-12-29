@@ -33,8 +33,26 @@ namespace MyApp.ViewModels
         [ObservableProperty]
         private string _subTitle = string.Empty;
 
+        // 정렬: false = 최신순(기본), true = 오래된순(= 번호순)
+        [ObservableProperty]
+        private bool _isOldestFirst;
+
+        public string SortText => IsOldestFirst ? "오래된순 (번호순)" : "최신순";
+
+        partial void OnIsOldestFirstChanged(bool value)
+        {
+            OnPropertyChanged(nameof(SortText));
+            ApplyFilter();
+        }
+
+        [RelayCommand]
+        private void ToggleSort() => IsOldestFirst = !IsOldestFirst;
+
         // 한 항목의 목록일 때만 "대시보드에 추가" 가능
         public bool CanPin => Request.Topic != null;
+
+        // 여러 항목이 섞이는 목록(전체 · 검색 · 날짜별)은 각 기록에 "그룹 › 항목 #번호" 꼬리표를 단다
+        public bool ShowTopicTag => Request.Kind != PageKind.TopicEntries;
 
         // 검색 화면일 때 같이 찾은 용어 사전 용어 (기록과 구역을 나눠서 위에 표시)
         public ObservableCollection<TermModel> MatchedTerms { get; } = new ObservableCollection<TermModel>();
@@ -89,34 +107,53 @@ namespace MyApp.ViewModels
         [RelayCommand]
         private void OpenGlossarySearch() => Host.Navigator.Go(PageRequest.Glossary(Request.SearchText));
 
-        // 날짜 필터에 맞는 기록만 화면 목록에 넣는다
+        // 날짜 필터에 맞는 기록만, 정해진 정렬로 화면 목록에 넣는다
         private void ApplyFilter()
         {
+            EntryModel? previous = SelectedEntry;
+            IEnumerable<EntryModel> rows = LoadedEntries.Where(e => Filter.Matches(e.CreatedAt));
+            // 저장 시각이 같으면 Id(입력 순서)로 — 번호 매기는 순서와 같게
+            rows = IsOldestFirst
+                ? rows.OrderBy(e => e.CreatedAt).ThenBy(e => e.Id)
+                : rows.OrderByDescending(e => e.CreatedAt).ThenByDescending(e => e.Id);
+
             Entries.Clear();
-            foreach (EntryModel entry in LoadedEntries.Where(e => Filter.Matches(e.CreatedAt)))
+            foreach (EntryModel entry in rows)
                 Entries.Add(entry);
 
             UpdateSummary();
-            SelectedEntry = Entries.FirstOrDefault();
+            SelectedEntry = previous != null && Entries.Contains(previous) ? previous : Entries.FirstOrDefault();
         }
 
         private void UpdateSummary()
         {
             IsEmpty = Entries.Count == 0;
-            SubTitle = Filter.IsActive
+            string count = Filter.IsActive
                 ? $"{Entries.Count}개 (전체 {LoadedEntries.Count}개 중 날짜 필터)"
                 : $"총 {Entries.Count}개";
+            SubTitle = $"{count} · 저장 날짜 {SortText}";
         }
 
         // 작업 스레드에서 실행
         private List<EntryModel> ReadEntries()
         {
-            return Request.Kind switch
+            List<EntryModel> all = Host.Entries.GetAll();
+            List<EntryModel> list = Request.Kind switch
             {
-                PageKind.TopicEntries => Host.Entries.GetByTopic(Request.Topic!.Id),
+                PageKind.TopicEntries => all.Where(e => e.TopicId == Request.Topic!.Id).ToList(),
                 PageKind.Search => Host.Entries.Search(Request.SearchText ?? string.Empty),
-                _ => Host.Entries.GetAll(),
+                _ => all,
             };
+
+            // 번호: 항목(Topic)마다 저장한 순서대로 1, 2, 3 … (화면 정렬을 바꿔도 번호는 그대로)
+            Dictionary<long, int> numbers = all
+                .GroupBy(e => e.TopicId)
+                .SelectMany(g => g.OrderBy(e => e.CreatedAt).ThenBy(e => e.Id).Select((e, i) => (e.Id, No: i + 1)))
+                .ToDictionary(x => x.Id, x => x.No);
+            foreach (EntryModel entry in list)
+                entry.Number = numbers.GetValueOrDefault(entry.Id);
+
+            return list;
         }
 
         [RelayCommand]

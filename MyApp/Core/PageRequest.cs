@@ -16,6 +16,7 @@ namespace MyApp.Core
         Model3D,
         UiAssets,
         Git,
+        Study,
     }
 
     // "어떤 화면을 어떤 내용으로 열어줘" 라는 요청 한 건.
@@ -66,5 +67,8 @@ namespace MyApp.Core
 
         // 형상 관리 (Git / GitHub)
         public static PageRequest Git() => new PageRequest { Kind = PageKind.Git };
+
+        // 공부 노트. noteId 를 주면 그 노트를 열어서 시작 (Revision History 칩)
+        public static PageRequest Study(string? noteId = null) => new PageRequest { Kind = PageKind.Study, SearchText = noteId };
     }
 }

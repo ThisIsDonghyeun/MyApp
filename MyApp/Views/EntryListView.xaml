@@ -64,6 +64,15 @@
                         <Button Content="최근 7일" Style="{StaticResource QuickFilterButton}" Command="{Binding Filter.Last7DaysCommand}"/>
                         <Button Content="이번 달" Style="{StaticResource QuickFilterButton}" Command="{Binding Filter.ThisMonthCommand}"/>
                         <Button Content="전체" Style="{StaticResource QuickFilterButton}" Command="{Binding Filter.ClearCommand}"/>
+                        <!-- 정렬 (누를 때마다 최신순 ↔ 오래된순). 번호는 정렬과 상관없이 항목 안에서 저장한 순서 -->
+                        <Border Width="1" Margin="14,4" Background="{DynamicResource MaterialDesign.Brush.Card.Border}"/>
+                        <Button Style="{StaticResource QuickFilterButton}" Command="{Binding ToggleSortCommand}"
+                                ToolTip="번호 = 이 항목 안에서 저장한 순서 (1 이 가장 먼저)">
+                            <StackPanel Orientation="Horizontal">
+                                <md:PackIcon Kind="SortCalendarDescending" Style="{StaticResource ButtonLeadingIcon}"/>
+                                <TextBlock Text="{Binding SortText}"/>
+                            </StackPanel>
+                        </Button>
                     </StackPanel>
                 </Border>
 
@@ -106,19 +115,19 @@
 
                 <Grid Grid.Row="3">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="380"/>
+                        <ColumnDefinition Width="400"/>
                         <ColumnDefinition Width="20"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- 왼쪽: 기록 목록 -->
+                    <!-- 왼쪽: 기록 목록 (카드 가장자리와 글자가 붙지 않게 안쪽 여백) -->
                     <md:Card Grid.Column="0" Style="{StaticResource PageCard}">
                         <Grid>
                             <ListBox ItemsSource="{Binding Entries}" SelectedItem="{Binding SelectedEntry}"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="0,6">
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="10,10">
                                 <ListBox.ItemTemplate>
                                     <DataTemplate DataType="{x:Type models:EntryModel}">
-                                        <Grid Margin="4,6">
+                                        <Grid Margin="6,11">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="56"/>
                                                 <ColumnDefinition Width="*"/>
@@ -132,14 +141,26 @@
                                                            Visibility="{Binding HasImage, Converter={StaticResource ShowIfHasValue}}"/>
                                                 </Grid>
                                             </Border>
-                                            <StackPanel Grid.Column="1" Margin="6,0,0,0">
-                                                <TextBlock Text="{Binding Title}" Style="{StaticResource ListItemTitle}"/>
-                                                <TextBlock Text="{Binding Preview}" Opacity="0.7" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
-                                                <TextBlock Style="{StaticResource CaptionText}" Margin="0,3,0,0">
-                                                    <Run Text="{Binding SavedText, Mode=OneWay}"/>
-                                                    <Run Text=" · "/>
-                                                    <Run Text="{Binding TopicFullName, Mode=OneWay}"/>
-                                                </TextBlock>
+                                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                                <!-- 전체 · 검색 · 날짜별 목록: 어느 메뉴(그룹 › 항목)의 몇 번째 기록인지 꼬리표 -->
+                                                <Border Style="{StaticResource EntryTopicTag}"
+                                                        Visibility="{Binding DataContext.ShowTopicTag, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowIfHasValue}}">
+                                                    <TextBlock>
+                                                        <Run Text="{Binding TopicFullName, Mode=OneWay}"/><Run Text="  "/><Run Text="{Binding NumberTag, Mode=OneWay}" FontWeight="Bold"/>
+                                                    </TextBlock>
+                                                </Border>
+                                                <Grid>
+                                                    <!-- 한 항목 목록: 번호 + 제목 -->
+                                                    <TextBlock Style="{StaticResource ListItemTitle}"
+                                                               Visibility="{Binding DataContext.ShowTopicTag, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowIfEmpty}}">
+                                                        <Run Text="{Binding NumberPrefix, Mode=OneWay}" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/><Run Text="{Binding Title, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                    <!-- 그 외 목록: 번호는 꼬리표에 있으니 제목만 -->
+                                                    <TextBlock Text="{Binding Title}" Style="{StaticResource ListItemTitle}"
+                                                               Visibility="{Binding DataContext.ShowTopicTag, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowIfHasValue}}"/>
+                                                </Grid>
+                                                <TextBlock Text="{Binding Preview}" Opacity="0.7" TextTrimming="CharacterEllipsis" Margin="0,5,0,0"/>
+                                                <TextBlock Text="{Binding SavedText}" Style="{StaticResource CaptionText}" Margin="0,6,0,0"/>
                                             </StackPanel>
                                         </Grid>
                                     </DataTemplate>
@@ -160,9 +181,12 @@
                     <!-- 오른쪽: 선택한 기록 내용 -->
                     <md:Card Grid.Column="2" Style="{StaticResource PageCard}">
                         <Grid>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="28,22"
+                            <!-- ※ 이 앱의 ScrollViewer 스타일은 Padding 을 무시하므로 여백은 안쪽 StackPanel 의 Margin 으로 -->
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
                                           Visibility="{Binding SelectedEntry, Converter={StaticResource ShowIfHasValue}}">
-                                <StackPanel DataContext="{Binding SelectedEntry}" d:DataContext="{d:DesignInstance Type=models:EntryModel}">
+                                <!-- 한 줄이 너무 길면 읽기 힘들어서 본문 폭을 제한 -->
+                                <StackPanel DataContext="{Binding SelectedEntry}" d:DataContext="{d:DesignInstance Type=models:EntryModel}"
+                                            Margin="40,30,40,36" MaxWidth="900" HorizontalAlignment="Left">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                                             <Button Style="{StaticResource IconButton}" ToolTip="수정"
@@ -183,7 +207,9 @@
                                         </StackPanel>
                                         <StackPanel>
                                             <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}" TextWrapping="Wrap"/>
-                                            <TextBlock Text="{Binding TopicFullName}" Style="{StaticResource PageSubTitle}"/>
+                                            <TextBlock Style="{StaticResource PageSubTitle}">
+                                                <Run Text="{Binding TopicFullName, Mode=OneWay}"/><Run Text="{Binding NumberText, Mode=OneWay}"/>
+                                            </TextBlock>
                                             <!-- 저장 일시 (수정했으면 수정 일시도) -->
                                             <TextBlock Style="{StaticResource SavedInfoText}">
                                                 <Run Text="{Binding SavedText, Mode=OneWay}"/>
@@ -192,7 +218,7 @@
                                         </StackPanel>
                                     </DockPanel>
 
-                                    <Separator Margin="0,16"/>
+                                    <Separator Margin="0,20,0,22"/>
 
                                     <!-- 내용 -->
                                     <TextBox Text="{Binding Content, Mode=OneWay}" Style="{StaticResource ReadOnlyBodyText}"
@@ -211,10 +237,12 @@
                                     </Button>
 
                                     <!-- 부가 설명 -->
-                                    <StackPanel Margin="0,18,0,0" Visibility="{Binding HasDescription, Converter={StaticResource ShowIfHasValue}}">
-                                        <TextBlock Text="설명" Style="{StaticResource SectionTitle}" Margin="0,0,0,6"/>
-                                        <TextBox Text="{Binding Description, Mode=OneWay}" Style="{StaticResource ReadOnlyBodyText}"/>
-                                    </StackPanel>
+                                    <Border Style="{StaticResource EntryNoteBox}" Visibility="{Binding HasDescription, Converter={StaticResource ShowIfHasValue}}">
+                                        <StackPanel>
+                                            <TextBlock Text="설명" Style="{StaticResource SectionTitle}" Margin="0,0,0,8"/>
+                                            <TextBox Text="{Binding Description, Mode=OneWay}" Style="{StaticResource ReadOnlyBodyText}" FontSize="14"/>
+                                        </StackPanel>
+                                    </Border>
                                 </StackPanel>
                             </ScrollViewer>
 

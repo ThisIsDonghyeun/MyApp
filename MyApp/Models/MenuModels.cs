@@ -61,6 +61,8 @@
         Model3D,
         UiAssets,
         Git,
+        Study,
+        StudyPlan,
         Quit,
     }
 }

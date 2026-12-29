@@ -39,6 +39,7 @@
                 <ResourceDictionary Source="Themes/UiAssets/Showcase.xaml" />
                 <!-- 형상 관리 (Git). UI Assets 의 TagPill 등을 쓰므로 그 뒤에 -->
                 <ResourceDictionary Source="Themes/Git.xaml" />
+                <ResourceDictionary Source="Themes/Study.xaml" />
                 <!-- 디자인 스타일 (Normal / Glassmorphism / Neumorphism / Claymorphism / Minimalism). 설정에서 고르면 ThemeService 가 이 줄을 바꿔 끼운다 -->
                 <ResourceDictionary Source="Themes/Styles/Glassmorphism.xaml" />
                 <ResourceDictionary Source="Themes/PageTemplates.xaml" />

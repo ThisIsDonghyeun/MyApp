@@ -30,7 +30,7 @@
                             </Ellipse>
                         </Grid>
                         <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center"
-                                          Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ShowIfHasValue}}" />
+                                          Visibility="{Binding Content, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ShowIfHasValue}, FallbackValue=Collapsed}" />
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
@@ -351,7 +351,7 @@
                             <md:PackIcon x:Name="Check" Kind="Check" Width="16" Height="16" Margin="0,0,6,0" Visibility="Collapsed" VerticalAlignment="Center" />
                             <md:PackIcon x:Name="Icon" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"
                                          Kind="{Binding (ui:AssetAssist.Icon), RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={x:Static md:PackIconKind.Circle}}"
-                                         Visibility="{Binding (ui:AssetAssist.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ShowIfHasValue}}" />
+                                         Visibility="{Binding (ui:AssetAssist.Icon), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource ShowIfHasValue}, FallbackValue=Collapsed}" />
                             <ContentPresenter VerticalAlignment="Center" />
                         </StackPanel>
                     </Border>

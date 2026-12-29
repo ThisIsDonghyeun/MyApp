@@ -35,6 +35,9 @@ namespace MyApp.Core
 
         public RevisionStore Revisions { get; }
 
+        // 공부 노트 (MyApp/Study/*.md, 버전별 개념 설명)
+        public StudyLibrary Study { get; }
+
         public SettingsStore Settings { get; }
         public ThemeService Theme { get; }
 
@@ -77,6 +80,7 @@ namespace MyApp.Core
             Models3D = new ModelStore(Paths.ModelFolder);
             Glossary = new GlossaryRepository(Database);
             Revisions = new RevisionStore();
+            Study = new StudyLibrary(Revisions);
 
             Settings = new SettingsStore(Paths.SettingsFile);
             Theme = new ThemeService();

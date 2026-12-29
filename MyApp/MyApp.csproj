@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <!-- 버전: Assets/revisions.json 의 마지막 항목과 같은 값으로 (0.0.1 부터 시작, 수정마다 z 를 올리고 각 자리는 0~9: 0.0.9 다음은 0.1.0) -->
-    <Version>0.2.1</Version>
+    <Version>0.2.6</Version>
     <!-- 실행 파일 / 작업표시줄 아이콘 -->
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
@@ -16,6 +16,8 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="HelixToolkit.Core.Wpf" Version="2.27.3" />
     <PackageReference Include="LottieSharp" Version="2.4.3" />
+    <!-- 공부 노트: Markdown → WPF 화면 (코드 블록 색칠과 코드 패널은 함께 오는 AvalonEdit) -->
+    <PackageReference Include="MdXaml" Version="1.27.0" />
     <PackageReference Include="MaterialDesignColors" Version="5.3.2" />
     <PackageReference Include="MaterialDesignThemes" Version="5.3.2" />
     <PackageReference Include="MaterialDesignThemes.MahApps" Version="5.3.2" />
@@ -35,6 +37,8 @@
   <ItemGroup>
     <!-- 3D 뷰어 샘플 부품: 출력 폴더로 복사 (STL 업로드 테스트용, [샘플 도형] 버튼이 앱 폴더로 업로드) -->
     <Content Include="Assets\3D\**\*.stl" CopyToOutputDirectory="PreserveNewest" />
+    <!-- 공부 노트 (개념 하나 = md 하나). 출력 폴더 Study\ 로 복사해서 앱이 읽는다 -->
+    <Content Include="Study\*.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

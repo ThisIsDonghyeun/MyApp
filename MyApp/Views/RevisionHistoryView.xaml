@@ -74,6 +74,28 @@
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
+
+                                        <!-- 이 버전에서 처음 나온 개념의 공부 노트 (누르면 노트로) -->
+                                        <ItemsControl ItemsSource="{Binding StudyNotes}" Margin="0,4,0,6"
+                                                      Visibility="{Binding StudyNotes, Converter={StaticResource ShowIfHasValue}}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type models:StudyNote}">
+                                                    <Button Style="{StaticResource StudyChipButton}" CommandParameter="{Binding}"
+                                                            Command="{Binding DataContext.OpenStudyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <md:PackIcon Kind="BookOpenPageVariantOutline" Width="16" Height="16" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                            <TextBlock Text="{Binding Number}" FontWeight="Bold" Margin="0,0,6,0"/>
+                                                            <TextBlock Text="{Binding Title}"/>
+                                                        </StackPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </StackPanel>
                                 </Border>
                             </Grid>

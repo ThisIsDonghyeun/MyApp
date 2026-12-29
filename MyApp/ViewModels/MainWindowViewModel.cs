@@ -123,6 +123,12 @@ namespace MyApp.ViewModels
                 case MenuAction.Git:
                     navigator.Go(PageRequest.Git());
                     break;
+                case MenuAction.Study:
+                    navigator.Go(PageRequest.Study());
+                    break;
+                case MenuAction.StudyPlan:
+                    navigator.Go(PageRequest.Study("00-study-plan"));
+                    break;
                 case MenuAction.Quit:
                     ConfirmQuit();
                     break;

@@ -112,6 +112,9 @@ namespace MyApp.Core
                     new MenuItemModel { Title = "메뉴 관리", SubTitle = "이름 변경 · 삭제", Action = MenuAction.MenuManage },
                     new MenuItemModel { Title = "형상 관리", SubTitle = "Git · GitHub", Action = MenuAction.Git },
                     new MenuItemModel { Title = "Revision", SubTitle = "버전 이력", Action = MenuAction.RevisionHistory },
+                    new MenuItemModel { Title = "공부 노트", SubTitle = "버전별 개념", Action = MenuAction.Study },
+                    // 공부 계획: 공부 노트 화면에서 00-study-plan 노트를 바로 연다
+                    new MenuItemModel { Title = "공부 계획", SubTitle = "순서 · 방법 · 기준", Action = MenuAction.StudyPlan },
                 },
             });
 

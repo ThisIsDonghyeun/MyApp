@@ -167,7 +167,7 @@ namespace MyApp.Core
         // 상단 칩 글자
         public string ChipText => !IsInstalled ? "Git 없음" : !IsRepo ? "Git 연결" : Branch;
 
-        public string SyncText => IsRepo && HasUpstream ? $"↑{Ahead} ↓{Behind}" : IsRepo && HasRemote ? "올리기 전" : string.Empty;
+        public string SyncText => IsRepo && HasUpstream ? $"↑{Ahead} ↓{Behind}" : IsRepo && HasRemote ? "Push 전" : string.Empty;
 
         public string SummaryText => !IsInstalled ? "Git 이 설치되어 있지 않습니다"
             : !IsRepo ? "아직 형상 관리하지 않는 폴더입니다"

@@ -28,6 +28,12 @@
         public string UpdatedText => IsEdited ? $"수정 {UpdatedAt:yyyy-MM-dd HH:mm}" : string.Empty;
         public string TopicFullName => $"{GroupName} › {TopicName}";
 
+        // 항목(Topic) 안에서 저장한 순서 (1 = 가장 먼저). DB 칼럼이 아니라 목록을 읽을 때 계산해서 넣는다 (0 = 계산 안 함)
+        public int Number { get; set; }
+        public string NumberPrefix => Number > 0 ? $"{Number}. " : string.Empty;
+        public string NumberText => Number > 0 ? $" · {Number}번째 기록" : string.Empty;
+        public string NumberTag => Number > 0 ? $"#{Number}" : string.Empty;
+
         // 목록에 보여줄 한 줄 요약
         public string Preview
         {

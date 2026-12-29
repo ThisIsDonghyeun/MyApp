@@ -66,12 +66,12 @@ namespace MyApp.Models
 
         public string KindText => Kind switch
         {
-            GitChangeKind.Added => "추가",
-            GitChangeKind.Deleted => "삭제",
-            GitChangeKind.Renamed => "이름",
-            GitChangeKind.Untracked => "새 파일",
-            GitChangeKind.Conflict => "충돌",
-            _ => "수정",
+            GitChangeKind.Added => "Added",
+            GitChangeKind.Deleted => "Deleted",
+            GitChangeKind.Renamed => "Renamed",
+            GitChangeKind.Untracked => "Untracked",
+            GitChangeKind.Conflict => "Conflict",
+            _ => "Modified",
         };
 
         public string FileName => System.IO.Path.GetFileName(Path);

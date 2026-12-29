@@ -38,7 +38,7 @@
                         <StackPanel x:Name="Body" Orientation="Horizontal">
                             <md:PackIcon Width="18" Height="18" Margin="0,0,8,0" VerticalAlignment="Center"
                                          Kind="{Binding (ui:AssetAssist.Icon), RelativeSource={RelativeSource AncestorType=ButtonBase}, TargetNullValue={x:Static md:PackIconKind.Circle}}"
-                                         Visibility="{Binding (ui:AssetAssist.Icon), RelativeSource={RelativeSource AncestorType=ButtonBase}, Converter={StaticResource ShowIfHasValue}}" />
+                                         Visibility="{Binding (ui:AssetAssist.Icon), RelativeSource={RelativeSource AncestorType=ButtonBase}, Converter={StaticResource ShowIfHasValue}, FallbackValue=Collapsed}" />
                             <ContentPresenter VerticalAlignment="Center" />
                         </StackPanel>
                         <ProgressBar x:Name="Spinner" Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True"

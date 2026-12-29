@@ -52,12 +52,12 @@ namespace MyApp.ViewModels
             string message = Message.Trim();
             if (message.Length == 0)
             {
-                Host.Toast.Enqueue("커밋 메시지를 입력하세요");
+                Host.Toast.Enqueue("Commit 메시지를 입력하세요");
                 return;
             }
             if (!Git.IsDirty)
             {
-                Host.Toast.Enqueue("커밋할 변경이 없습니다");
+                Host.Toast.Enqueue("Commit 할 변경이 없습니다");
                 return;
             }
 
@@ -65,21 +65,21 @@ namespace MyApp.ViewModels
             if (!await Host.Auth.EnsureLoggedInAsync())
                 return;
 
-            GitResult staged = await Host.Git.RunAsync("모두 넣기", git => git.StageAll());
-            if (!staged.Ok || !(await Host.Git.RunAsync("커밋", git => git.Commit(message))).Ok)
+            GitResult staged = await Host.Git.RunAsync("Stage All", git => git.StageAll());
+            if (!staged.Ok || !(await Host.Git.RunAsync("Commit", git => git.Commit(message))).Ok)
                 return;
 
             Message = string.Empty;
             if (!Git.HasRemote)
             {
-                Host.Toast.Enqueue("커밋했습니다 (GitHub 연결 전이라 올리지 않음)");
+                Host.Toast.Enqueue("Commit 했습니다 (Remote 연결 전이라 Push 하지 않음)");
                 return;
             }
 
             string branch = Git.Branch;
             bool hasUpstream = Git.HasUpstream;
-            if ((await Host.Git.RunAsync("올리기", git => git.Push(branch, hasUpstream))).Ok)
-                Host.Toast.Enqueue("커밋하고 GitHub 에 올렸습니다");
+            if ((await Host.Git.RunAsync("Push", git => git.Push(branch, hasUpstream))).Ok)
+                Host.Toast.Enqueue("Commit 하고 GitHub 에 Push 했습니다");
         }
 
         [RelayCommand]
@@ -88,8 +88,8 @@ namespace MyApp.ViewModels
             IsOpen = false;
             if (Git.HasRemote && await Host.Auth.EnsureLoggedInAsync())
             {
-                if ((await Host.Git.RunAsync("당겨오기", git => git.Pull())).Ok)
-                    Host.Toast.Enqueue("최신 내용을 받았습니다");
+                if ((await Host.Git.RunAsync("Pull", git => git.Pull())).Ok)
+                    Host.Toast.Enqueue("Pull 했습니다 (최신 내용을 받았습니다)");
             }
         }
 
@@ -101,8 +101,8 @@ namespace MyApp.ViewModels
             {
                 string branch = Git.Branch;
                 bool hasUpstream = Git.HasUpstream;
-                if ((await Host.Git.RunAsync("올리기", git => git.Push(branch, hasUpstream))).Ok)
-                    Host.Toast.Enqueue("GitHub 에 올렸습니다");
+                if ((await Host.Git.RunAsync("Push", git => git.Push(branch, hasUpstream))).Ok)
+                    Host.Toast.Enqueue("GitHub 에 Push 했습니다");
             }
         }
     }
