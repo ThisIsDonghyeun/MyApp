@@ -326,3 +326,17 @@ DB 의 메뉴 그룹 (사용자가 이름을 바꿈): `Study`(WPF, 3D 항목 포
   - (항목 목록에 HW › 센서 가 있는 콘솔 시험에서는 센서 통신 → 기존 HW › 센서)
   - **확인 못 함**: 저장(DB 쓰기) — 실제 앱에서 [모두 저장] 으로 확인 필요
 
+### 0.3.1 (2026-12-30)
+요청: "easm 파일을 업로드하면 stl 로 변환하여 업로드하는 기능 추가 (3D)"
+- easm 은 SOLIDWORKS eDrawings 의 비공개 형식 → 직접 읽지 않고 **PC 에 깔린 eDrawings 의 ActiveX 컨트롤**(EModelView.dll, CLSID 22945a69-…)에게 `OpenDoc → Save("x.stl")` 을 시킴 (`Services/EDrawingsConverter`, 노트 35)
+  - Interop dll 참조 없음 (eDrawings 없는 PC 에서도 빌드): AxHost(CLSID) + dynamic 호출 + 이벤트 인터페이스 직접 선언 (GUID · DispId 는 Interop dll 리플렉션으로 확인)
+  - 전용 STA 스레드 하나 + 화면 밖 숨긴 Form + 메시지 루프. 한 번에 하나씩 (SemaphoreSlim), 시간 제한 3분
+  - csproj `UseWindowsForms` 켬 + `<Using Remove>` 로 WinForms · Drawing 전체 using 제외 (WPF 이름 충돌 방지)
+- 3D 뷰어: 업로드 창 필터 "STL, eDrawings easm · eprt", 끌어다 놓기도 같이. 변환 → 임시 폴더 `원래이름.stl` → 기존 Import. 변환 중 가운데 안내, 실패 파일은 토스트 + 로그 후 건너뜀, eDrawings 없으면 안내
+- 시험하며 알게 된 것 (scratch 시험 프로그램 → 앱의 MyApp.dll 로 다시 확인)
+  1. `Save(path, SaveAs=true)` → 숨긴 창에 저장 창이 떠서 대기 → `false`
+  2. `Save()` 는 0 바이트 파일만 만들고 돌아옴, 저장 끝 이벤트 안 옴. 다시 그리기 · 크기 바꾸기 · 투명 창 모두 효과 없음, `CloseActiveDoc` 은 0 바이트로 끝 → **컨트롤 Dispose 때 내용이 써짐** → 저장 후 바로 컨트롤을 버리고 파일 크기가 0.4초 그대로면 끝
+  3. 변환마다 새 STA 스레드 → 두 번째에 프로세스가 죽음(Segmentation fault) → 스레드는 하나, 컨트롤만 변환마다 새로
+  4. eDrawings 가 못 여는 파일(가짜 easm)은 실패 이벤트도 없음 → 시간 제한으로 끊음, 그 뒤 변환 정상
+- 확인: eDrawings 2027. 샘플 flange.stl → eDrawings 로 eprt 만들기 → **eprt → STL 2.6초 (86,484 바이트, 삼각형 1,728개)**, 가짜 easm → 시간 초과 알림, 이어서 다시 eprt → 정상 2.3초. `dotnet build MyApp.sln` 경고 0 · 오류 0
+  - **확인 못 함**: 실제 .easm (이 PC 에 시험용 어셈블리 파일 없음) · 앱 화면에서 끌어다 놓기 (로그인 필요)

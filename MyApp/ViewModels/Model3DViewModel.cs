@@ -4,6 +4,7 @@ using HelixToolkit.Wpf;
 using Microsoft.Win32;
 using MyApp.Core;
 using MyApp.Models;
+using MyApp.Services;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows.Media;
@@ -54,6 +55,13 @@ namespace MyApp.ViewModels
 
         [ObservableProperty]
         private bool _isEmpty;
+
+        // eDrawings(easm) → STL 변환 중 (3D 화면 위에 안내)
+        [ObservableProperty]
+        private bool _isConverting;
+
+        [ObservableProperty]
+        private string _convertText = string.Empty;
 
         // 선택한 모델 정보 (삼각형 수, 크기)
         [ObservableProperty]
@@ -176,8 +184,8 @@ namespace MyApp.ViewModels
 
             var dialog = new OpenFileDialog
             {
-                Title = "STL 파일 선택",
-                Filter = "STL 파일|*.stl|모든 파일|*.*",
+                Title = "3D 파일 선택 (STL · eDrawings)",
+                Filter = "3D 파일 (STL, eDrawings easm · eprt)|*.stl;*.easm;*.eprt|STL 파일|*.stl|eDrawings 파일|*.easm;*.eprt|모든 파일|*.*",
                 Multiselect = true,
                 InitialDirectory = Directory.Exists(Data.ModelStore.BundledFolder) ? Data.ModelStore.BundledFolder : string.Empty,
             };
@@ -185,16 +193,22 @@ namespace MyApp.ViewModels
                 ImportFiles(dialog.FileNames);
         }
 
-        // 업로드 / 끌어다 놓기 공통
+        // 업로드 / 끌어다 놓기 공통. STL 은 그대로, eDrawings 파일(easm · eprt)은 STL 로 바꿔서 올린다
         public async void ImportFiles(IEnumerable<string> paths)
         {
-            List<string> stlFiles = paths.Where(p => Path.GetExtension(p).Equals(".stl", StringComparison.OrdinalIgnoreCase)).ToList();
-            if (stlFiles.Count == 0)
+            List<string> all = paths.ToList();
+            List<string> stlFiles = all.Where(p => Path.GetExtension(p).Equals(".stl", StringComparison.OrdinalIgnoreCase)).ToList();
+            List<string> eDrawings = all.Where(EDrawingsConverter.CanConvert).ToList();
+            if (stlFiles.Count == 0 && eDrawings.Count == 0)
             {
-                Host.Toast.Enqueue("STL 파일만 올릴 수 있습니다");
+                Host.Toast.Enqueue("STL 또는 eDrawings(easm · eprt) 파일만 올릴 수 있습니다");
                 return;
             }
             if (!await EnsureLoginAsync())
+                return;
+
+            stlFiles.AddRange(await ConvertEDrawingsAsync(eDrawings));
+            if (stlFiles.Count == 0)
                 return;
 
             Host.Worker.Run(() => stlFiles.Select(Host.Models3D.Import).ToList(), imported =>
@@ -203,6 +217,50 @@ namespace MyApp.ViewModels
                 Host.Toast.Enqueue($"STL {imported.Count}개를 올렸습니다");
                 Reload(imported.Last());
             });
+        }
+
+        // eDrawings 파일 → 임시 폴더의 "원래이름.stl" (목록 이름이 원래 파일 이름이 되도록). 실패한 파일은 건너뛰고 알림
+        private async Task<List<string>> ConvertEDrawingsAsync(List<string> files)
+        {
+            var converted = new List<string>();
+            if (files.Count == 0)
+                return converted;
+            if (!EDrawingsConverter.IsInstalled)
+            {
+                Host.Toast.Enqueue("easm · eprt 를 STL 로 바꾸려면 eDrawings 가 설치되어 있어야 해요");
+                return converted;
+            }
+
+            string folder = Path.Combine(Path.GetTempPath(), "MyApp-eDrawings");
+            Directory.CreateDirectory(folder);
+            IsConverting = true;
+            try
+            {
+                foreach (string file in files)
+                {
+                    string name = Path.GetFileName(file);
+                    ConvertText = $"eDrawings 로 STL 변환 중… {name}";
+                    string target = Path.Combine(folder, Path.GetFileNameWithoutExtension(file) + ".stl");
+                    var watch = System.Diagnostics.Stopwatch.StartNew();
+                    try
+                    {
+                        await EDrawingsConverter.ConvertToStlAsync(file, target);
+                        converted.Add(target);
+                        Host.Log.Write("3D", $"eDrawings → STL: {name} ({new FileInfo(target).Length / 1024:N0}KB, {watch.Elapsed.TotalSeconds:0.0}초)");
+                    }
+                    catch (Exception ex)
+                    {
+                        Host.Log.Error("3D", $"eDrawings 변환 실패: {name}", ex);
+                        Host.Toast.Enqueue($"{name}: {ex.Message}");
+                    }
+                }
+            }
+            finally
+            {
+                IsConverting = false;
+                ConvertText = string.Empty;
+            }
+            return converted;
         }
 
         // 샘플 도형(코드로 생성) + 샘플 부품을 목록에 넣기

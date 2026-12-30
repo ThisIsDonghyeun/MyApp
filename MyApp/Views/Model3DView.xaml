@@ -41,7 +41,7 @@
                     <Button Style="{StaticResource PillButton}" Command="{Binding UploadCommand}">
                         <StackPanel Orientation="Horizontal">
                             <md:PackIcon Kind="Upload" Style="{StaticResource ButtonLeadingIcon}"/>
-                            <TextBlock Text="STL 업로드"/>
+                            <TextBlock Text="STL · easm 업로드"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -139,8 +139,18 @@
                         <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True"
                                      Width="40" Height="40" Visibility="{Binding IsLoading, Converter={StaticResource ShowIfHasValue}}"/>
 
-                        <TextBlock Text="왼쪽에서 모델을 고르거나 STL 파일을 여기에 끌어다 놓으세요" Style="{StaticResource HintText}"
+                        <TextBlock Text="왼쪽에서 모델을 고르거나 STL · eDrawings(easm · eprt) 파일을 여기에 끌어다 놓으세요" Style="{StaticResource HintText}"
                                    Visibility="{Binding CurrentModel, Converter={StaticResource ShowIfEmpty}}"/>
+
+                        <!-- eDrawings → STL 변환 중 (모델 위에 덮어서 표시) -->
+                        <Border Style="{StaticResource ViewerInfoBar}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                                Visibility="{Binding IsConverting, Converter={StaticResource ShowIfHasValue}}">
+                            <StackPanel Orientation="Horizontal">
+                                <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True"
+                                             Width="18" Height="18" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding ConvertText}" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </Border>
                     </Grid>
                 </md:Card>
             </Grid>
