@@ -15,6 +15,9 @@ namespace MyApp.Core
         // 3D 뷰어에 올린 STL 파일
         public string ModelFolder { get; }
 
+        // AI 공부 도우미가 쓰는 언어 모델 파일(GGUF, 수 GB)
+        public string AiModelFolder { get; }
+
         public AppPaths()
         {
             RootFolder = Path.Combine(
@@ -24,6 +27,7 @@ namespace MyApp.Core
             SettingsFile = Path.Combine(RootFolder, "settings.json");
             LogFolder = Path.Combine(RootFolder, "Logs");
             ModelFolder = Path.Combine(RootFolder, "Models3D");
+            AiModelFolder = Path.Combine(RootFolder, "AiModels");
 
             Directory.CreateDirectory(ImageFolder);
         }

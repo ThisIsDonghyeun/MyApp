@@ -8,7 +8,7 @@ namespace MyApp.Data
     public class EntryRepository
     {
         private const string SelectSql = @"
-            SELECT e.Id, e.TopicId, t.Name, t.GroupName, e.Title, e.Content, e.ImagePath, e.Description, e.CreatedAt, e.UpdatedAt
+            SELECT e.Id, e.TopicId, t.Name, t.GroupName, e.Title, e.Content, e.ImagePath, e.Description, e.CreatedAt, e.UpdatedAt, e.RichContent
             FROM Entries e
             JOIN Topics t ON t.Id = e.TopicId";
 
@@ -57,10 +57,10 @@ namespace MyApp.Data
             {
                 entry.CreatedAt = entry.UpdatedAt;
                 entry.Id = Db.Scalar(@"
-                    INSERT INTO Entries (TopicId, Title, Content, ImagePath, Description, CreatedAt, UpdatedAt)
-                    VALUES (@topic, @title, @content, @image, @desc, @created, @updated);
+                    INSERT INTO Entries (TopicId, Title, Content, ImagePath, Description, CreatedAt, UpdatedAt, RichContent)
+                    VALUES (@topic, @title, @content, @image, @desc, @created, @updated, @rich);
                     SELECT last_insert_rowid();",
-                    ("@topic", entry.TopicId), ("@title", entry.Title), ("@content", entry.Content),
+                    ("@topic", entry.TopicId), ("@title", entry.Title), ("@content", entry.Content), ("@rich", entry.RichContent),
                     ("@image", entry.ImagePath), ("@desc", entry.Description),
                     ("@created", ToText(entry.CreatedAt)), ("@updated", ToText(entry.UpdatedAt)));
             }
@@ -69,11 +69,17 @@ namespace MyApp.Data
                 Db.Execute(@"
                     UPDATE Entries
                     SET TopicId = @topic, Title = @title, Content = @content, ImagePath = @image,
-                        Description = @desc, UpdatedAt = @updated
+                        Description = @desc, UpdatedAt = @updated, RichContent = @rich
                     WHERE Id = @id",
-                    ("@id", entry.Id), ("@topic", entry.TopicId), ("@title", entry.Title), ("@content", entry.Content),
+                    ("@id", entry.Id), ("@topic", entry.TopicId), ("@title", entry.Title), ("@content", entry.Content), ("@rich", entry.RichContent),
                     ("@image", entry.ImagePath), ("@desc", entry.Description), ("@updated", ToText(entry.UpdatedAt)));
             }
+        }
+
+        // 읽기 화면에서 형광펜 · 글자색만 칠했을 때 (글자는 그대로라 수정 일시는 바꾸지 않음)
+        public void SaveMarks(long id, string richContent)
+        {
+            Db.Execute("UPDATE Entries SET RichContent = @rich WHERE Id = @id", ("@rich", richContent), ("@id", id));
         }
 
         // 다른 항목(카테고리)으로 옮기기
@@ -102,6 +108,7 @@ namespace MyApp.Data
                 Description = r.GetString(7),
                 CreatedAt = FromText(r.GetString(8)),
                 UpdatedAt = FromText(r.GetString(9)),
+                RichContent = r.GetString(10),
             };
         }
 

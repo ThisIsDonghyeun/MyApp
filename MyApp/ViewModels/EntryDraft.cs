@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using MyApp.Models;
 
 namespace MyApp.ViewModels
@@ -18,6 +18,10 @@ namespace MyApp.ViewModels
         [ObservableProperty]
         private string _description = string.Empty;
 
+        // 본문 서식 (형광펜 · 글자색). Content 와 함께 RichNoteBox 가 채운다
+        [ObservableProperty]
+        private string _richContent = string.Empty;
+
         // 화면에 보여줄 이미지 (새로 고른 파일 or 이미 저장된 파일)
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(HasImage))]
@@ -36,6 +40,7 @@ namespace MyApp.ViewModels
             Id = entry.Id;
             Title = entry.Title;
             Content = entry.Content;
+            RichContent = entry.RichContent;
             Description = entry.Description;
             OriginalImagePath = entry.ImagePath;
             PreviewImagePath = entry.ImagePath;
@@ -77,6 +82,7 @@ namespace MyApp.ViewModels
                 TopicId = topicId,
                 Title = Title.Trim(),
                 Content = Content,
+                RichContent = RichContent,
                 Description = Description,
                 ImagePath = PickedImageFile == null ? PreviewImagePath : null,
             };

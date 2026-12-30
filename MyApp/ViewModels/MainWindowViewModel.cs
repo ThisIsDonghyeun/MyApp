@@ -129,6 +129,9 @@ namespace MyApp.ViewModels
                 case MenuAction.StudyPlan:
                     navigator.Go(PageRequest.Study("00-study-plan"));
                     break;
+                case MenuAction.StudyAi:
+                    navigator.Go(PageRequest.StudyAi());
+                    break;
                 case MenuAction.Quit:
                     ConfirmQuit();
                     break;

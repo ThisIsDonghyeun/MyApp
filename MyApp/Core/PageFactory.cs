@@ -23,6 +23,7 @@ namespace MyApp.Core
                 PageKind.UiAssets => new UiAssetsViewModel(request),
                 PageKind.Git => new GitViewModel(),
                 PageKind.Study => new StudyViewModel(request.SearchText),
+                PageKind.StudyAi => new StudyAiViewModel(request),
                 _ => new DashboardViewModel(),
             };
         }

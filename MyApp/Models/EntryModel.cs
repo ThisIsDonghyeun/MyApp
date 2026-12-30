@@ -13,6 +13,10 @@
         public string? ImagePath { get; set; }
         public string Description { get; set; } = string.Empty;
 
+        // 형광펜 · 글자색 서식 (Core/RichNoteFormat 의 JSON). 비어 있으면 서식 없음 → Content 그대로.
+        // Content 는 항상 "글자만" 이라 검색 · AI · 미리보기는 서식과 상관없이 그대로 쓴다
+        public string RichContent { get; set; } = string.Empty;
+
         public DateTime CreatedAt { get; set; }
         public DateTime UpdatedAt { get; set; }
 

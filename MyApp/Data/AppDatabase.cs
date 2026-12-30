@@ -76,6 +76,10 @@ namespace MyApp.Data
             // 0.1.8 DB 에는 카테고리 칼럼이 없으므로 추가 (기존 용어는 '' = 미분류)
             if (!HasColumn("Glossary", "Category"))
                 Execute("ALTER TABLE Glossary ADD COLUMN Category TEXT NOT NULL DEFAULT ''");
+
+            // 0.2.8: 형광펜 · 글자색 서식 (Core/RichNoteFormat 의 JSON). '' = 서식 없음 → Content 글자 그대로 보여 줌
+            if (!HasColumn("Entries", "RichContent"))
+                Execute("ALTER TABLE Entries ADD COLUMN RichContent TEXT NOT NULL DEFAULT ''");
         }
 
         // DB 를 처음 만들었을 때 기본 항목과 위젯을 넣어 둔다

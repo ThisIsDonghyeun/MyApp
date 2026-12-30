@@ -99,6 +99,8 @@ namespace MyApp.Core
                     new MenuItemModel { Title = "Dashboard", SubTitle = "위젯 보기", Action = MenuAction.Dashboard },
                     new MenuItemModel { Title = "전체 기록", SubTitle = $"{topics.Sum(t => t.EntryCount)}개", Action = MenuAction.AllEntries },
                     new MenuItemModel { Title = "날짜별 조회", SubTitle = "오늘부터", Action = MenuAction.ByDate },
+                    // AI 공부 도우미: 내 기록을 자연어로 찾고 요약 · 재설명 · 복습 문제 …
+                    new MenuItemModel { Title = "AI 도우미", SubTitle = "찾기 · 요약 · 복습", Action = MenuAction.StudyAi },
                 },
             });
 

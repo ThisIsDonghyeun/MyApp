@@ -228,3 +228,48 @@ DB 의 메뉴 그룹 (사용자가 이름을 바꿈): `Study`(WPF, 3D 항목 포
 요청: "전체 기록 탭이 뒤죽박죽 — 어느 탭에서 등록된 건지 있어야 하고 번호(1.2.3.)가 겹친다. 좌우 상하 컨트롤과 글씨가 붙어 있다"
 - **위치 꼬리표**: 여러 항목이 섞이는 목록(전체 · 검색 · 날짜별, `EntryListViewModel.ShowTopicTag`)은 각 기록 위에 `Study › WPF  #3` 꼬리표(`EntryTopicTag`, Typography.xaml). 제목 앞 번호는 한 항목 목록에서만
 - **여백**: 오른쪽 내용 영역 여백이 실제로는 0 이었음 — **이 앱의 ScrollViewer 스타일은 Padding 을 무시**해서 0.2.5 의 `Padding="40,30"` 이 적용 안 됨 → 안쪽 StackPanel `Margin` 으로 옮김. 목록 ListBox 안쪽 여백 · 항목 간격, 필터 막대 `FilterBar` Padding 18,10, 설명 상자 Padding 22,16 으로 넓힘
+
+### 0.2.7 (2026-12-29)
+요청: "LLamaSharp 을 적용해서 프로그램 안에서 내가 공부한 것을 자연어로 검색하고, 공부 내용 요약 · 개념 재설명 · 복습 문제 생성 · 관련 기록 연결 · 심화 개념 설명으로 이어질 수 있게"
+- 사용자 선택: 모델 **Qwen2.5 7B (Q4_K_M, 4.7GB)**, **CPU**, 앱 안 **[모델 받기]** 버튼 (3B 1.9GB 도 버튼 제공, 다른 GGUF 는 [GGUF 고르기])
+- **AI 도우미 메뉴** (통계 탭 › AI 도우미) + 기록 화면 오른쪽 위 로봇 버튼(그 기록을 골라 둔 채 열림)
+
+| 파일 | 역할 |
+|---|---|
+| `Services/LocalLlmService.cs` | 모델 받기(Range 이어받기, `.part`) · 메모리에 올리기 · 글 만들기(StatelessExecutor, 토큰 스트리밍). 상태(State/Progress/StatusText)를 화면이 바인딩. `AppHost.Ai` |
+| `Core/StudySearch.cs` | BM25 기록 찾기. 한국어 바이그램 + 한 글자(0.3배), 1등의 15% 미만 버림. `Related` = 기록 자체로 찾기 |
+| `Core/AiPrompts.cs` | 모든 프롬프트 (역할, 검색어 넓히기, 답, 요약/재설명/복습 문제/심화, 관련 기록) |
+| `ViewModels/StudyAiViewModel.cs` + `Views/StudyAiView.xaml` + `Themes/StudyAi.xaml` | 모델 카드 / 왼쪽 찾기 / 오른쪽 고른 기록 + 할 일 5개 + Markdown 결과(MdXaml) |
+| `Models/AiModels.cs` | 모델 목록(Preset), 상태, 할 일 종류, 검색 결과(AiHit) |
+
+- 흐름(RAG): [찾기] = BM25 만 (모델 없이 바로) / [AI 에게 묻기] = ① 모델이 검색어 넓히기(48토큰, 온도 0) → ② BM25 다시 → ③ 위 4개 기록으로 답(근거 [1] 칩)
+- 설정 `settings.json` › `Ai`: ModelFile(비우면 `%LOCALAPPDATA%\MyApp\AiModels\` 의 7B), ContextSize 4096, Threads 0(자동), MaxAnswerTokens 700, MaxRecordChars 2400
+- 다른 화면으로 가면 답 만들기는 멈춤(CPU 절약), 모델 받기는 계속
+- 만들며 겪은 것 (노트 30 "흔한 실수")
+  - LLamaSharp **1.1.2 는 .NET 11 라이브러리**를 끌고 와 net8 미지원 경고 → **0.30.0** (의존 .NET 10)
+  - net8 에서는 LLamaSharp netstandard2.0 판이 쓰여 `runtimes\win-x64\native\<avx…>\llama.dll` 을 못 찾음 → CPU 명령어에 맞는 폴더를 골라 `NativeLibrary.Load` + `SetDllImportResolver` (`PrepareNativeLibrary`)
+  - 시험 빌드 폴더에 1.1.2 의 DLL 이 `PreserveNewest` 때문에 남아 `GGML_ASSERT(n_backends > 0)` → 패키지 버전을 바꾸면 출력 폴더 `runtimes` 삭제
+- 확인
+  - `dotnet build` 경고 0 / 오류 0
+  - 작은 모델(Qwen2.5 0.5B)로 같은 코드 경로 시험: 올리기 → 채팅 틀 → 토큰 세기 → 스트리밍(조각이 UI 스레드로) → 취소 OK
+  - 검색: "화면이 안 멈추게 비동기로 처리하는 법" → async/await · UI 멈춤 막기 기록, "바인딩이 갱신 안 될 때" → INotifyPropertyChanged 기록
+  - 화면 캡처(밝은/어두운 테마): AI 도우미, 기록 목록, 등록 화면
+  - **7B 실제 품질/속도는 아직 확인 안 함** (4.7GB 받기는 사용자가 앱에서)
+
+### 0.2.8 (2026-12-29)
+요청: "공부한 거 기록한 것에 하이라이터나 글자 색상 넣는 기능"
+- **등록/수정 화면**: 본문이 `Views/RichNoteBox` 로 바뀜 — 글자 선택 → 형광펜 4색 · 글자색 5색 · 굵게 · 서식 지우기
+- **읽기 화면(기록 목록 오른쪽)**: 수정 화면에 가지 않고 글자를 선택해서 바로 칠하기 → 즉시 저장(`EntryRepository.SaveMarks`, 로그인 필요, 안 하면 되돌림, 수정 일시는 그대로)
+- 저장: DB `Entries.RichContent` 칼럼 추가(`AppDatabase.Initialize` 에서 ALTER). 형식은 `Core/RichNoteFormat.cs` 의 작은 JSON (`{"v":1,"lines":[[{"t":"…","hl":"yellow","fg":"red","b":true}]]}`)
+  - XAML 통째 저장을 안 한 이유: 테마 글자색이 같이 저장돼 다크 테마에서 깨짐 + 붙여 넣은 서식이 섞임. 색은 이름으로 저장 → 팔레트를 바꿔도 기록 유지
+  - **Content 는 계속 글자만** → 검색 · AI · 목록 미리보기 · 대시보드는 그대로. 서식이 없으면 RichContent = ''
+  - 붙여 넣기는 글자만, 형광펜은 반투명이라 밝은/어두운 테마 모두 읽힘
+- 스타일 `Themes/RichNote.xaml` (MaterialDesign RichTextBox 스타일은 위에 Hint 빈칸이 생겨 기본 템플릿 사용)
+- 확인: 저장값 ↔ 문서 왕복 일치, 편집 모드 칠하기 → JSON/글자 갱신, 읽기 모드 칠하기 → 명령으로 JSON 전달, 밝은/어두운 테마 캡처
+
+#### 참고 (이번 작업과 별개)
+- 화면 캡처 하네스가 처음에 `MyApp.App` 을 만들어서 WPF 가 `OnStartup`(AppHost.Start + MainWindow)까지 실행했음 → 그때 상단 Git 칩의 `DotsLoader` 에서 `'D1' 이름이 ControlTemplate 이름 범위에 없음` 예외가 났음. 하네스는 빈 Application 에 사전만 싣는 방식으로 고침
+  - 로그 확인 결과 D1 은 **하네스 실행(12-29 16:00~16:53)에서만** 나왔고 실제 앱 실행(11월 전체, 12-29 15:29, 12-30 v0.2.8)에는 없음 → 앱 버그 아님. 하네스는 SQLite 초기화도 실패해서 실제 DB 는 건드리지 않았음
+  - 대신 하네스 로그가 `Logs/trace_20261229.log` 와 GUID 로 시작하는 로그 9개(12-29)에 남음
+- v0.2.8 실제 앱 실행 확인: 시작 → `DB 준비 완료`(RichContent 칼럼 추가) → 정상 종료, 오류 없음
+- 다음에 할 만한 것: 의미 검색(임베딩 모델), AI 결과를 기록으로 저장, 복습 문제 풀기 화면, GPU(Vulkan/CUDA) 백엔드 선택

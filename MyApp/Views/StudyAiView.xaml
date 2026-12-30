@@ -1,0 +1,271 @@
+<UserControl x:Class="MyApp.Views.StudyAiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:mdxam="clr-namespace:MdXaml;assembly=MdXaml"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             xmlns:models="clr-namespace:MyApp.Models"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:StudyAiViewModel}"
+             d:DesignHeight="860" d:DesignWidth="1300">
+
+    <!-- AI 공부 도우미. 스타일: Themes/StudyAi.xaml (+ UI Assets 의 버튼/입력칸, Study.xaml 의 Markdown)
+         위: 모델 카드 / 왼쪽: 자연어 찾기 + 결과 / 오른쪽: 고른 기록 + 할 일 버튼 + 결과(Markdown) -->
+
+    <md:TransitioningContent OpeningEffect="{md:TransitionEffect Kind=FadeIn}">
+        <Grid Margin="28,24,16,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 제목 -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Style="{StaticResource PageSubTitle}"
+                           Text="내 공부 기록을 자연어로 찾고, 요약 · 다시 설명 · 복습 문제 · 관련 기록 · 심화 개념으로 이어 가요. 모델은 이 PC 안에서만 돌아갑니다"/>
+            </StackPanel>
+
+            <!-- 모델 카드 -->
+            <Border Grid.Row="1" Style="{StaticResource AiModelCard}">
+                <Grid>
+                    <!-- 파일 없음: 받기 버튼 -->
+                    <DockPanel Visibility="{Binding Ai.IsMissing, Converter={StaticResource ShowIfHasValue}}">
+                        <md:PackIcon DockPanel.Dock="Left" Kind="RobotOutline" Width="30" Height="30" Margin="0,0,14,0" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <ItemsControl ItemsSource="{Binding Ai.PresetList}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Orientation="Horizontal"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:AiModelPreset}">
+                                        <Button Style="{StaticResource TonalButton}" Margin="0,0,8,0" ui:AssetAssist.Icon="DownloadOutline"
+                                                Content="{Binding ButtonText}" ToolTip="{Binding Note}" CommandParameter="{Binding}"
+                                                Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button Style="{StaticResource GhostButton}" Content="GGUF 고르기" ui:AssetAssist.Icon="FolderOpenOutline"
+                                    Command="{Binding PickModelCommand}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="AI 모델이 아직 없어요" FontWeight="SemiBold" FontSize="15"/>
+                            <TextBlock Text="{Binding Ai.StatusText}" Style="{StaticResource AiStatusText}" Margin="0,2,0,0"/>
+                            <TextBlock Style="{StaticResource AiStatusText}" Margin="0,2,0,0"
+                                       Text="한 번만 받으면 됩니다. 기록 찾기(왼쪽 [찾기])는 모델 없이도 됩니다"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- 받는 중 -->
+                    <DockPanel Visibility="{Binding Ai.IsDownloading, Converter={StaticResource ShowIfHasValue}}">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="멈추기" ui:AssetAssist.Icon="StopCircleOutline"
+                                Command="{Binding CancelDownloadCommand}" Margin="16,0,0,0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Ai.StatusText}" FontWeight="SemiBold"/>
+                            <ProgressBar Style="{StaticResource GradientProgressBar}" Maximum="1" Value="{Binding Ai.Progress, Mode=OneWay}"
+                                         Height="8" Margin="0,8,0,0"/>
+                            <TextBlock Style="{StaticResource AiStatusText}" Margin="0,6,0,0"
+                                       Text="다른 화면에 가도 계속 받습니다. 멈추면 다음에 이어서 받아요"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <!-- 파일 있음 (준비됨 / 올리는 중 / 아직 안 올림) -->
+                    <DockPanel Visibility="{Binding Ai.HasModelFile, Converter={StaticResource ShowIfHasValue}}">
+                        <md:PackIcon DockPanel.Dock="Left" Kind="RobotOutline" Width="24" Height="24" Margin="0,0,12,0" VerticalAlignment="Center"
+                                     Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource GhostButton}" Content="모델 바꾸기" ui:AssetAssist.Icon="FileReplaceOutline"
+                                    Command="{Binding PickModelCommand}"/>
+                            <Button Style="{StaticResource GhostButton}" Content="폴더" ui:AssetAssist.Icon="OpenInNew"
+                                    Command="{Binding OpenModelFolderCommand}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Ai.StatusText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <ProgressBar Style="{StaticResource GradientProgressBar}" Maximum="1" Value="{Binding Ai.Progress, Mode=OneWay}"
+                                         Height="6" Margin="0,6,0,0" MaxWidth="360" HorizontalAlignment="Left"
+                                         Visibility="{Binding Ai.IsLoading, Converter={StaticResource ShowIfHasValue}}"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="400"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 왼쪽: 자연어 찾기 -->
+                <md:Card Grid.Column="0" Style="{StaticResource PageCard}">
+                    <DockPanel Margin="18,18,18,10">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBox Style="{StaticResource PillSearchBox}" Text="{Binding Question, UpdateSourceTrigger=PropertyChanged}"
+                                     md:HintAssist.Hint="예) UI 가 안 멈추게 오래 걸리는 일 처리하는 법"
+                                     AcceptsReturn="False">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
+                                    <KeyBinding Key="Enter" Modifiers="Ctrl" Command="{Binding AskCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Style="{StaticResource GhostButton}" Content="찾기" ui:AssetAssist.Icon="Magnify" Margin="0,0,8,0"
+                                        Command="{Binding SearchCommand}" ToolTip="모델 없이 바로 (Enter)"/>
+                                <Button Style="{StaticResource GradientButton}" Content="AI 에게 묻기" ui:AssetAssist.Icon="Creation"
+                                        Command="{Binding AskCommand}" ToolTip="검색어를 넓혀 다시 찾고, 찾은 기록으로 답해요 (Ctrl+Enter)"/>
+                            </StackPanel>
+
+                            <!-- AI 가 넓혀 준 검색어 -->
+                            <StackPanel Visibility="{Binding HasKeywords, Converter={StaticResource ShowIfHasValue}}">
+                                <TextBlock Text="AI 가 넓힌 검색어" Style="{StaticResource AiLabel}"/>
+                                <ItemsControl ItemsSource="{Binding Keywords}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <ContentControl Style="{StaticResource TagPill}" Content="{Binding}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+
+                            <TextBlock Text="{Binding ResultsTitle}" Style="{StaticResource AiLabel}"/>
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding Results}" SelectedItem="{Binding SelectedResult}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:AiHit}">
+                                    <StackPanel Margin="4,8">
+                                        <TextBlock Text="{Binding Entry.TopicFullName}" Style="{StaticResource AiHitTopic}"/>
+                                        <TextBlock Text="{Binding Entry.Title}" Style="{StaticResource ListItemTitle}"/>
+                                        <TextBlock Text="{Binding Entry.Preview}" Opacity="0.7" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                        <TextBlock Text="{Binding MatchedText}" Style="{StaticResource CaptionText}" Margin="0,4,0,0"
+                                                   Visibility="{Binding MatchedText, Converter={StaticResource ShowIfHasValue}}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </md:Card>
+
+                <!-- 오른쪽: 고른 기록 + 할 일 + 결과 -->
+                <md:Card Grid.Column="2" Style="{StaticResource PageCard}">
+                    <DockPanel Margin="22,18,22,12">
+                        <!-- 고른 기록 -->
+                        <Border DockPanel.Dock="Top" Style="{StaticResource AiFocusBox}">
+                            <Grid>
+                                <TextBlock Text="왼쪽에서 기록을 고르면 요약 · 다시 설명 · 복습 문제 · 관련 기록 · 심화 개념을 만들 수 있어요"
+                                           TextWrapping="Wrap" Opacity="0.8"
+                                           Visibility="{Binding HasFocus, Converter={StaticResource ShowIfEmpty}}"/>
+                                <StackPanel Visibility="{Binding HasFocus, Converter={StaticResource ShowIfHasValue}}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Height="30" Content="기록 보기"
+                                                ui:AssetAssist.Icon="OpenInNew" Command="{Binding OpenEntryCommand}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FocusEntry.TopicFullName}" FontSize="12" Opacity="0.8"/>
+                                            <TextBlock Text="{Binding FocusEntry.Title}" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <WrapPanel Margin="0,12,0,0">
+                                        <Button Style="{StaticResource TonalButton}" Content="요약" ui:AssetAssist.Icon="TextBoxCheckOutline" Margin="0,0,8,6"
+                                                Command="{Binding RunEntryTaskCommand}" CommandParameter="{x:Static models:AiTask.Summary}"/>
+                                        <Button Style="{StaticResource TonalButton}" Content="다시 설명" ui:AssetAssist.Icon="LightbulbOnOutline" Margin="0,0,8,6"
+                                                Command="{Binding RunEntryTaskCommand}" CommandParameter="{x:Static models:AiTask.Explain}"/>
+                                        <Button Style="{StaticResource TonalButton}" Content="복습 문제" ui:AssetAssist.Icon="HelpCircleOutline" Margin="0,0,8,6"
+                                                Command="{Binding RunEntryTaskCommand}" CommandParameter="{x:Static models:AiTask.Quiz}"/>
+                                        <Button Style="{StaticResource TonalButton}" Content="관련 기록 연결" ui:AssetAssist.Icon="LinkVariant" Margin="0,0,8,6"
+                                                Command="{Binding RunEntryTaskCommand}" CommandParameter="{x:Static models:AiTask.Related}"/>
+                                        <Button Style="{StaticResource TonalButton}" Content="심화 개념" ui:AssetAssist.Icon="StairsUp" Margin="0,0,8,6"
+                                                Command="{Binding RunEntryTaskCommand}" CommandParameter="{x:Static models:AiTask.Deeper}"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- 관련 기록 (모델 없이 바로 계산) -->
+                        <StackPanel DockPanel.Dock="Top" Visibility="{Binding HasRelated, Converter={StaticResource ShowIfHasValue}}">
+                            <TextBlock Text="관련 기록 (내용이 가까운 순)" Style="{StaticResource AiLabel}"/>
+                            <ItemsControl ItemsSource="{Binding RelatedHits}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="{x:Type models:AiHit}">
+                                        <Button Style="{StaticResource AiEntryChip}" CommandParameter="{Binding}" ToolTip="{Binding Entry.TopicFullName}"
+                                                Command="{Binding DataContext.FocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                            <TextBlock Text="{Binding Entry.Title}" TextTrimming="CharacterEllipsis"/>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <!-- 결과 머리: 제목 · 상태 · 멈추기 · 복사 -->
+                        <DockPanel DockPanel.Dock="Top" Margin="0,14,0,6">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Style="{StaticResource GhostButton}" Height="32" Content="멈추기" ui:AssetAssist.Icon="StopCircleOutline"
+                                        Command="{Binding StopCommand}"
+                                        Visibility="{Binding IsRunning, Converter={StaticResource ShowIfHasValue}}"/>
+                                <Button Style="{StaticResource GhostButton}" Height="32" Content="복사" ui:AssetAssist.Icon="ContentCopy"
+                                        Command="{Binding CopyOutputCommand}"
+                                        Visibility="{Binding HasOutput, Converter={StaticResource ShowIfHasValue}}"/>
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Text="{Binding OutputTitle}" Style="{StaticResource SectionTitle}" Margin="0" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding StatusLine}" Style="{StaticResource AiStatusText}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <!-- 근거로 쓴 기록 [1] [2] … -->
+                        <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding UsedHits}"
+                                      Visibility="{Binding HasUsedHits, Converter={StaticResource ShowIfHasValue}}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type models:AiHit}">
+                                    <Button Style="{StaticResource AiEntryChip}" CommandParameter="{Binding}" ToolTip="{Binding Entry.TopicFullName}"
+                                            Command="{Binding DataContext.FocusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                        <TextBlock TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding RefText, Mode=OneWay}" FontWeight="Bold" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                            <Run Text="{Binding Entry.Title, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- 첫 글자 전: 프롬프트 읽는 중 -->
+                        <ProgressBar DockPanel.Dock="Top" Style="{StaticResource GradientProgressBar}" IsIndeterminate="True" Height="4" Margin="0,4,0,8"
+                                     Visibility="{Binding IsWaitingFirstPiece, Converter={StaticResource ShowIfHasValue}}"/>
+
+                        <!-- 결과 (Markdown) -->
+                        <Grid>
+                            <mdxam:MarkdownScrollViewer Style="{StaticResource StudyMarkdown}" ClickAction="None"
+                                                        Markdown="{Binding Output}"
+                                                        Visibility="{Binding HasOutput, Converter={StaticResource ShowIfHasValue}}"/>
+                            <TextBlock Style="{StaticResource HintText}" TextAlignment="Center" TextWrapping="Wrap" Margin="20"
+                                       Visibility="{Binding HasOutput, Converter={StaticResource ShowIfEmpty}}"
+                                       Text="결과가 여기에 Markdown 으로 나와요.&#x0a;CPU 에서는 기록을 읽는 데 수십 초, 쓰는 데 1초에 몇 글자 정도 걸립니다"/>
+                        </Grid>
+                    </DockPanel>
+                </md:Card>
+            </Grid>
+        </Grid>
+    </md:TransitioningContent>
+</UserControl>

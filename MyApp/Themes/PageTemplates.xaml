@@ -44,4 +44,7 @@
     <DataTemplate DataType="{x:Type vm:StudyViewModel}">
         <views:StudyView />
     </DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StudyAiViewModel}">
+        <views:StudyAiView />
+    </DataTemplate>
 </ResourceDictionary>

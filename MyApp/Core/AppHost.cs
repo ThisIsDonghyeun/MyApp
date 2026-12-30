@@ -53,6 +53,9 @@ namespace MyApp.Core
         public GitService GitApi { get; }
         public GitUpdater Git { get; }
 
+        // AI 공부 도우미: PC 안에서 돌리는 언어 모델 (LLamaSharp). 모델 파일 받기 / 메모리에 올리기 / 글 만들기
+        public LocalLlmService Ai { get; }
+
         public PageFactory Pages { get; }
         public Navigator Navigator { get; }
         public AppEvents Events { get; }
@@ -94,6 +97,8 @@ namespace MyApp.Core
             GitApi = new GitService();
             Git = new GitUpdater(GitApi, Settings, Application.Current.Dispatcher);
 
+            Ai = new LocalLlmService(Settings, Paths.AiModelFolder, Application.Current.Dispatcher);
+
             Pages = new PageFactory();
             Navigator = new Navigator();
             Events = new AppEvents();
@@ -125,6 +130,9 @@ namespace MyApp.Core
             Git.ApplyRepoPath();
             Git.Start();
             Log.Write("Thread", $"Git 스레드 시작 ({GitApi.RepoPath})");
+
+            // AI 모델: 파일이 있는지만 본다 (수 GB 라 메모리에는 처음 쓸 때 올림)
+            Ai.RefreshState();
         }
 
         // App.OnExit 에서 호출

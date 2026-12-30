@@ -142,5 +142,17 @@
     "version": "0.2.6",
     "appliedAt": "2026-11-27 11:55",
     "changes": [ "전체 · 검색 기록에 위치 꼬리표 (그룹 › 항목 #번호)", "기록 화면 여백 (목록 · 필터 막대 · 설명 상자)" ]
+  },
+  {
+    "version": "0.2.7",
+    "appliedAt": "2026-12-29 17:30",
+    "studies": [ "30-local-llm-llamasharp", "31-rag-bm25-search", "32-async-stream-cancel" ],
+    "changes": [ "AI 공부 도우미 (LLamaSharp, PC 안에서 도는 Qwen2.5)", "자연어로 기록 찾기 (BM25 + AI 검색어 넓히기)", "요약 · 다시 설명 · 복습 문제 · 관련 기록 · 심화 개념", "모델 받기 (진행률 · 멈추기 · 이어받기)", "기록 화면 AI 버튼" ]
+  },
+  {
+    "version": "0.2.8",
+    "appliedAt": "2026-12-29 17:40",
+    "studies": [ "33-richtextbox-flowdocument" ],
+    "changes": [ "기록 형광펜 · 글자색 · 굵게 (등록 화면 + 읽기 화면에서 바로 칠하기)", "서식 저장 칼럼 Entries.RichContent" ]
   }
 ]

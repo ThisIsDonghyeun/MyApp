@@ -122,8 +122,17 @@ namespace MyApp.ViewModels
                 Entries.Add(entry);
 
             UpdateSummary();
+            // 처음 열 때 골라 달라고 한 기록이 있으면 그것 (AI 도우미의 [기록 보기])
+            if (previous == null && !_selectedRequested && Request.Entry != null)
+            {
+                _selectedRequested = true;
+                previous = Entries.FirstOrDefault(e => e.Id == Request.Entry.Id);
+            }
+
             SelectedEntry = previous != null && Entries.Contains(previous) ? previous : Entries.FirstOrDefault();
         }
+
+        private bool _selectedRequested;
 
         private void UpdateSummary()
         {
@@ -231,6 +240,31 @@ namespace MyApp.ViewModels
                 });
             });
         }
+
+        // 읽기 화면에서 형광펜 · 글자색을 칠했을 때 (RichNoteBox → json)
+        [RelayCommand]
+        private async Task SaveMarks(string json)
+        {
+            EntryModel? entry = SelectedEntry;
+            if (entry == null)
+                return;
+
+            if (!await EnsureLoginAsync())
+            {
+                // 로그인 안 함 → 칠한 것을 되돌린다 (선택을 잠깐 비웠다가 다시 → 본문을 저장된 값으로 다시 그림)
+                SelectedEntry = null;
+                SelectedEntry = entry;
+                return;
+            }
+
+            entry.RichContent = json;
+            Host.Worker.Run(() => Host.Entries.SaveMarks(entry.Id, json),
+                () => Host.Log.Write("Entry", $"서식 저장: '{entry.Title}'"));
+        }
+
+        // 이 기록으로 AI 도우미 열기 (요약 · 재설명 · 복습 문제 …)
+        [RelayCommand]
+        private void OpenAi(EntryModel entry) => Host.Navigator.Go(PageRequest.StudyAi(entry));
 
         [RelayCommand]
         private void OpenImage(EntryModel entry)

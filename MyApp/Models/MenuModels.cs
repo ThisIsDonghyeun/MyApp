@@ -63,6 +63,7 @@
         Git,
         Study,
         StudyPlan,
+        StudyAi,
         Quit,
     }
 }

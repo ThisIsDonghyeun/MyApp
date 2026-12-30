@@ -14,6 +14,27 @@ namespace MyApp.Models
         public SecuritySettings Security { get; set; } = new SecuritySettings();
 
         public GitSettings Git { get; set; } = new GitSettings();
+
+        public AiSettings Ai { get; set; } = new AiSettings();
+    }
+
+    // AI 공부 도우미 (LLamaSharp, PC 안에서 직접 돌리는 언어 모델)
+    public class AiSettings
+    {
+        // 쓸 모델 파일(GGUF) 경로. 비어 있으면 기본 모델(Qwen2.5 7B)을 앱 폴더 Models 에서 찾는다
+        public string ModelFile { get; set; } = string.Empty;
+
+        // 한 번에 다룰 수 있는 토큰 수 (질문 + 기록 + 답). 클수록 메모리를 더 씀
+        public int ContextSize { get; set; } = 4096;
+
+        // 계산에 쓸 CPU 스레드 수 (0 = 자동)
+        public int Threads { get; set; }
+
+        // 답의 최대 길이 (토큰)
+        public int MaxAnswerTokens { get; set; } = 700;
+
+        // 질문에 근거로 넣을 기록 글자 수 합계. CPU 에서는 프롬프트가 길수록 답이 늦게 시작된다
+        public int MaxRecordChars { get; set; } = 2400;
     }
 
     // 형상 관리 (Git) 설정

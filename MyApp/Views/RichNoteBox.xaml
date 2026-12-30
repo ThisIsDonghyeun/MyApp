@@ -1,0 +1,66 @@
+<UserControl x:Class="MyApp.Views.RichNoteBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:core="clr-namespace:MyApp.Core">
+
+    <!-- 형광펜 · 글자색 · 굵게를 칠할 수 있는 본문 상자 (기록 등록 화면 / 기록 읽기 화면 둘 다).
+         사용:
+           <views:RichNoteBox DocumentJson="{Binding Draft.RichContent}" PlainText="{Binding Draft.Content}"/>
+           <views:RichNoteBox IsReadOnly="True" DocumentJson="{Binding RichContent, Mode=OneWay}" PlainText="{Binding Content, Mode=OneWay}"
+                              MarksChangedCommand="{Binding SaveMarksCommand}"/>
+         색 목록은 Core/RichNoteFormat.cs, 모양은 Themes/StudyAi.xaml 의 RichNote* 스타일.
+         ※ 루트에 DataContext 를 정하지 않는다: 바깥 화면의 바인딩이 그대로 동작해야 하므로 -->
+
+    <DockPanel>
+        <!-- 툴바: 글자를 선택하고 누른다 -->
+        <Border x:Name="Toolbar" DockPanel.Dock="Top" Style="{StaticResource RichNoteToolbar}">
+            <WrapPanel>
+                <TextBlock x:Name="ToolbarLabel" Text="서식" Style="{StaticResource RichNoteToolbarLabel}"/>
+
+                <md:PackIcon Kind="Marker" Style="{StaticResource RichNoteToolbarIcon}" ToolTip="형광펜"/>
+                <ItemsControl ItemsSource="{x:Static core:RichNoteFormat.Highlights}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type core:RichNoteColor}">
+                            <Button Style="{StaticResource RichNoteSwatch}" Background="{Binding Brush}" ToolTip="{Binding Name}"
+                                    Tag="{Binding Key}" Click="Highlight_Click"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Style="{StaticResource RichNoteToolbarDivider}"/>
+
+                <md:PackIcon Kind="FormatColorText" Style="{StaticResource RichNoteToolbarIcon}" ToolTip="글자색"/>
+                <ItemsControl ItemsSource="{x:Static core:RichNoteFormat.TextColors}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="{x:Type core:RichNoteColor}">
+                            <Button Style="{StaticResource RichNoteColorButton}" Foreground="{Binding Brush}" ToolTip="{Binding Name}"
+                                    Tag="{Binding Key}" Click="TextColor_Click" Content="A"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Style="{StaticResource RichNoteToolbarDivider}"/>
+
+                <Button Style="{StaticResource RichNoteToolButton}" ToolTip="굵게 (켜기/끄기)" Click="Bold_Click">
+                    <md:PackIcon Kind="FormatBold"/>
+                </Button>
+                <Button Style="{StaticResource RichNoteToolButton}" ToolTip="선택한 곳의 서식 지우기" Click="Clear_Click">
+                    <md:PackIcon Kind="FormatClear"/>
+                </Button>
+            </WrapPanel>
+        </Border>
+
+        <RichTextBox x:Name="Editor" Style="{StaticResource RichNoteText}"/>
+    </DockPanel>
+</UserControl>

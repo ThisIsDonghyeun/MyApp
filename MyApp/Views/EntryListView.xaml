@@ -7,6 +7,7 @@
              xmlns:lottie="clr-namespace:LottieSharp.WPF;assembly=LottieSharp"
              xmlns:vm="clr-namespace:MyApp.ViewModels"
              xmlns:models="clr-namespace:MyApp.Models"
+             xmlns:views="clr-namespace:MyApp.Views"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:EntryListViewModel}"
              d:DesignHeight="700" d:DesignWidth="1100">
@@ -189,6 +190,11 @@
                                             Margin="40,30,40,36" MaxWidth="900" HorizontalAlignment="Left">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                            <Button Style="{StaticResource IconButton}" ToolTip="AI 도우미 (요약 · 다시 설명 · 복습 문제 …)"
+                                                    Command="{Binding DataContext.OpenAiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}">
+                                                <md:PackIcon Kind="RobotOutline"/>
+                                            </Button>
                                             <Button Style="{StaticResource IconButton}" ToolTip="수정"
                                                     Command="{Binding DataContext.EditEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
@@ -220,9 +226,10 @@
 
                                     <Separator Margin="0,20,0,22"/>
 
-                                    <!-- 내용 -->
-                                    <TextBox Text="{Binding Content, Mode=OneWay}" Style="{StaticResource ReadOnlyBodyText}"
-                                             Visibility="{Binding HasContent, Converter={StaticResource ShowIfHasValue}}"/>
+                                    <!-- 내용: 글자를 선택하고 형광펜 · 글자색으로 칠하면 바로 저장 (로그인 필요) -->
+                                    <views:RichNoteBox IsReadOnly="True" DocumentJson="{Binding RichContent, Mode=OneWay}" PlainText="{Binding Content, Mode=OneWay}"
+                                                       MarksChangedCommand="{Binding DataContext.SaveMarksCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                       Visibility="{Binding HasContent, Converter={StaticResource ShowIfHasValue}}"/>
 
                                     <!-- 이미지: 누르면 이미지 뷰어 -->
                                     <Button Style="{StaticResource TextButton}" Margin="0,18,0,0" Padding="0" Height="Auto"
