@@ -35,6 +35,12 @@ namespace MyApp.Models
 
         // 질문에 근거로 넣을 기록 글자 수 합계. CPU 에서는 프롬프트가 길수록 답이 늦게 시작된다
         public int MaxRecordChars { get; set; } = 2400;
+
+        // AI 공부 관리: 파일 내용을 모델에게 보여 줄 글자 수 (한국어는 대략 1~1.5자 = 1토큰, 문맥 4096 안에 답까지 들어가게)
+        public int MaxImportChars { get; set; } = 2800;
+
+        // AI 공부 관리: 정리 노트의 최대 길이 (토큰)
+        public int MaxImportTokens { get; set; } = 900;
     }
 
     // 형상 관리 (Git) 설정

@@ -64,6 +64,7 @@
         Study,
         StudyPlan,
         StudyAi,
+        StudyManageAi,
         Quit,
     }
 }

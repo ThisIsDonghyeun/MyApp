@@ -273,3 +273,38 @@ DB 의 메뉴 그룹 (사용자가 이름을 바꿈): `Study`(WPF, 3D 항목 포
   - 대신 하네스 로그가 `Logs/trace_20261229.log` 와 GUID 로 시작하는 로그 9개(12-29)에 남음
 - v0.2.8 실제 앱 실행 확인: 시작 → `DB 준비 완료`(RichContent 칼럼 추가) → 정상 종료, 오류 없음
 - 다음에 할 만한 것: 의미 검색(임베딩 모델), AI 결과를 기록으로 저장, 복습 문제 풀기 화면, GPU(Vulkan/CUDA) 백엔드 선택
+
+### 0.2.9 (2026-12-30)
+요청: "어떤 파일 형식이든(메모장, ppt, excel 등) 업로드하면 AI 를 거쳐 내 공부에 추가되게. 카테고리를 안 골라도 AI 가 자동으로 매칭하거나 새 카테고리를 제안"
++ "공부도움형 AI 와 공부관리형 AI(지금 추가) 그리고 앱관리형 AI(계획 중)를 따로"
+- **AI 역할 나눔** (모델 · `LocalLlmService` 는 하나를 같이 씀)
+
+| 역할 | 메뉴 (통계 탭) | 코드 |
+|---|---|---|
+| ① 공부 도움형 | AI 공부 도우미 (이름만 바뀜) | `StudyAiViewModel` + `Core/AiPrompts.cs` |
+| ② 공부 관리형 | **AI 공부 관리** (새로) | `StudyManageAiViewModel` + `Core/AiManagePrompts.cs` |
+| ③ 앱 관리형 | 계획 중 | — |
+
+- 모델 카드(받기 · 멈추기 · GGUF 고르기 · 폴더)는 `Views/AiModelCard` 공통 부품으로 뺌 (StudyAiViewModel 의 모델 명령 4개 삭제)
+- **AI 공부 관리 흐름**: 파일 끌어다 놓기 / [파일 고르기] (여러 개 · 폴더) → ① 글자 뽑기 → ② 넣을 곳 추천(BM25, 모델 없이 바로) → ③ AI 정리(차례대로 하나씩) → ④ 확인 · 고치기 → [이대로 저장] / [모두 저장]
+
+| 파일 | 역할 |
+|---|---|
+| `Core/FileTextReader.cs` | 확장자별 글자 뽑기. txt/md/코드/CSV(UTF-8 → 안 되면 CP949), docx · pptx(+발표자 노트) · xlsx(공유 문자열 · 시트 이름) · hwpx 는 zip + XML 직접, PDF 는 **PdfPig 0.1.16** (새 패키지, 의존성 없음). 옛 형식 · hwp · 그림 · 깨진/암호 파일은 안내 문장 |
+| `Core/StudySearch.SuggestTopics` | 파일 앞 1500자로 기록을 찾아 항목별 위쪽 3개 점수 합 + 항목 이름이 파일에 나오면 +3. 점수 1 미만은 버림 |
+| `Core/AiManagePrompts.cs` | 후보 항목을 **번호 목록**으로 주고 `제목 / 위치(번호 또는 '새 항목: 그룹 › 이름') / 이유 / 키워드 / --- / 정리 노트` 형식으로. 답 첫머리 `제목:` 을 **prefill**. `ParseImport` 는 굵게(*) · 전각 콜론 · 목록 키워드 · 두 번째 `---` 뒤 되풀이까지 견딤 |
+| `ViewModels/StudyManageAiViewModel.cs` + `AiImportItem.cs` | 목록 · 상태(읽는 중 → AI 대기 → 정리 중 → 확인 → 저장됨 / 실패) · 저장(새 항목이면 `Topics.Add` 후 `Entries.Save`, 로그인 필요). 엉뚱한 번호 · 없는 그룹이면 BM25 추천 유지, 같은 이름 항목이 이미 있으면 그걸 고름 |
+| `Views/StudyManageAiView.xaml(.cs)` + `Themes/StudyManageAi.xaml` (AiMgr*) | 왼쪽: 점선 놓기 칸 · 자동 정리 체크 · 목록 / 오른쪽: 넣을 곳(기존 ⟷ 새 항목) · 추천 칩 · 제목 · 정리 노트 · 원문 |
+
+- 저장 내용: Content = 정리 노트 + (선택) `── 원문: 파일 ──` + 원문(최대 60,000자), Description = `가져온 파일: 이름 (종류, 날짜)` + 키워드
+- `LocalLlmService.GenerateAsync` 에 `prefill` 인자, 모든 답에 `RepeatPenalty = 1.05` (도우미 쪽도 같이 적용)
+- 설정 `Ai.MaxImportChars` 2800, `Ai.MaxImportTokens` 900
+- 확인
+  - `dotnet build MyApp.sln` 경고 0 / 오류 0, 실제 앱 v0.2.9 실행 → 정상 종료 (새 테마 사전 로드 확인)
+  - AppHost 없이 도는 시험 프로그램으로: 9가지 파일 읽기(docx · pptx 노트/슬라이드 10 순서 · xlsx 공유 문자열/인라인/시트 이름 · hwpx · PDF · CP949 txt · md · 옛 ppt 안내 · 이진 파일 안내 · `~$` 임시 파일 안내), 답 해석 5가지, 항목 추천(MVVM docx → WPF › MVVM, 센서 xlsx → HW › 센서, DI pdf → 추천 없음 = 새 항목)
+  - 작은 모델(0.5B)로 실제 프롬프트: prefill 전에는 제목/위치를 건너뜀 → prefill 후 제목 · 이유 · 키워드를 읽음. 위치 고르기는 0.5B 로는 엉뚱(→ BM25 추천 유지)
+  - 화면 시험 프로그램(사용자 허락 후, 로그는 임시 폴더로): 모델 없이 9개 파일 → 확인 6 · 실패 3(옛 ppt · 이진 · PDF 는 시험 프로그램에만 PdfPig 가 빠져서. 실제 앱 bin 에는 PdfPig dll + deps.json 있음), 캡처 확인 후 고침: 못 읽은 파일은 편집 칸 숨김, 요약 줄이 잘려서 버튼 위 한 줄로
+  - **7B 로 실제 정리** (파일 3개, 모델 올리기 포함 76초 · 엑셀 1개 26초): MVVM docx → WPF › MVVM, DI pdf → 일반(knowledge) › 기본 (맞는 항목이 없다고 판단), 센서 xlsx → HW(Peripherals) › 기본. 제목 · 이유 · 정리 노트 모두 형식대로
+  - 7B 가 이유 문장 끝에서 중국어로 넘어감(`…카테고리에到…分：`) → 두 프롬프트에 "한자나 중국어는 쓰지 않는다", 한 줄 값(제목 · 이유 · 키워드)은 첫 한자에서 자름
+  - **확인 못 함**: 저장(DB 쓰기) — 실제 앱에서 [이대로 저장] 으로 확인 필요
+- 만들며 겪은 것 (노트 34 "흔한 실수"): `while (reader.Read())` + `ReadElementContentAsString` 이 노드를 건너뜀, 작은 모델이 형식 무시 → prefill, 약한 추천 → 점수 하한

@@ -349,9 +349,11 @@ namespace MyApp.Services
         // ── 3) 글 만들기 ────────────────────────────────────────────
 
         // system: 역할/규칙, user: 이번 요청. onPiece 는 UI 스레드에서 조각마다 불린다.
+        // prefill: 답의 첫머리를 미리 써 두기 (예: "제목:"). 모델은 그 뒤를 이어 쓰므로 정해 둔 형식을 훨씬 잘 지킨다.
+        //          돌려주는 글과 onPiece 에는 prefill 도 포함된다
         // 반환값: 만든 글 전체. 취소하면 OperationCanceledException
         public async Task<string> GenerateAsync(string system, string user, int maxTokens, float temperature,
-            Action<string> onPiece, CancellationToken token)
+            Action<string> onPiece, CancellationToken token, string prefill = "")
         {
             if (!await EnsureLoadedAsync())
                 throw new InvalidOperationException("모델이 준비되지 않았습니다.");
@@ -361,7 +363,7 @@ namespace MyApp.Services
             try
             {
                 LLamaWeights weights = _weights!;
-                string prompt = BuildPrompt(weights, system, user);
+                string prompt = BuildPrompt(weights, system, user) + prefill;
 
                 // 문맥 크기를 넘으면 답이 잘리거나 오류 → 답 길이를 남은 만큼으로 줄인다
                 int promptTokens = weights.Tokenize(prompt, false, true, Encoding.UTF8).Length;
@@ -375,10 +377,13 @@ namespace MyApp.Services
                 {
                     MaxTokens = Math.Min(maxTokens, room),
                     AntiPrompts = new[] { "<|im_end|>", "<|endoftext|>" },
-                    SamplingPipeline = new DefaultSamplingPipeline { Temperature = temperature },
+                    // RepeatPenalty: 방금 쓴 토큰을 또 쓰면 점수를 조금 깎는다 → 같은 문장을 되풀이하는 고리에 덜 빠짐
+                    SamplingPipeline = new DefaultSamplingPipeline { Temperature = temperature, RepeatPenalty = 1.05f },
                 };
 
-                var all = new StringBuilder();
+                var all = new StringBuilder(prefill);
+                if (prefill.Length > 0)
+                    _ = _ui.BeginInvoke(() => onPiece(prefill));
 
                 // InferAsync 는 IAsyncEnumerable<string>: 토큰이 하나 나올 때마다 한 조각씩 돌려준다.
                 // 계산이 무거우므로 통째로 스레드 풀에서 돌리고, 조각만 UI 로 보낸다

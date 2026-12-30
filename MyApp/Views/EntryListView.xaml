@@ -190,7 +190,7 @@
                                             Margin="40,30,40,36" MaxWidth="900" HorizontalAlignment="Left">
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
-                                            <Button Style="{StaticResource IconButton}" ToolTip="AI 도우미 (요약 · 다시 설명 · 복습 문제 …)"
+                                            <Button Style="{StaticResource IconButton}" ToolTip="AI 공부 도우미 (요약 · 다시 설명 · 복습 문제 …)"
                                                     Command="{Binding DataContext.OpenAiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
                                                 <md:PackIcon Kind="RobotOutline"/>

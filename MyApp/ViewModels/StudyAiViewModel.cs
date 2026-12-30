@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
 using MyApp.Core;
 using MyApp.Models;
 using MyApp.Services;
@@ -11,7 +10,7 @@ using System.Windows;
 
 namespace MyApp.ViewModels
 {
-    // AI 공부 도우미 화면
+    // ① 공부 도움형 AI — AI 공부 도우미 화면 (역할 나눔: Core/AiManagePrompts.cs 맨 위)
     //  왼쪽 : 자연어 질문 → 기록 찾기(BM25, 바로) → [AI 에게 묻기] 면 검색어 넓히기 + 찾은 기록으로 답하기
     //  오른쪽: 고른 기록 하나로 요약 · 다시 설명 · 복습 문제 · 관련 기록 · 심화 개념
     //
@@ -333,36 +332,6 @@ namespace MyApp.ViewModels
             EntryModel e = FocusEntry!;
             var topic = new TopicModel { Id = e.TopicId, GroupName = e.GroupName, Name = e.TopicName };
             Host.Navigator.Go(PageRequest.TopicEntries(topic, e));
-        }
-
-        // ── 모델 카드 ──
-        [RelayCommand]
-        private Task Download(AiModelPreset preset) => Ai.DownloadAsync(preset);
-
-        [RelayCommand]
-        private void CancelDownload() => Ai.CancelDownload();
-
-        [RelayCommand]
-        private void PickModel()
-        {
-            var dialog = new OpenFileDialog
-            {
-                Title = "GGUF 모델 파일 선택",
-                Filter = "GGUF 모델|*.gguf",
-                InitialDirectory = Ai.ModelFolder,
-            };
-            if (dialog.ShowDialog() == true)
-            {
-                Ai.UseModelFile(dialog.FileName);
-                Host.Log.Write("AI", $"모델 바꿈: {dialog.FileName}");
-            }
-        }
-
-        [RelayCommand]
-        private void OpenModelFolder()
-        {
-            System.IO.Directory.CreateDirectory(Ai.ModelFolder);
-            Process.Start(new ProcessStartInfo(Ai.ModelFolder) { UseShellExecute = true });
         }
     }
 }

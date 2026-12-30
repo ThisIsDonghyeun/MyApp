@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <!-- 버전: Assets/revisions.json 의 마지막 항목과 같은 값으로 (0.0.1 부터 시작, 수정마다 z 를 올리고 각 자리는 0~9: 0.0.9 다음은 0.1.0) -->
-    <Version>0.2.8</Version>
+    <Version>0.2.9</Version>
     <!-- 실행 파일 / 작업표시줄 아이콘 -->
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
@@ -18,6 +18,8 @@
     <!-- AI 공부 도우미: llama.cpp 의 C# 포장 + CPU 용 네이티브 DLL (runtimes\win-x64\native\avx2 …).
          1.x 는 .NET 11 라이브러리를 끌고 와서 net8 과 맞지 않음 → 0.30 (노트 30) -->
     <PackageReference Include="LLamaSharp" Version="0.30.0" />
+    <!-- AI 공부 관리: PDF 에서 글자 뽑기 (순수 C#, 추가 의존성 없음. 노트 34) -->
+    <PackageReference Include="PdfPig" Version="0.1.16" />
     <PackageReference Include="LLamaSharp.Backend.Cpu" Version="0.30.0" />
     <PackageReference Include="LottieSharp" Version="2.4.3" />
     <!-- 공부 노트: Markdown → WPF 화면 (코드 블록 색칠과 코드 패널은 함께 오는 AvalonEdit) -->

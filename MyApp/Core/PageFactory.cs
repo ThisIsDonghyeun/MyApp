@@ -24,6 +24,7 @@ namespace MyApp.Core
                 PageKind.Git => new GitViewModel(),
                 PageKind.Study => new StudyViewModel(request.SearchText),
                 PageKind.StudyAi => new StudyAiViewModel(request),
+                PageKind.StudyManageAi => new StudyManageAiViewModel(),
                 _ => new DashboardViewModel(),
             };
         }

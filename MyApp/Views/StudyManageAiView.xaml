@@ -1,0 +1,243 @@
+<UserControl x:Class="MyApp.Views.StudyManageAiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ui="clr-namespace:MyApp.Behaviors"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             xmlns:models="clr-namespace:MyApp.Models"
+             xmlns:views="clr-namespace:MyApp.Views"
+             xmlns:core="clr-namespace:MyApp.Core"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:StudyManageAiViewModel}"
+             d:DesignHeight="860" d:DesignWidth="1300"
+             AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver">
+
+    <!-- ② 공부 관리형 AI. 스타일: Themes/StudyManageAi.xaml (AiMgr*) + Themes/StudyAi.xaml (Ai*)
+         위: 모델 카드(공통) / 왼쪽: 파일 넣기 + 목록 / 오른쪽: 고른 파일의 넣을 곳 · 제목 · 정리 노트 → 저장
+         화면 어디에 파일을 놓아도 된다 (UserControl 의 AllowDrop + 코드 비하인드 OnDrop) -->
+
+    <md:TransitioningContent OpeningEffect="{md:TransitionEffect Kind=FadeIn}">
+        <Grid Margin="28,24,16,16" Background="Transparent">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
+                <TextBlock Style="{StaticResource PageSubTitle}"
+                           Text="공부 자료 파일을 넣으면 AI 가 읽고 정리해서 알맞은 항목에 기록으로 넣어요. 맞는 항목이 없으면 새 항목을 제안합니다"/>
+            </StackPanel>
+
+            <views:AiModelCard Grid.Row="1" DataContext="{Binding Ai}"/>
+
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="20"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 왼쪽: 파일 넣기 + 목록 -->
+                <md:Card Grid.Column="0" Style="{StaticResource PageCard}">
+                    <DockPanel Margin="18,18,18,10">
+                        <StackPanel DockPanel.Dock="Top">
+                            <ContentControl Style="{StaticResource AiMgrDropZone}">
+                                <StackPanel HorizontalAlignment="Center">
+                                    <md:PackIcon Kind="TrayArrowDown" Width="34" Height="34" HorizontalAlignment="Center"
+                                                 Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                    <TextBlock Text="파일을 여기에 끌어다 놓기" FontWeight="SemiBold" FontSize="15" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                                    <TextBlock Text="{x:Static core:FileTextReader.SupportedText}" Style="{StaticResource AiStatusText}"
+                                               TextWrapping="Wrap" TextAlignment="Center" TextTrimming="None" Margin="0,4,0,10"/>
+                                    <Button Style="{StaticResource TonalButton}" Content="파일 고르기" ui:AssetAssist.Icon="FolderOpenOutline"
+                                            HorizontalAlignment="Center" Command="{Binding PickFilesCommand}"/>
+                                </StackPanel>
+                            </ContentControl>
+
+                            <CheckBox Content="넣으면 바로 AI 정리" IsChecked="{Binding AutoRun}" Margin="2,12,0,0"
+                                      ToolTip="끄면 넣을 곳만 추천하고, 파일마다 [AI 로 정리] 를 눌러 정리해요"/>
+
+                            <TextBlock Text="{Binding SummaryText}" Style="{StaticResource AiStatusText}" Margin="0,10,0,0"/>
+                            <TextBlock Text="{Binding StatusLine}" Style="{StaticResource AiStatusText}" Margin="0,2,0,0"
+                                       Visibility="{Binding StatusLine, Converter={StaticResource ShowIfHasValue}}"/>
+                            <DockPanel Margin="0,8,0,0">
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                    <Button Style="{StaticResource GhostButton}" Height="32" Content="멈추기" ui:AssetAssist.Icon="StopCircleOutline"
+                                            Command="{Binding StopCommand}" Margin="0,0,6,0"
+                                            Visibility="{Binding IsRunning, Converter={StaticResource ShowIfHasValue}}"/>
+                                    <Button Style="{StaticResource GradientButton}" Height="32" Content="모두 저장" ui:AssetAssist.Icon="ContentSaveAllOutline"
+                                            Command="{Binding SaveAllCommand}" ToolTip="확인 상태이고 넣을 곳이 정해진 파일을 모두 저장"/>
+                                </StackPanel>
+                                <Border/>
+                            </DockPanel>
+                            <TextBlock Text="저장 안 한 목록은 다른 화면으로 가면 사라져요" Style="{StaticResource AiLabel}" Margin="0,10,0,6"/>
+                        </StackPanel>
+
+                        <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:AiImportItem}">
+                                    <DockPanel Margin="2,8">
+                                        <md:PackIcon DockPanel.Dock="Left" Kind="{Binding Icon}" Width="26" Height="26" Margin="0,2,10,0"
+                                                     VerticalAlignment="Top" Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding FileName}" Style="{StaticResource ListItemTitle}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding StateText}" Style="{StaticResource AiMgrStateText}" Margin="0,2,0,0"/>
+                                            <TextBlock Text="{Binding PlaceText}" Opacity="0.7" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                                       Visibility="{Binding IsFailed, Converter={StaticResource ShowIfEmpty}}"/>
+                                            <ProgressBar Style="{StaticResource GradientProgressBar}" IsIndeterminate="True" Height="3" Margin="0,5,0,0"
+                                                         Visibility="{Binding IsRunning, Converter={StaticResource ShowIfHasValue}}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </md:Card>
+
+                <!-- 오른쪽: 고른 파일 -->
+                <md:Card Grid.Column="2" Style="{StaticResource PageCard}">
+                    <Grid Margin="22,18,22,14">
+                        <TextBlock Style="{StaticResource HintText}" TextAlignment="Center" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Visibility="{Binding HasSelection, Converter={StaticResource ShowIfEmpty}}"
+                                   Text="파일을 넣으면 여기서 AI 가 고른 넣을 곳 · 제목 · 정리 노트를 확인하고 저장해요.&#x0a;메모장 · Word · PowerPoint · Excel · 한글(hwpx) · PDF"/>
+
+                        <DockPanel DataContext="{Binding SelectedItem}"
+                                   Visibility="{Binding DataContext.HasSelection, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowIfHasValue}}">
+
+                            <!-- 머리: 파일 이름 · 종류 · 버튼 -->
+                            <DockPanel DockPanel.Dock="Top">
+                                <md:PackIcon DockPanel.Dock="Left" Kind="{Binding Icon}" Width="30" Height="30" Margin="0,0,12,0" VerticalAlignment="Center"
+                                             Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource GhostButton}" Height="32" Content="AI 로 정리" ui:AssetAssist.Icon="Creation" Margin="0,0,6,0"
+                                            Command="{Binding DataContext.RunAiCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                            Visibility="{Binding IsReview, Converter={StaticResource ShowIfHasValue}}"
+                                            ToolTip="AI 가 넣을 곳 · 제목 · 정리 노트를 다시 정해요"/>
+                                    <Button Style="{StaticResource GhostButton}" Height="32" Content="기록 보기" ui:AssetAssist.Icon="OpenInNew" Margin="0,0,6,0"
+                                            Command="{Binding DataContext.OpenSavedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                            Visibility="{Binding IsSaved, Converter={StaticResource ShowIfHasValue}}"/>
+                                    <Button Style="{StaticResource GhostButton}" Height="32" Content="빼기" ui:AssetAssist.Icon="Close"
+                                            Command="{Binding DataContext.RemoveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                            ToolTip="목록에서 빼기 (파일은 그대로)"/>
+                                </StackPanel>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding FileName}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Style="{StaticResource AiStatusText}">
+                                        <Run Text="{Binding StateText, Mode=OneWay}"/>
+                                        <Run Text="·"/>
+                                        <Run Text="{Binding KindText, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </DockPanel>
+
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" Style="{StaticResource AiMgrMessage}"
+                                       Visibility="{Binding Message, Converter={StaticResource ShowIfHasValue}}"/>
+
+                            <!-- 아래: 저장 -->
+                            <!-- 못 읽은 파일은 안내만 (고칠 것이 없음) -->
+                            <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0"
+                                       Visibility="{Binding IsFailed, Converter={StaticResource ShowIfEmpty}}">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource GradientButton}" Content="이대로 저장" ui:AssetAssist.Icon="ContentSaveOutline"
+                                        Command="{Binding DataContext.SaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                        IsEnabled="{Binding CanSave}"/>
+                                <CheckBox Content="원문도 같이 저장 (정리 노트 아래에)" IsChecked="{Binding IncludeOriginal}" VerticalAlignment="Center"
+                                          IsEnabled="{Binding CanEdit}"/>
+                            </DockPanel>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0"
+                                          Visibility="{Binding IsFailed, Converter={StaticResource ShowIfEmpty}}">
+                                <StackPanel IsEnabled="{Binding CanEdit}" Margin="0,0,8,0">
+
+                                    <!-- 넣을 곳 -->
+                                    <TextBlock Text="넣을 곳" Style="{StaticResource AiLabel}" Margin="0,4,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <RadioButton Grid.Row="0" Content="기존 항목" GroupName="Place" IsChecked="{Binding UseExisting}"
+                                                     VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                        <ComboBox Grid.Row="0" Grid.Column="1" Style="{StaticResource MaterialDesignOutlinedComboBox}" Padding="10,8"
+                                                  ItemsSource="{Binding DataContext.Topics, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  SelectedItem="{Binding SelectedTopic}" DisplayMemberPath="FullName"
+                                                  IsEnabled="{Binding UseExisting}"/>
+
+                                        <RadioButton Grid.Row="1" Content="새 항목" GroupName="Place" IsChecked="{Binding UseNewTopic}"
+                                                     VerticalAlignment="Center" Margin="0,10,14,0"/>
+                                        <DockPanel Grid.Row="1" Grid.Column="1" Margin="0,10,0,0" IsEnabled="{Binding UseNewTopic}">
+                                            <ComboBox DockPanel.Dock="Left" Width="170" Style="{StaticResource MaterialDesignOutlinedComboBox}" Padding="10,8"
+                                                      ItemsSource="{Binding DataContext.Groups, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                      SelectedItem="{Binding NewGroup}" md:HintAssist.Hint="그룹"/>
+                                            <TextBlock DockPanel.Dock="Left" Text="›" FontSize="18" Margin="8,0" VerticalAlignment="Center" Opacity="0.6"/>
+                                            <TextBox Style="{StaticResource MaterialDesignOutlinedTextBox}" Padding="10,8"
+                                                     Text="{Binding NewTopicName, UpdateSourceTrigger=PropertyChanged}" md:HintAssist.Hint="새 항목 이름"/>
+                                        </DockPanel>
+                                    </Grid>
+
+                                    <TextBlock Style="{StaticResource AiStatusText}" TextWrapping="Wrap" TextTrimming="None" Margin="0,8,0,0"
+                                               Visibility="{Binding AiReason, Converter={StaticResource ShowIfHasValue}}">
+                                        <Run Text="AI:" FontWeight="SemiBold"/>
+                                        <Run Text="{Binding AiReason, Mode=OneWay}"/>
+                                    </TextBlock>
+
+                                    <!-- 추천 후보 (모델 없이 BM25 로 바로) -->
+                                    <StackPanel Visibility="{Binding Suggestions.Count, Converter={StaticResource ShowIfHasValue}}">
+                                        <TextBlock Text="비슷한 기록이 있는 항목" Style="{StaticResource AiLabel}" Margin="0,12,0,6"/>
+                                        <ItemsControl ItemsSource="{Binding Suggestions}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel/>
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate DataType="{x:Type models:TopicSuggestion}">
+                                                    <Button Style="{StaticResource AiEntryChip}" CommandParameter="{Binding}" ToolTip="{Binding ExamplesText}"
+                                                            Command="{Binding DataContext.PickSuggestionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                                        <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis"/>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+
+                                    <!-- 제목 -->
+                                    <TextBlock Text="제목" Style="{StaticResource AiLabel}" Margin="0,14,0,8"/>
+                                    <TextBox Style="{StaticResource MaterialDesignOutlinedTextBox}" Padding="10,8"
+                                             Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                    <!-- 정리 노트 (AI 가 쓰는 동안 조각이 이어 붙는다) -->
+                                    <DockPanel Margin="0,14,0,8">
+                                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource AiStatusText}"
+                                                   Visibility="{Binding Keywords, Converter={StaticResource ShowIfHasValue}}">
+                                            <Run Text="키워드:"/>
+                                            <Run Text="{Binding Keywords, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock Text="AI 정리 노트 (고쳐도 돼요)" Style="{StaticResource AiLabel}" Margin="0"/>
+                                    </DockPanel>
+                                    <TextBox Style="{StaticResource AiMgrNoteBox}" MinHeight="180" MaxHeight="420"
+                                             Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"
+                                             md:HintAssist.Hint="AI 정리 전이에요. 정리 없이 저장하면 원문만 기록돼요"/>
+
+                                    <!-- 원문 -->
+                                    <Expander Header="원문 보기" Margin="0,12,0,0" Padding="0,6,0,0">
+                                        <TextBox Style="{StaticResource AiMgrNoteBox}" MaxHeight="300" IsReadOnly="True"
+                                                 Text="{Binding Text, Mode=OneWay}"/>
+                                    </Expander>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Grid>
+                </md:Card>
+            </Grid>
+        </Grid>
+    </md:TransitioningContent>
+</UserControl>

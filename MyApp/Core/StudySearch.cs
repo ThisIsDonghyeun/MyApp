@@ -85,6 +85,44 @@ namespace MyApp.Core
             return Search(entries, query, null, top, excludeId: target.Id);
         }
 
+        // AI 공부 관리: 가져온 파일 글이 어느 항목(Topic)에 어울리는지 (모델 없이 바로)
+        //   ① 파일 앞부분을 질문처럼 써서 기록을 찾고(BM25) ② 항목별로 위쪽 3개 기록 점수를 더한다
+        //   ③ 항목 이름이 파일에 그대로 나오면 덤 (기록이 아직 없는 항목도 찾을 수 있게)
+        public static List<TopicSuggestion> SuggestTopics(IReadOnlyList<EntryModel> entries, IReadOnlyList<TopicModel> topics,
+            string title, string text, int top)
+        {
+            string body = text.Length > 1500 ? text.Substring(0, 1500) : text;
+            List<AiHit> hits = Search(entries, $"{title} {title} {body}", null, 40);
+
+            string lower = $"{title} {text}".ToLowerInvariant();
+            var list = new List<TopicSuggestion>();
+            foreach (TopicModel topic in topics)
+            {
+                List<AiHit> mine = hits.Where(h => h.Entry.TopicId == topic.Id).Take(3).ToList();
+                double score = mine.Sum(h => h.Score);
+
+                // "기본" 처럼 흔한 이름이나 한 글자 이름은 덤을 주지 않는다
+                string name = topic.Name.ToLowerInvariant();
+                bool nameInText = name.Length >= 2 && name != MenuCatalog.DefaultTopicName && lower.Contains(name);
+                if (nameInText)
+                    score += 3;
+
+                // 우연히 한두 글자 겹친 정도(점수 1 미만)는 추천하지 않는다 → 맞는 항목이 없으면 새 항목 제안으로
+                if (score < 1.0)
+                    continue;
+
+                list.Add(new TopicSuggestion
+                {
+                    Topic = topic,
+                    Score = score,
+                    Reason = nameInText ? "항목 이름이 파일에 나옴" : $"비슷한 기록 {mine.Count}개",
+                    Examples = mine.Select(h => h.Entry.Title).ToList(),
+                });
+            }
+
+            return list.OrderByDescending(t => t.Score).Take(top).ToList();
+        }
+
         // ── 글 → 토큰 ──
 
         public static IEnumerable<string> Words(string text) =>

@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- AI 공부 관리 화면 (Views/StudyManageAiView.xaml). 키는 모두 AiMgr 로 시작 (다른 Themes 파일과 겹치지 않게).
+         모델 카드 · 작은 제목 · 칩은 Themes/StudyAi.xaml 의 Ai* 를 같이 쓴다 -->
+
+    <!-- 파일 끌어다 놓는 곳 (점선 테두리는 Rectangle 의 StrokeDashArray 로 — Border 는 점선이 안 됨) -->
+    <Style x:Key="AiMgrDropZone" TargetType="ContentControl">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContentControl">
+                    <Grid>
+                        <Rectangle x:Name="Dash" RadiusX="12" RadiusY="12" StrokeThickness="1.5" StrokeDashArray="5 4"
+                                   Stroke="{DynamicResource MaterialDesign.Brush.Primary}"
+                                   Fill="{DynamicResource MaterialDesign.Brush.Card.Background}" />
+                        <ContentPresenter Margin="16,18" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Dash" Property="StrokeThickness" Value="2.5" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 목록 한 줄의 상태 ("AI 정리 중…", "저장됨") -->
+    <Style x:Key="AiMgrStateText" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Primary}" />
+    </Style>
+
+    <!-- 안내 / 오류 한 줄 -->
+    <Style x:Key="AiMgrMessage" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,8,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource MaterialDesign.Brush.Secondary}" />
+    </Style>
+
+    <!-- 정리 노트 / 원문 상자 -->
+    <Style x:Key="AiMgrNoteBox" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignOutlinedTextBox}">
+        <Setter Property="AcceptsReturn" Value="True" />
+        <Setter Property="AcceptsTab" Value="True" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+</ResourceDictionary>

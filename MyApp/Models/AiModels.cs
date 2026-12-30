@@ -51,4 +51,28 @@
         public string RefText => Ref > 0 ? $"[{Ref}]" : string.Empty;
         public string MatchedText => Matched.Count > 0 ? "겹친 말: " + string.Join(", ", Matched.Take(6)) : string.Empty;
     }
+
+    // AI 공부 관리: 가져온 파일이 들어갈 만한 항목 (BM25 점수)
+    public class TopicSuggestion
+    {
+        public TopicModel Topic { get; init; } = new TopicModel();
+        public double Score { get; init; }
+        public string Reason { get; init; } = string.Empty;
+        public List<string> Examples { get; init; } = new List<string>();
+
+        public string Text => $"{Topic.FullName} · {Reason}";
+        public string ExamplesText => Examples.Count > 0 ? "비슷한 기록: " + string.Join(", ", Examples) : Reason;
+    }
+
+    // AI 공부 관리: 모델이 정해 준 정리 결과 (AiManagePrompts.ParseImport)
+    public class ImportPlan
+    {
+        public string Title { get; set; } = string.Empty;
+        public int CandidateNumber { get; set; }       // 후보 번호 (1부터). 0 = 없음
+        public string NewGroup { get; set; } = string.Empty;   // 새 항목 제안 (그룹 › 이름)
+        public string NewTopic { get; set; } = string.Empty;
+        public string Reason { get; set; } = string.Empty;
+        public string Keywords { get; set; } = string.Empty;
+        public string Body { get; set; } = string.Empty;     // Markdown 정리 노트
+    }
 }

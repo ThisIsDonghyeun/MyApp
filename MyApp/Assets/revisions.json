@@ -154,5 +154,11 @@
     "appliedAt": "2026-12-29 17:40",
     "studies": [ "33-richtextbox-flowdocument" ],
     "changes": [ "기록 형광펜 · 글자색 · 굵게 (등록 화면 + 읽기 화면에서 바로 칠하기)", "서식 저장 칼럼 Entries.RichContent" ]
+  },
+  {
+    "version": "0.2.9",
+    "appliedAt": "2026-12-30 16:30",
+    "studies": [ "34-file-import-ai-classify" ],
+    "changes": [ "AI 공부 관리 (파일 → AI 정리 → 기록): 메모장 · Word · PowerPoint · Excel · 한글(hwpx) · PDF", "넣을 곳 자동 추천 (BM25) + AI 가 기존 항목 고르기 / 새 항목 제안", "AI 역할 나눔: 공부 도우미 · 공부 관리 (앱 관리는 계획 중)", "AI 모델 카드를 공통 부품으로 (Views/AiModelCard)" ]
   }
 ]

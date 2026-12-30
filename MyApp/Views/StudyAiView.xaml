@@ -8,6 +8,7 @@
              xmlns:ui="clr-namespace:MyApp.Behaviors"
              xmlns:vm="clr-namespace:MyApp.ViewModels"
              xmlns:models="clr-namespace:MyApp.Models"
+             xmlns:views="clr-namespace:MyApp.Views"
              mc:Ignorable="d"
              d:DataContext="{d:DesignInstance Type=vm:StudyAiViewModel}"
              d:DesignHeight="860" d:DesignWidth="1300">
@@ -30,71 +31,8 @@
                            Text="내 공부 기록을 자연어로 찾고, 요약 · 다시 설명 · 복습 문제 · 관련 기록 · 심화 개념으로 이어 가요. 모델은 이 PC 안에서만 돌아갑니다"/>
             </StackPanel>
 
-            <!-- 모델 카드 -->
-            <Border Grid.Row="1" Style="{StaticResource AiModelCard}">
-                <Grid>
-                    <!-- 파일 없음: 받기 버튼 -->
-                    <DockPanel Visibility="{Binding Ai.IsMissing, Converter={StaticResource ShowIfHasValue}}">
-                        <md:PackIcon DockPanel.Dock="Left" Kind="RobotOutline" Width="30" Height="30" Margin="0,0,14,0" VerticalAlignment="Center"
-                                     Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <ItemsControl ItemsSource="{Binding Ai.PresetList}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate DataType="{x:Type models:AiModelPreset}">
-                                        <Button Style="{StaticResource TonalButton}" Margin="0,0,8,0" ui:AssetAssist.Icon="DownloadOutline"
-                                                Content="{Binding ButtonText}" ToolTip="{Binding Note}" CommandParameter="{Binding}"
-                                                Command="{Binding DataContext.DownloadCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                            <Button Style="{StaticResource GhostButton}" Content="GGUF 고르기" ui:AssetAssist.Icon="FolderOpenOutline"
-                                    Command="{Binding PickModelCommand}"/>
-                        </StackPanel>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="AI 모델이 아직 없어요" FontWeight="SemiBold" FontSize="15"/>
-                            <TextBlock Text="{Binding Ai.StatusText}" Style="{StaticResource AiStatusText}" Margin="0,2,0,0"/>
-                            <TextBlock Style="{StaticResource AiStatusText}" Margin="0,2,0,0"
-                                       Text="한 번만 받으면 됩니다. 기록 찾기(왼쪽 [찾기])는 모델 없이도 됩니다"/>
-                        </StackPanel>
-                    </DockPanel>
-
-                    <!-- 받는 중 -->
-                    <DockPanel Visibility="{Binding Ai.IsDownloading, Converter={StaticResource ShowIfHasValue}}">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Content="멈추기" ui:AssetAssist.Icon="StopCircleOutline"
-                                Command="{Binding CancelDownloadCommand}" Margin="16,0,0,0"/>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Ai.StatusText}" FontWeight="SemiBold"/>
-                            <ProgressBar Style="{StaticResource GradientProgressBar}" Maximum="1" Value="{Binding Ai.Progress, Mode=OneWay}"
-                                         Height="8" Margin="0,8,0,0"/>
-                            <TextBlock Style="{StaticResource AiStatusText}" Margin="0,6,0,0"
-                                       Text="다른 화면에 가도 계속 받습니다. 멈추면 다음에 이어서 받아요"/>
-                        </StackPanel>
-                    </DockPanel>
-
-                    <!-- 파일 있음 (준비됨 / 올리는 중 / 아직 안 올림) -->
-                    <DockPanel Visibility="{Binding Ai.HasModelFile, Converter={StaticResource ShowIfHasValue}}">
-                        <md:PackIcon DockPanel.Dock="Left" Kind="RobotOutline" Width="24" Height="24" Margin="0,0,12,0" VerticalAlignment="Center"
-                                     Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Style="{StaticResource GhostButton}" Content="모델 바꾸기" ui:AssetAssist.Icon="FileReplaceOutline"
-                                    Command="{Binding PickModelCommand}"/>
-                            <Button Style="{StaticResource GhostButton}" Content="폴더" ui:AssetAssist.Icon="OpenInNew"
-                                    Command="{Binding OpenModelFolderCommand}"/>
-                        </StackPanel>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding Ai.StatusText}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                            <ProgressBar Style="{StaticResource GradientProgressBar}" Maximum="1" Value="{Binding Ai.Progress, Mode=OneWay}"
-                                         Height="6" Margin="0,6,0,0" MaxWidth="360" HorizontalAlignment="Left"
-                                         Visibility="{Binding Ai.IsLoading, Converter={StaticResource ShowIfHasValue}}"/>
-                        </StackPanel>
-                    </DockPanel>
-                </Grid>
-            </Border>
+            <!-- 모델 카드 (세 가지 AI 가 같이 쓰는 모델. Views/AiModelCard) -->
+            <views:AiModelCard Grid.Row="1" DataContext="{Binding Ai}"/>
 
             <Grid Grid.Row="2">
                 <Grid.ColumnDefinitions>

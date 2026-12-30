@@ -132,6 +132,9 @@ namespace MyApp.ViewModels
                 case MenuAction.StudyAi:
                     navigator.Go(PageRequest.StudyAi());
                     break;
+                case MenuAction.StudyManageAi:
+                    navigator.Go(PageRequest.StudyManageAi());
+                    break;
                 case MenuAction.Quit:
                     ConfirmQuit();
                     break;

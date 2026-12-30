@@ -18,6 +18,7 @@ namespace MyApp.Core
         Git,
         Study,
         StudyAi,
+        StudyManageAi,
     }
 
     // "어떤 화면을 어떤 내용으로 열어줘" 라는 요청 한 건.
@@ -76,5 +77,8 @@ namespace MyApp.Core
 
         // AI 공부 도우미. entry 를 주면 그 기록을 골라 둔 채로 시작 (기록 화면의 AI 버튼)
         public static PageRequest StudyAi(EntryModel? entry = null) => new PageRequest { Kind = PageKind.StudyAi, Entry = entry };
+
+        // AI 공부 관리 (파일 → AI 정리 → 기록)
+        public static PageRequest StudyManageAi() => new PageRequest { Kind = PageKind.StudyManageAi };
     }
 }

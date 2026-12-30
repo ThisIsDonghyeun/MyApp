@@ -99,8 +99,12 @@ namespace MyApp.Core
                     new MenuItemModel { Title = "Dashboard", SubTitle = "위젯 보기", Action = MenuAction.Dashboard },
                     new MenuItemModel { Title = "전체 기록", SubTitle = $"{topics.Sum(t => t.EntryCount)}개", Action = MenuAction.AllEntries },
                     new MenuItemModel { Title = "날짜별 조회", SubTitle = "오늘부터", Action = MenuAction.ByDate },
-                    // AI 공부 도우미: 내 기록을 자연어로 찾고 요약 · 재설명 · 복습 문제 …
-                    new MenuItemModel { Title = "AI 도우미", SubTitle = "찾기 · 요약 · 복습", Action = MenuAction.StudyAi },
+                    // AI 는 역할별로 따로 (모델은 같이 씀. Core/AiManagePrompts.cs 맨 위 설명)
+                    //  ① 공부 도움형: 내 기록을 자연어로 찾고 요약 · 재설명 · 복습 문제 …
+                    new MenuItemModel { Title = "AI 공부 도우미", SubTitle = "찾기 · 요약 · 복습", Action = MenuAction.StudyAi },
+                    //  ② 공부 관리형: 파일을 넣으면 정리해서 알맞은 항목에 기록으로 (새 항목 제안)
+                    new MenuItemModel { Title = "AI 공부 관리", SubTitle = "파일 → 기록 정리", Action = MenuAction.StudyManageAi },
+                    //  ③ 앱 관리형: 계획 중
                 },
             });
 
