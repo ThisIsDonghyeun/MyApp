@@ -59,6 +59,8 @@
 
                             <CheckBox Content="넣으면 바로 AI 정리" IsChecked="{Binding AutoRun}" Margin="2,12,0,0"
                                       ToolTip="끄면 넣을 곳만 추천하고, 파일마다 [AI 로 정리] 를 눌러 정리해요"/>
+                            <CheckBox Content="엑셀은 탭(시트)마다 따로 정리" IsChecked="{Binding SplitSheets}" Margin="2,6,0,0"
+                                      ToolTip="탭마다 내용에 맞는 항목을 따로 찾아 기록 하나씩 만들어요. 끄면 파일 하나 = 기록 하나"/>
 
                             <TextBlock Text="{Binding SummaryText}" Style="{StaticResource AiStatusText}" Margin="0,10,0,0"/>
                             <TextBlock Text="{Binding StatusLine}" Style="{StaticResource AiStatusText}" Margin="0,2,0,0"
@@ -225,7 +227,7 @@
                                     </DockPanel>
                                     <TextBox Style="{StaticResource AiMgrNoteBox}" MinHeight="180" MaxHeight="420"
                                              Text="{Binding Note, UpdateSourceTrigger=PropertyChanged}"
-                                             md:HintAssist.Hint="AI 정리 전이에요. 정리 없이 저장하면 원문만 기록돼요"/>
+                                             md:HintAssist.Hint="AI 정리 전이에요. 정리 없이 저장하면 원문만 기록돼요" md:HintAssist.IsFloating="False"/>
 
                                     <!-- 원문 -->
                                     <Expander Header="원문 보기" Margin="0,12,0,0" Padding="0,6,0,0">

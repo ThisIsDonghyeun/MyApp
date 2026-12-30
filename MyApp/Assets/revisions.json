@@ -160,5 +160,11 @@
     "appliedAt": "2026-12-30 16:30",
     "studies": [ "34-file-import-ai-classify" ],
     "changes": [ "AI 공부 관리 (파일 → AI 정리 → 기록): 메모장 · Word · PowerPoint · Excel · 한글(hwpx) · PDF", "넣을 곳 자동 추천 (BM25) + AI 가 기존 항목 고르기 / 새 항목 제안", "AI 역할 나눔: 공부 도우미 · 공부 관리 (앱 관리는 계획 중)", "AI 모델 카드를 공통 부품으로 (Views/AiModelCard)" ]
+  },
+  {
+    "version": "0.3.0",
+    "appliedAt": "2026-12-30 17:30",
+    "studies": [ "34-file-import-ai-classify" ],
+    "changes": [ "AI 공부 관리: 엑셀 탭(시트)마다 따로 분류 · 정리 · 저장 (빈 탭 · 숨긴 탭 제외)", "맞는 항목이 없으면 새 항목 제안을 더 잘 하도록 (0 = 없음 선택지, '기본' 항목은 후보에서 제외)", "항목 추천에서 한 글자 우연 일치 제거" ]
   }
 ]

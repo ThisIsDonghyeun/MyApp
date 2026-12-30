@@ -38,8 +38,22 @@ namespace MyApp.ViewModels
             };
         }
 
+        // 엑셀 탭(시트) 하나를 따로 정리할 때: 이미 읽은 시트 글자를 받고, 이름은 "파일.xlsx › 시트"
+        public AiImportItem(string path, FileText sheet, string sheetName) : this(path)
+        {
+            SheetName = sheetName;
+            FileName = $"{Path.GetFileName(path)} › {sheetName}";
+            Title = sheetName;
+            File = sheet;
+        }
+
         public string FilePath { get; }
+
+        // 화면 · 프롬프트 · 로그에 쓰는 이름 (탭이면 "파일.xlsx › 시트")
         public string FileName { get; }
+
+        // 엑셀 탭에서 나온 항목이면 시트 이름 (아니면 null)
+        public string? SheetName { get; }
         public PackIconKind Icon { get; }
 
         // 파일에서 뽑은 글자 (읽기 전에는 null)

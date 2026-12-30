@@ -22,13 +22,16 @@ namespace MyApp.Core
         private static readonly Regex WordPattern = new Regex(@"[\p{L}\p{N}#+]+", RegexOptions.Compiled);
 
         // 질문(자연어) → 가까운 기록 top 개. extraWords: AI 가 넓혀 준 검색어 (없어도 됨)
-        public static List<AiHit> Search(IReadOnlyList<EntryModel> entries, string query, IEnumerable<string>? extraWords, int top, long excludeId = 0)
+        // unigrams: 한 글자 토큰도 쓸지. 짧은 질문에는 도움이 되지만(활용형), 긴 글(파일 내용)을 질문으로 쓰면
+        //           한 글자 우연 일치가 쌓여 상관없는 기록이 올라온다 → SuggestTopics 는 끈다
+        public static List<AiHit> Search(IReadOnlyList<EntryModel> entries, string query, IEnumerable<string>? extraWords, int top,
+            long excludeId = 0, bool unigrams = true)
         {
             var queryWords = Words(query).ToList();
             if (extraWords != null)
                 queryWords.AddRange(extraWords.SelectMany(Words));
 
-            List<string> queryTokens = queryWords.SelectMany(Tokens).Distinct().ToList();
+            List<string> queryTokens = queryWords.SelectMany(Tokens).Where(t => unigrams || t.Length > 1).Distinct().ToList();
             if (queryTokens.Count == 0 || entries.Count == 0)
                 return new List<AiHit>();
 
@@ -92,7 +95,7 @@ namespace MyApp.Core
             string title, string text, int top)
         {
             string body = text.Length > 1500 ? text.Substring(0, 1500) : text;
-            List<AiHit> hits = Search(entries, $"{title} {title} {body}", null, 40);
+            List<AiHit> hits = Search(entries, $"{title} {title} {body}", null, 40, unigrams: false);
 
             string lower = $"{title} {text}".ToLowerInvariant();
             var list = new List<TopicSuggestion>();

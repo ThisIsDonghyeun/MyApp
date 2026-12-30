@@ -46,7 +46,22 @@ Contents/section0.xml    ← 한글 hwpx. <hp:p> 안에 <hp:t>
 2. **번호로 고르게 한다** — "WPF › MVVM" 을 그대로 쓰라고 하면 철자를 틀리기 쉬움. `위치: 2` 는 틀리기 어려움
 3. **출력 모양을 정해 둔다** — `제목: / 위치: / 이유: / 키워드: / --- / 본문` → 코드가 줄 단위로 읽음
 4. **prefill** — 답의 첫머리 `제목:` 을 프롬프트 끝(assistant 차례)에 미리 써 두면, 모델은 "이어 쓰기" 만 하므로 형식을 건너뛰지 않음
-5. **사람이 마지막에 확인** — 넣을 곳 · 제목 · 노트를 고치고 [이대로 저장] / [모두 저장]
+5. **"없음" 도 번호로 고를 수 있게** — `0. 주제가 같은 후보 없음 → 새 항목`. 고를 수 있는 '없음' 이 없으면 모델은 주제가 달라도 아무 번호나 고른다
+6. **두루뭉술한 칸('기본')은 후보에서 빼기** — 있으면 모델이 거기로 다 넣어 버려서 새 항목을 제안하지 않음
+7. **사람이 마지막에 확인** — 넣을 곳 · 제목 · 노트를 고치고 [이대로 저장] / [모두 저장]
+
+### 엑셀 탭(시트)마다 따로 (v0.3.0)
+
+한 파일에 "WPF 바인딩", "센서 통신", "SQL 기초" 탭이 섞여 있으면, 파일 하나 = 기록 하나로는 어느 항목에도 맞지 않습니다 → 탭마다 한 줄로 나눠 **따로 분류 · 정리 · 저장**.
+
+탭 순서 · 이름 · 숨김은 `xl/workbook.xml` 에 있고, 실제 시트 파일은 관계 파일로 찾아갑니다:
+
+```
+workbook.xml          <sheet name="SQL 기초" state="visible" r:id="rId3"/>
+_rels/workbook.xml.rels  <Relationship Id="rId3" Target="worksheets/sheet3.xml"/>
+```
+
+`sheet1.xml` 이 꼭 첫 탭은 아닙니다 (탭 순서를 바꾸면 달라짐). 빈 탭 · 숨긴 탭(`state="hidden"`)은 뺍니다.
 
 ## 이 앱에서 따라가기
 
@@ -59,6 +74,8 @@ Contents/section0.xml    ← 한글 hwpx. <hp:p> 안에 <hp:t>
 7. **한 번에 하나씩 정리** — [ProcessQueueAsync](src:ViewModels/StudyManageAiViewModel.cs#private+async+Task+ProcessQueueAsync)
 8. **끌어다 놓기** — [OnDrop](src:Views/StudyManageAiView.xaml.cs#private+void+OnDrop) (`AllowDrop="True"` + `DataFormats.FileDrop`)
 9. **모델 카드를 여러 화면이 같이** — [AiModelCard](src:Views/AiModelCard.xaml.cs#public+partial+class+AiModelCard)
+10. **탭별로 나누기** — 시트 찾기 [VisibleSheets](src:Core/FileTextReader.cs#private+static+List%3C%28string+Name,+string+Path%29%3E+VisibleSheets), 목록에서 나누기 [SplitIntoSheets](src:ViewModels/StudyManageAiViewModel.cs#private+List%3CAiImportItem%3E+SplitIntoSheets)
+11. **'없음' 번호 · '기본' 빼기** — [0번 후보](src:Core/AiManagePrompts.cs#0.+주제가+같은+후보+없음), [기본 항목 빼기](src:ViewModels/StudyManageAiViewModel.cs#t.Name+!=+MenuCatalog.DefaultTopicName)
 
 ## 흔한 실수 (이번에 실제로 겪은 것)
 
@@ -68,6 +85,8 @@ Contents/section0.xml    ← 한글 hwpx. <hp:p> 안에 <hp:t>
 - **`**제목**: …` 처럼 굵게** — `*` 를 지우고 읽기.
 - **약한 추천** — 기록과 우연히 한두 글자 겹친 항목(점수 0.3)을 추천 → 점수 1 미만은 버려서 "새 항목 제안" 으로 가게.
 - **`~$보고서.docx`** — Office 가 파일을 여는 동안 만드는 임시 파일. 폴더째 넣을 때 빼기.
+- **(v0.3.0, 7B 로 실제 시험) SQL 탭이 'WPF › MVVM' 으로** — 모델 스스로 "관련이 없으나 …" 라고 쓰면서도 번호를 골랐음 → `0 = 없음` 을 만들고 새 항목은 따로 한 줄(`새 항목:`)로.
+- **센서 · SQL 탭에 'WPF › Tips' 추천** — 긴 글을 질문으로 쓰면 **한 글자 토큰**의 우연 일치가 쌓임 → 항목 추천은 한 글자 토큰을 끔([unigrams: false](src:Core/StudySearch.cs#unigrams:+false)). 짧은 질문 찾기는 그대로.
 
 ## 직접 해 보기
 

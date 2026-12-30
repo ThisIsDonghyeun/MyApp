@@ -43,6 +43,10 @@ namespace MyApp.ViewModels
         [ObservableProperty]
         private bool _autoRun = true;
 
+        // 엑셀에 탭(시트)이 여러 개면 탭마다 따로 정리 (끄면 파일 하나 = 기록 하나)
+        [ObservableProperty]
+        private bool _splitSheets = true;
+
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(StopCommand))]
         private bool _isRunning;
@@ -110,30 +114,44 @@ namespace MyApp.ViewModels
                     continue;
 
                 var item = new AiImportItem(path);
-                item.PropertyChanged += (_, e) =>
-                {
-                    if (e.PropertyName == nameof(AiImportItem.State))
-                        UpdateSummary();
-                };
+                Watch(item);
                 Items.Add(item);
                 SelectedItem ??= item;
                 _ = ReadAsync(item);
             }
         }
 
+        private void Watch(AiImportItem item)
+        {
+            item.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(AiImportItem.State))
+                    UpdateSummary();
+            };
+        }
+
         private async Task ReadAsync(AiImportItem item)
         {
             try
             {
-                item.File = await Task.Run(() => FileTextReader.Read(item.FilePath));
-                Suggest(item);
+                FileText file = await Task.Run(() => FileTextReader.Read(item.FilePath));
+                Host.Log.Write("AI", $"파일 읽음: {item.FileName} ({file.Kind} · {file.Detail})");
 
                 bool useAi = AutoRun && (Ai.HasModelFile || Ai.IsReady);
-                item.State = useAi ? ImportState.Waiting : ImportState.Review;
-                if (!useAi && !Ai.HasModelFile && !Ai.IsReady)
-                    item.Message = "AI 모델이 없어서 넣을 곳만 추천했어요 (위에서 모델을 받으면 AI 정리)";
+                List<AiImportItem> ready = SplitSheets && file.Sections.Count > 1
+                    ? SplitIntoSheets(item, file)
+                    : new List<AiImportItem> { item };
+                if (ready[0] == item)
+                    item.File = file;
 
-                Host.Log.Write("AI", $"파일 읽음: {item.FileName} ({item.KindText})");
+                foreach (AiImportItem it in ready)
+                {
+                    Suggest(it);
+                    it.State = useAi ? ImportState.Waiting : ImportState.Review;
+                    if (!useAi && !Ai.HasModelFile && !Ai.IsReady)
+                        it.Message = "AI 모델이 없어서 넣을 곳만 추천했어요 (위에서 모델을 받으면 AI 정리)";
+                }
+
                 if (useAi)
                     await ProcessQueueAsync();
             }
@@ -148,6 +166,29 @@ namespace MyApp.ViewModels
                 item.State = ImportState.Failed;
                 item.Message = "읽기 실패: " + ex.Message;
             }
+        }
+
+        // 엑셀 탭(시트)이 여러 개면: 파일 한 줄을 지우고 그 자리에 탭마다 한 줄씩 → 탭마다 따로 분류 · 정리 · 저장
+        // (한 파일에 "WPF 바인딩", "센서 통신", "SQL 기초" 탭이 섞여 있으면 각각 다른 항목으로 가야 하므로)
+        private List<AiImportItem> SplitIntoSheets(AiImportItem item, FileText file)
+        {
+            int index = Items.IndexOf(item);
+            bool wasSelected = SelectedItem == item;
+            Items.Remove(item);
+
+            var sheets = new List<AiImportItem>();
+            foreach (FileSection section in file.Sections)
+            {
+                var sheet = new AiImportItem(item.FilePath, file.ForSection(section), section.Name);
+                Watch(sheet);
+                Items.Insert(Math.Max(0, index) + sheets.Count, sheet);
+                sheets.Add(sheet);
+            }
+
+            if (wasSelected || SelectedItem == null)
+                SelectedItem = sheets[0];
+            Host.Log.Write("AI", $"탭별로 나눔: {item.FileName} → {string.Join(", ", file.Sections.Select(s => s.Name))}");
+            return sheets;
         }
 
         // 넣을 곳 후보 (모델 없이 바로). 후보가 있으면 1등을 골라 두고, 없으면 새 항목으로
@@ -216,9 +257,11 @@ namespace MyApp.ViewModels
                     return false;
                 }
 
-                // 후보 = BM25 추천 먼저 + 나머지 항목 (작은 모델이 고르기 쉽게 최대 12개, 번호로)
+                // 후보 = BM25 추천 먼저 + 나머지 항목 (작은 모델이 고르기 쉽게 최대 12개, 번호로).
+                // 그룹마다 있는 '기본' 항목은 비슷한 기록이 있어서 추천된 경우만 넣는다.
+                // (후보에 있으면 모델이 주제가 달라도 '기본' 을 골라 버려서, 새 항목을 제안하지 않음 — 7B 로 시험해서 확인)
                 List<TopicModel> candidates = item.Suggestions.Select(s => s.Topic)
-                    .Concat(Topics)
+                    .Concat(Topics.Where(t => t.Name != MenuCatalog.DefaultTopicName))
                     .Distinct()
                     .Take(12)
                     .ToList();
@@ -279,8 +322,10 @@ namespace MyApp.ViewModels
             }
             else if (plan.NewTopic.Length > 0)
             {
-                string group = Groups.FirstOrDefault(g => string.Equals(g, plan.NewGroup, StringComparison.OrdinalIgnoreCase))
-                    ?? Groups.FirstOrDefault(g => plan.NewGroup.Length > 0 && (g.Contains(plan.NewGroup, StringComparison.OrdinalIgnoreCase) || plan.NewGroup.Contains(g, StringComparison.OrdinalIgnoreCase)))
+                // 그룹 이름은 띄어쓰기 · 대소문자를 무시하고 맞춘다 ("HW (Peripherals)" = "HW(Peripherals)", "HW" ⊂ "HW(Peripherals)")
+                string asked = Squash(plan.NewGroup);
+                string group = Groups.FirstOrDefault(g => Squash(g) == asked)
+                    ?? Groups.FirstOrDefault(g => asked.Length >= 2 && (Squash(g).Contains(asked) || asked.Contains(Squash(g))))
                     ?? item.SelectedTopic?.GroupName
                     ?? Groups.FirstOrDefault()
                     ?? string.Empty;
@@ -305,6 +350,8 @@ namespace MyApp.ViewModels
             // 형식을 안 지켰으면(본문 구분 없음) 답 전체를 노트로
             item.Note = plan.Body.Length > 0 ? plan.Body : raw.Trim();
         }
+
+        private static string Squash(string text) => new string(text.Where(c => !char.IsWhiteSpace(c)).ToArray()).ToLowerInvariant();
 
         // 다시 정리 (위치 · 제목 · 노트를 AI 가 다시 정함)
         [RelayCommand]

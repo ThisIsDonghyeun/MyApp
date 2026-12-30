@@ -67,6 +67,11 @@ namespace MyApp.Core
                 result.Detail += $" · 앞 {MaxChars:N0}자만";
                 result.Text = result.Text.Substring(0, MaxChars);
             }
+            foreach (FileSection section in result.Sections.Where(s => s.Text.Length > MaxChars))
+            {
+                section.Detail += $" · 앞 {MaxChars:N0}자만";
+                section.Text = section.Text.Substring(0, MaxChars);
+            }
             return result;
         }
 
@@ -179,83 +184,160 @@ namespace MyApp.Core
         }
 
         // Excel: 글자는 xl/sharedStrings.xml 에 한 번씩만 저장되고, 시트의 칸은 그 번호(t="s")를 가리킨다
+        //  (openpyxl 같은 프로그램은 칸 안에 바로 쓰기도 한다: t="inlineStr" → <is><t>)
+        // 시트(탭)마다 Sections 에 따로 담는다 → AI 공부 관리에서 "탭별로 따로 정리"
         private static FileText ReadXlsx(string path)
         {
-            const int maxRows = 1500;
             using ZipArchive zip = ZipFile.OpenRead(path);
+            List<string> shared = SharedStrings(zip);
 
-            var shared = new List<string>();
-            ZipArchiveEntry? sharedEntry = zip.GetEntry("xl/sharedStrings.xml");
-            if (sharedEntry != null)
-            {
-                using var reader = XmlReader.Create(sharedEntry.Open());
-                var current = new StringBuilder();
-                while (!reader.EOF)
-                {
-                    if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "t" && !reader.IsEmptyElement)
-                    {
-                        current.Append(reader.ReadElementContentAsString());   // 이미 다음 노드로 넘어감 → Read() 하지 않음
-                        continue;
-                    }
-                    if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "si")
-                        current.Clear();
-                    else if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "si")
-                        shared.Add(current.ToString());
-                    reader.Read();
-                }
-            }
-
+            var result = new FileText { Kind = "Excel" };
             var sb = new StringBuilder();
-            var sheets = SheetNames(zip);
-            foreach ((int number, ZipArchiveEntry entry) in NumberedEntries(zip, @"^xl/worksheets/sheet(\d+)\.xml$"))
+            List<(string Name, string Path)> sheets = VisibleSheets(zip);
+            foreach ((string name, string sheetPath) in sheets)
             {
-                sb.AppendLine($"[시트 {sheets.GetValueOrDefault(number, number.ToString())}]");
-                int rows = 0;
-                using var reader = XmlReader.Create(entry.Open());
-                var cells = new List<string>();
-                string? type = null;
-                while (!reader.EOF && rows < maxRows)
-                {
-                    if (reader.NodeType == XmlNodeType.Element && (reader.LocalName == "v" || (reader.LocalName == "t" && type == "inlineStr")) && !reader.IsEmptyElement)
-                    {
-                        string value = reader.ReadElementContentAsString();
-                        if (type == "s" && int.TryParse(value, out int index) && index < shared.Count)
-                            value = shared[index];
-                        cells.Add(value.Trim());
-                        continue;
-                    }
-                    if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "c")
-                        type = reader.GetAttribute("t");
-                    else if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "row")
-                    {
-                        if (cells.Any(c => c.Length > 0))
-                        {
-                            sb.AppendLine(string.Join(" | ", cells));
-                            rows++;
-                        }
-                        cells.Clear();
-                    }
-                    reader.Read();
-                }
+                string rows = SheetRows(zip.GetEntry(sheetPath), shared);
+                if (rows.Trim().Length == 0)
+                    continue;   // 빈 시트는 건너뛴다
+
+                string text = $"[시트 {name}]\n{rows}";
+                result.Sections.Add(new FileSection { Name = name, Text = Tidy(text), Detail = $"시트 '{name}' · {rows.Count(c => c == '\n')}행" });
+                sb.AppendLine(text);
             }
-            return new FileText { Kind = "Excel", Text = sb.ToString(), Detail = $"시트 {sheets.Count}개" };
+
+            result.Text = sb.ToString();
+            result.Detail = $"시트 {result.Sections.Count}개";
+            return result;
         }
 
-        // 시트 번호 → 이름 (workbook.xml 의 순서대로. 대부분 sheet1.xml 이 첫 시트)
-        private static Dictionary<int, string> SheetNames(ZipArchive zip)
+        private static List<string> SharedStrings(ZipArchive zip)
         {
-            var names = new Dictionary<int, string>();
-            ZipArchiveEntry? workbook = zip.GetEntry("xl/workbook.xml");
-            if (workbook == null)
-                return names;
-            using var reader = XmlReader.Create(workbook.Open());
-            int n = 0;
-            while (reader.Read())
+            var shared = new List<string>();
+            ZipArchiveEntry? entry = zip.GetEntry("xl/sharedStrings.xml");
+            if (entry == null)
+                return shared;
+
+            using var reader = XmlReader.Create(entry.Open());
+            var current = new StringBuilder();
+            while (!reader.EOF)
             {
-                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "sheet")
-                    names[++n] = reader.GetAttribute("name") ?? n.ToString();
+                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "t" && !reader.IsEmptyElement)
+                {
+                    current.Append(reader.ReadElementContentAsString());   // 이미 다음 노드로 넘어감 → Read() 하지 않음
+                    continue;
+                }
+                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "si")
+                    current.Clear();
+                else if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "si")
+                    shared.Add(current.ToString());
+                reader.Read();
             }
-            return names;
+            return shared;
+        }
+
+        // 시트 하나 → "칸 | 칸 | 칸" 줄들 (빈 줄은 빼고, 최대 1500줄)
+        private static string SheetRows(ZipArchiveEntry? entry, List<string> shared)
+        {
+            const int maxRows = 1500;
+            if (entry == null)
+                return string.Empty;
+
+            var sb = new StringBuilder();
+            int rows = 0;
+            using var reader = XmlReader.Create(entry.Open());
+            var cells = new List<string>();
+            var cell = new StringBuilder();
+            string? type = null;
+            while (!reader.EOF && rows < maxRows)
+            {
+                // 값: <v>(숫자 또는 공유 문자열 번호) 또는 inlineStr 의 <t>(서식이 섞이면 여러 개 → 이어 붙임)
+                if (reader.NodeType == XmlNodeType.Element && (reader.LocalName == "v" || reader.LocalName == "t") && !reader.IsEmptyElement)
+                {
+                    string value = reader.ReadElementContentAsString();
+                    if (type == "s" && int.TryParse(value, out int index) && index < shared.Count)
+                        value = shared[index];
+                    cell.Append(value);
+                    continue;
+                }
+
+                if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "c")
+                {
+                    type = reader.GetAttribute("t");
+                    cell.Clear();
+                    if (reader.IsEmptyElement)
+                        cells.Add(string.Empty);
+                }
+                else if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "c")
+                {
+                    cells.Add(cell.ToString().Trim());
+                }
+                else if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "row")
+                {
+                    if (cells.Any(c => c.Length > 0))
+                    {
+                        sb.AppendLine(string.Join(" | ", cells.Where(c => c.Length > 0)));
+                        rows++;
+                    }
+                    cells.Clear();
+                }
+                reader.Read();
+            }
+            return sb.ToString();
+        }
+
+        // 보이는 시트를 탭 순서대로 (이름, zip 안 경로).
+        // workbook.xml 의 <sheet name r:id> → xl/_rels/workbook.xml.rels 의 Id → Target(worksheets/sheet3.xml) 로 찾아간다.
+        // (sheet1.xml 이 꼭 첫 탭인 것은 아니다: 탭 순서를 바꾸면 파일 번호와 달라짐)
+        private static List<(string Name, string Path)> VisibleSheets(ZipArchive zip)
+        {
+            var targets = new Dictionary<string, string>();
+            ZipArchiveEntry? rels = zip.GetEntry("xl/_rels/workbook.xml.rels");
+            if (rels != null)
+            {
+                using var reader = XmlReader.Create(rels.Open());
+                while (reader.Read())
+                {
+                    if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "Relationship")
+                    {
+                        string target = reader.GetAttribute("Target") ?? string.Empty;
+                        targets[reader.GetAttribute("Id") ?? string.Empty] = target.StartsWith("/") ? target.TrimStart('/') : "xl/" + target;
+                    }
+                }
+            }
+
+            var sheets = new List<(string, string)>();
+            ZipArchiveEntry? workbook = zip.GetEntry("xl/workbook.xml");
+            if (workbook != null)
+            {
+                using var reader = XmlReader.Create(workbook.Open());
+                int n = 0;
+                while (reader.Read())
+                {
+                    if (reader.NodeType != XmlNodeType.Element || reader.LocalName != "sheet")
+                        continue;
+                    n++;
+                    string name = reader.GetAttribute("name") ?? n.ToString();
+                    string state = reader.GetAttribute("state") ?? "visible";
+                    // r:id 는 네임스페이스가 붙은 속성 → 접두사 없이 이름이 "id" 인 속성을 찾는다
+                    string? id = null;
+                    for (int i = 0; i < reader.AttributeCount; i++)
+                    {
+                        reader.MoveToAttribute(i);
+                        if (reader.LocalName == "id")
+                            id = reader.Value;
+                    }
+                    reader.MoveToElement();
+
+                    if (state != "visible")
+                        continue;   // 숨긴 시트(내부용 · 계산용)는 빼기
+                    sheets.Add((name, id != null && targets.TryGetValue(id, out string? target) ? target : $"xl/worksheets/sheet{n}.xml"));
+                }
+            }
+
+            // workbook.xml 이 없거나 이상하면 파일 번호 순서로
+            if (sheets.Count == 0)
+                sheets = NumberedEntries(zip, @"^xl/worksheets/sheet(\d+)\.xml$").Select(x => (x.Number.ToString(), x.Entry.FullName)).ToList();
+            return sheets;
         }
 
         // 한글 hwpx: Contents/section0.xml … 의 hp:p(문단) 안 hp:t(글자)
@@ -347,5 +429,18 @@ namespace MyApp.Core
         public string Kind { get; set; } = string.Empty;    // "PowerPoint", "Excel" …
         public string Text { get; set; } = string.Empty;
         public string Detail { get; set; } = string.Empty;  // "슬라이드 12장" …
+
+        // 따로 나눌 수 있는 부분 (지금은 Excel 시트 = 탭). 2개 이상이면 AI 공부 관리가 탭마다 따로 정리할 수 있다
+        public List<FileSection> Sections { get; } = new List<FileSection>();
+
+        // 부분 하나를 파일처럼 (종류는 그대로, 글자 · 정보만 그 부분)
+        public FileText ForSection(FileSection section) => new FileText { Kind = Kind, Text = section.Text, Detail = section.Detail };
+    }
+
+    public class FileSection
+    {
+        public string Name { get; set; } = string.Empty;    // 시트 이름
+        public string Text { get; set; } = string.Empty;
+        public string Detail { get; set; } = string.Empty;  // "시트 '센서' · 12행"
     }
 }

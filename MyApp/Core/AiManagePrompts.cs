@@ -34,8 +34,8 @@ namespace MyApp.Core
             sb.AppendLine(text);
             sb.AppendLine();
             sb.AppendLine("[내 공부 항목 후보]");
-            if (candidates.Count == 0)
-                sb.AppendLine("(후보 없음)");
+            // 0번 = "맞는 후보 없음". 고를 수 있는 '없음' 이 없으면 모델은 주제가 달라도 아무 번호나 고른다 (7B 로 확인)
+            sb.AppendLine("0. 주제가 같은 후보 없음 → 새 항목");
             for (int i = 0; i < candidates.Count; i++)
                 sb.AppendLine($"{i + 1}. {candidates[i].FullName}");
             sb.AppendLine();
@@ -44,7 +44,8 @@ namespace MyApp.Core
             sb.AppendLine(
                 "이 파일을 내 공부 기록 하나로 정리해. 아래 형식 그대로, 다른 말은 쓰지 마.\n" +
                 "제목: (내용을 나타내는 제목, 30자 이내)\n" +
-                "위치: (가장 잘 맞는 후보 번호 하나. 맞는 후보가 없으면 '새 항목: 그룹 › 항목이름' — 그룹은 그룹 목록에서 고르고 항목이름은 짧게)\n" +
+                "위치: (후보 번호 하나. 내용의 주제와 같은 후보가 없으면 0)\n" +
+                "새 항목: (위치가 0 일 때만. '그룹 › 항목이름' — 그룹은 그룹 목록에서 그대로 고르고, 항목이름은 주제를 나타내는 짧은 말. 위치가 0 이 아니면 '없음')\n" +
                 "이유: (위치를 고른 이유 한 줄)\n" +
                 "키워드: (쉼표로 5개 이하)\n" +
                 "---\n" +
@@ -76,6 +77,11 @@ namespace MyApp.Core
                     plan.Title = NoHanzi(value).Trim('"', '\'', '「', '」');
                 else if ((value = After(line, "위치")) != null)
                     ReadPlace(plan, value);
+                else if ((value = After(line, "새 항목")) != null || (value = After(line, "새항목")) != null)
+                {
+                    if (value.Length > 0 && !value.StartsWith("없음"))
+                        ReadPlace(plan, "새 항목: " + value);
+                }
                 else if ((value = After(line, "이유")) != null)
                     plan.Reason = NoHanzi(value);
                 else if ((value = After(line, "키워드")) != null)

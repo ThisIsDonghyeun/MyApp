@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <!-- 버전: Assets/revisions.json 의 마지막 항목과 같은 값으로 (0.0.1 부터 시작, 수정마다 z 를 올리고 각 자리는 0~9: 0.0.9 다음은 0.1.0) -->
-    <Version>0.2.9</Version>
+    <Version>0.3.0</Version>
     <!-- 실행 파일 / 작업표시줄 아이콘 -->
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
