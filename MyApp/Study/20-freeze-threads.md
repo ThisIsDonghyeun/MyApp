@@ -40,7 +40,7 @@ XAML Style 의 Setter 값(예: `<ScaleTransform/>`)은 여러 컨트롤이 공�
 
 ## 이 앱에서 따라가기
 
-1. **작업 스레드에서 읽기** — [LoadModel](src:ViewModels/Model3DViewModel.cs#private+void+LoadModel) → [ReadMeshes](src:ViewModels/Model3DViewModel.cs#private+static+List%3CMeshGeometry3D%3E+ReadMeshes)
+1. **작업 스레드에서 읽기** — [LoadModel](src:ViewModels/Model3DViewModel.cs#private+async+void+LoadModel) → [ReadMeshes](src:ViewModels/Model3DViewModel.cs#private+static+List%3C(MeshGeometry3D+Mesh,+Color%3F+Color)%3E+ReadMeshes)
 2. **읽으면서 Freeze** — [StLReader Freeze = true](src:ViewModels/Model3DViewModel.cs#Freeze+=+true)
 3. **UI 스레드에서 색 입히기** — [BuildModel](src:ViewModels/Model3DViewModel.cs#private+void+BuildModel) 의 [group.Freeze()](src:ViewModels/Model3DViewModel.cs#group.Freeze)
 4. **색만 바꿀 때 재사용** — [OnSelectedColorChanged](src:ViewModels/Model3DViewModel.cs#partial+void+OnSelectedColorChanged) → BuildModel (파일 다시 안 읽음)

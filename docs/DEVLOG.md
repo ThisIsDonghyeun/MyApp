@@ -340,3 +340,34 @@ DB 의 메뉴 그룹 (사용자가 이름을 바꿈): `Study`(WPF, 3D 항목 포
   4. eDrawings 가 못 여는 파일(가짜 easm)은 실패 이벤트도 없음 → 시간 제한으로 끊음, 그 뒤 변환 정상
 - 확인: eDrawings 2027. 샘플 flange.stl → eDrawings 로 eprt 만들기 → **eprt → STL 2.6초 (86,484 바이트, 삼각형 1,728개)**, 가짜 easm → 시간 초과 알림, 이어서 다시 eprt → 정상 2.3초. `dotnet build MyApp.sln` 경고 0 · 오류 0
   - **확인 못 함**: 실제 .easm (이 PC 에 시험용 어셈블리 파일 없음) · 앱 화면에서 끌어다 놓기 (로그인 필요)
+
+### 0.3.2 (2026-12-30)
+문제: "STL 파일 변환하려고 업로드하니 could not find … 나옴" (실제 easm: 전체 어셈블리, 앱 로그로 확인)
+- 로그
+  1. 16:50 `FileNotFoundException: Could not find file '…\Temp\MyApp-eDrawings\…(TOTAL ASSY)….stl'` — 변환 끝 판단("크기가 0.4초 그대로")이 2GB 를 쓰는 도중 잠깐 멈춘 순간에 끝내 버림
+  2. 16:52 다시 하니 변환 성공 (90.6초, **2GB · 삼각형 41,898,721개**) → 16:53 열자 `COMException UCEERR_MISSINGENDCOMMAND` 로 앱이 죽음 (WPF 3D 가 그 메쉬를 못 그림)
+- 고침
+  - 변환 끝 = 이진 STL 크기가 `84 + 50 × 삼각형 수` 와 딱 맞고 + `FileShare.None` 으로 열림(eDrawings 가 놓음) + 0.4초 유지 (`EDrawingsConverter.IsComplete`). 시간 제한 3분 → 10분
+  - `Core/StlSimplifier` (노트 36): 꼭짓점 격자 군집으로 100만 개 이하로. 2GB 를 흘려 읽기(1MB 버퍼), 목표 2배 넘는 회차는 바로 그만, .tmp 에 쓰고 바꿔치기
+  - 3D 화면: 올릴 때 100만 개 넘으면 줄여서 올림 (화면 가운데 진행 표시 + 토스트 "N개 → M개로 줄였어요"). **이미 올라간 큰 모델은 열 때 앱 폴더 복사본을 그 자리에서 줄임** (그 2GB 파일 포함). 변환 · 줄이기 임시 파일은 올린 뒤 지움
+- 확인 (만든 구 + 볼트 STL): 300만 → 84만 9초 · 1,200만 → 84만 22초(메모리 최대 0.7GB) · 4,200만(2GB) → 83만(39MB) 58초(1.1GB), 겉 크기 그대로. eprt → STL 변환 3번 연속 정상 (2.3~2.7초)
+  - **확인 못 함**: 실제 그 어셈블리를 앱에서 열어 줄인 결과 화면 (앱 폴더 파일 읽기는 자동 모드에서 막혀 시험 파일로 대신)
+
+### 0.3.3 (2026-12-30)
+요청: "업로드하면 원색을 잃어버리는데, 원래 색 옵션 있게" → B(원래 색) 로, **시험은 내 파일 말고 예제품으로**
+- 시험 샘플 (scratch 에만 받음, 저장소에는 안 넣음): GitHub 공개 eDrawings 파일
+  - `monozukuri-ai/edrawings-kit` tests/fixtures: reference-assembly.easm (파란 판 + 노란 핀 2개, 원본 STEP 의 색 #7CAAE7 · #E7DA7B, 삼각형 516 = 정답), japanese-names-assembly.easm
+  - `hfl-cell/CAD_EMB-326_Xavante_AT-26` Xavante_edrawer.EASM (비행기, 부품 6개, 회색 + 유리 캐노피)
+  - eDrawings 공식 갤러리 샘플은 저장소가 공개 접근을 막아서(409) 못 받음. SOLIDWORKS 원본(SLDASM)은 컨트롤이 못 엶
+- 조사 (scratch 시험 프로그램)
+  - eDrawings 가 내보내는 3D 형식은 STL 뿐 (obj · 3mf · step … 모두 실패), STL 속성 칸은 항상 0 → 색 없음. 색 API 도 없음
+  - 부품 숨기기는 되지만 **숨긴 채로 STL 저장하면 멈춤**. PNG 는 메시지가 돌면 바로 써짐. SelectByRay 는 숨긴 창에서 안 잡힘
+  - **ComponentTransform(4×4, [12..14] 이동)을 바꾸면 STL 에 반영** → 부품마다 떼어 놓고 한 번에 저장 가능. 그냥 저장한 STL 은 같은 이름 부품 하나가 빠짐(264), 떼어 놓은 쪽이 정답(516)
+- 만든 것 (노트 37)
+  - `EDrawingsConverter.ConvertWithColorsAsync`: 1번 읽기 = 부품마다 그 부품만 보이게 · 배경 자홍/초록 두 장 PNG → 색, 모두 보이게 STL(범위) / 2번 읽기 = 부품 i 를 격자 칸 i+1 로 옮겨 STL. 전용 STA 스레드 위 `Session` 을 async/await 로 (열기 · 사진 · 저장 기다리기)
+  - `Core/ColoredStl`: VisCAM 색 속성 Encode/Decode, `EstimateColor`(두 배경으로 α → 투명 · 그림자 · 가장자리 처리), `Build`(칸으로 부품 판별 → 제자리, 같은 이름 부품은 모양 열쇠 다수결, 95% 이상 제자리 아니면 색 버리고 1번 STL), `ReadMeshes`(색마다 메쉬)
+  - `StlSimplifier`: 줄여도 삼각형 속성(색) 유지
+  - 3D 화면: 색 칩 맨 앞 **"원래 색"**(그라데이션 칩, 기본값). 색 있는 STL 은 색별 메쉬로 읽고(HelixToolkit StLReader 는 색을 버림) 재질은 색마다 하나. 정보줄에 "색 N가지". eDrawings 진행 로그를 앱 로그 [eDrawings] 로
+- 시험하며 고친 것: 한 장 PNG → 유리 캐노피 보라색(배경 비침) → 두 장 α / 그림자 #BF3FBF 가 걸러지지 않음 → α 계산으로 해결 / 창을 줄였더니 좌표축 빨간 X 화살표가 영역 밖 → 부품이 빨강 → 제외 영역 넓힘 / 같은 이름 두 번째 핀이 회색 → 모양 열쇠
+- 확인: 판+핀 6.5초 (판 #7BADCE, 핀 2개 모두 #FFEF84, 제자리 100%), 비행기 10초 (부품 6개, 회색 계열 + 진회색 캐노피, 제자리 100%), eprt 부품 하나 2.5초. 화면 밖 렌더 그림으로 eDrawings 화면과 같은 색 배치 확인. 줄이기(20만 → 4.8만) 후 색 5가지 유지. 빌드 경고 0 · 오류 0, check_links 노트 38개 문제 0
+  - **확인 못 함**: 앱 3D 화면에서 직접 (실제 모델 폴더에 2GB 파일이 있어서 화면 시험은 피함), 하위 어셈블리가 회전된 모델(그때는 95% 검사에 걸려 색 없이 올라감), 부품이 수백 개인 큰 어셈블리의 시간 (부품마다 사진 2장 ≈ 0.3초)

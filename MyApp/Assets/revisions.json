@@ -172,5 +172,17 @@
     "appliedAt": "2026-12-30 18:30",
     "studies": [ "35-activex-edrawings-stl" ],
     "changes": [ "3D 뷰어: eDrawings 파일(easm 어셈블리 · eprt 부품)을 올리면 STL 로 바꿔서 업로드 (PC 의 eDrawings 사용)", "업로드 창 · 끌어다 놓기에서 STL 과 easm · eprt 를 함께", "변환 중 안내 표시, 실패한 파일은 알림 후 건너뜀" ]
+  },
+  {
+    "version": "0.3.2",
+    "appliedAt": "2026-12-30 19:30",
+    "studies": [ "36-mesh-simplify-clustering", "35-activex-edrawings-stl" ],
+    "changes": [ "3D 뷰어: 큰 어셈블리 easm 변환이 끝나기 전에 끝난 것으로 봐서 생기던 \"Could not find file\" 오류 수정", "삼각형 100만 개 넘는 모델은 줄여서 올림 (4,190만 개 모델을 열면 앱이 죽던 문제)", "이미 올라간 큰 모델도 열 때 줄임, 변환 시간 제한 10분" ]
+  },
+  {
+    "version": "0.3.3",
+    "appliedAt": "2026-12-30 21:30",
+    "studies": [ "37-edrawings-original-colors", "35-activex-edrawings-stl" ],
+    "changes": [ "3D 뷰어: easm 업로드 때 부품마다 원래 색을 가져와서 색 있는 STL 로 (부품 사진 두 장으로 색 · 부품을 떼어 놓고 저장해서 위치)", "색 칩 맨 앞에 \"원래 색\" (기본값), 색 없는 파일은 회색", "큰 모델을 줄여도 색 유지, eDrawings 진행을 앱 로그에" ]
   }
 ]

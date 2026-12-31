@@ -23,9 +23,10 @@ namespace MyApp.ViewModels
 
         public ObservableCollection<Model3DFileModel> Files { get; } = new ObservableCollection<Model3DFileModel>();
 
-        // 모델 색 (칩으로 고름)
+        // 모델 색 (칩으로 고름). 맨 앞 "원래 색" = 파일에 든 색 (eDrawings 에서 가져온 색 있는 STL). 색 없는 파일은 Steel 로
         public List<ModelColorOption> ColorOptions { get; } = new List<ModelColorOption>
         {
+            new("원래 색 (파일에 색이 있으면)", Color.FromRgb(0x90, 0xA4, 0xAE), IsOriginal: true),
             new("Steel", Color.FromRgb(0x90, 0xA4, 0xAE)),
             new("Purple", Color.FromRgb(0x7E, 0x57, 0xC2)),
             new("Teal", Color.FromRgb(0x26, 0xA6, 0x9A)),
@@ -75,14 +76,14 @@ namespace MyApp.ViewModels
         // 모델이 바뀌거나 [맞춤] 을 누르면 View 가 카메라를 모델에 맞춘다
         public event Action? ZoomRequested;
 
-        // 읽어 둔 메쉬 (Freeze 됨)
-        private List<MeshGeometry3D> _meshes = new List<MeshGeometry3D>();
+        // 읽어 둔 메쉬 (Freeze 됨). Color = 파일에 든 색 (없으면 null)
+        private List<(MeshGeometry3D Mesh, Color? Color)> _meshes = new();
 
         public Model3DViewModel(PageRequest request)
         {
             Request = request;
             Title = "3D Viewer";
-            _selectedColor = ColorOptions[1];
+            _selectedColor = ColorOptions[0];   // 원래 색
         }
 
         public override void Load() => Reload(SelectedFile?.FilePath);
@@ -113,10 +114,19 @@ namespace MyApp.ViewModels
 
         partial void OnSelectedColorChanged(ModelColorOption value) => BuildModel();
 
-        private void LoadModel(Model3DFileModel file)
+        private async void LoadModel(Model3DFileModel file)
         {
-            IsLoading = true;
             string path = file.FilePath;
+
+            // 이미 올라가 있는 너무 큰 모델 (줄이기 기능 전에 올린 것) → 앱 폴더의 복사본을 그 자리에서 줄인다
+            if (StlSimplifier.IsTooLarge(path))
+            {
+                ClearModel();
+                if (!await ShrinkAsync(path, path) || SelectedFile?.FilePath != path)
+                    return;
+            }
+
+            IsLoading = true;
 
             Host.Worker.Run(() => ReadMeshes(path), meshes =>
             {
@@ -138,8 +148,12 @@ namespace MyApp.ViewModels
         }
 
         // 작업 스레드에서 실행
-        private static List<MeshGeometry3D> ReadMeshes(string path)
+        private static List<(MeshGeometry3D Mesh, Color? Color)> ReadMeshes(string path)
         {
+            // 삼각형마다 색이 든 STL 은 직접 읽어서 색마다 메쉬 하나씩 (HelixToolkit 의 StLReader 는 색을 버린다)
+            if (ColoredStl.HasColors(path))
+                return ColoredStl.ReadMeshes(path);
+
             var reader = new StLReader { Freeze = true };
             using FileStream stream = File.OpenRead(path);
             Model3DGroup group = reader.Read(stream);
@@ -147,6 +161,7 @@ namespace MyApp.ViewModels
             return group.Children.OfType<GeometryModel3D>()
                         .Select(g => g.Geometry)
                         .OfType<MeshGeometry3D>()
+                        .Select(mesh => (mesh, (Color?)null))
                         .ToList();
         }
 
@@ -156,22 +171,36 @@ namespace MyApp.ViewModels
             if (_meshes.Count == 0)
                 return;
 
-            Material material = MaterialHelper.CreateMaterial(SelectedColor.Color);
+            // 같은 색이면 재질을 하나만 만들어 같이 쓴다
+            var materials = new Dictionary<Color, Material>();
+            Material MaterialOf(Color color)
+            {
+                if (!materials.TryGetValue(color, out Material? material))
+                    materials[color] = material = MaterialHelper.CreateMaterial(color);
+                return material;
+            }
+
             var group = new Model3DGroup();
-            foreach (MeshGeometry3D mesh in _meshes)
+            foreach ((MeshGeometry3D mesh, Color? fileColor) in _meshes)
+            {
+                Color color = SelectedColor.IsOriginal && fileColor.HasValue ? fileColor.Value : SelectedColor.Color;
+                Material material = MaterialOf(color);
                 group.Children.Add(new GeometryModel3D(mesh, material) { BackMaterial = material });
+            }
             group.Freeze();
 
             CurrentModel = group;
 
             Rect3D bounds = group.Bounds;
-            int triangles = _meshes.Sum(m => m.TriangleIndices.Count / 3);
-            ModelInfo = $"삼각형 {triangles:N0}개 · 크기 {bounds.SizeX:0.#} × {bounds.SizeY:0.#} × {bounds.SizeZ:0.#}";
+            int triangles = _meshes.Sum(m => m.Mesh.TriangleIndices.Count / 3);
+            int colors = _meshes.Count(m => m.Color.HasValue);
+            ModelInfo = $"삼각형 {triangles:N0}개 · 크기 {bounds.SizeX:0.#} × {bounds.SizeY:0.#} × {bounds.SizeZ:0.#}"
+                      + (colors > 0 ? $" · 색 {colors}가지" : string.Empty);
         }
 
         private void ClearModel()
         {
-            _meshes = new List<MeshGeometry3D>();
+            _meshes = new();
             CurrentModel = null;
             ModelInfo = string.Empty;
         }
@@ -207,7 +236,29 @@ namespace MyApp.ViewModels
             if (!await EnsureLoginAsync())
                 return;
 
-            stlFiles.AddRange(await ConvertEDrawingsAsync(eDrawings));
+            // 임시 파일 (변환 결과 · 줄인 결과) — 올린 뒤 지운다
+            List<string> temps = await ConvertEDrawingsAsync(eDrawings);
+            stlFiles.AddRange(temps);
+            if (stlFiles.Count == 0)
+                return;
+
+            // 너무 큰 모델(삼각형 100만 개 넘음)은 줄여서 올린다. 그대로 올리면 열 때 WPF 3D 가 죽는다
+            for (int i = 0; i < stlFiles.Count; i++)
+            {
+                if (!StlSimplifier.IsTooLarge(stlFiles[i]))
+                    continue;
+                string shrunk = Path.Combine(TempFolder, Path.GetFileName(stlFiles[i]));
+                if (await ShrinkAsync(stlFiles[i], shrunk))
+                {
+                    if (!temps.Contains(shrunk))
+                        temps.Add(shrunk);
+                    stlFiles[i] = shrunk;
+                }
+                else
+                {
+                    stlFiles.RemoveAt(i--);
+                }
+            }
             if (stlFiles.Count == 0)
                 return;
 
@@ -215,8 +266,49 @@ namespace MyApp.ViewModels
             {
                 Host.Log.Write("3D", $"STL 업로드 {imported.Count}개: {string.Join(", ", imported.Select(Path.GetFileName))}");
                 Host.Toast.Enqueue($"STL {imported.Count}개를 올렸습니다");
+                DeleteTemps(temps);
                 Reload(imported.Last());
-            });
+            },
+            ex => DeleteTemps(temps));
+        }
+
+        // eDrawings 변환 · 줄이기 결과를 잠깐 두는 곳
+        private static string TempFolder => Path.Combine(Path.GetTempPath(), "MyApp-eDrawings");
+
+        private static void DeleteTemps(IEnumerable<string> files)
+        {
+            foreach (string file in files)
+            {
+                try { File.Delete(file); } catch (IOException) { /* 다음에 같은 이름으로 덮어씀 */ }
+            }
+        }
+
+        // 큰 STL → 줄인 STL (source 와 target 이 같아도 됨: 다 쓴 뒤 바꿔치기). 화면 가운데에 진행 표시
+        private async Task<bool> ShrinkAsync(string source, string target)
+        {
+            string name = Path.GetFileName(source);
+            long before = StlSimplifier.BinaryTriangleCount(source);
+            var progress = new Progress<string>(text => ConvertText = $"큰 모델 줄이는 중… {name} · {text}");   // UI 스레드에서 만들어서 UI 스레드로 돌아옴
+            IsConverting = true;
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                int after = await Task.Run(() => StlSimplifier.Simplify(source, target, progress: ((IProgress<string>)progress).Report));
+                Host.Log.Write("3D", $"큰 모델 줄이기: {name} 삼각형 {before:N0} → {after:N0}개 ({watch.Elapsed.TotalSeconds:0.0}초)");
+                Host.Toast.Enqueue($"{name}: 삼각형 {before:N0}개 → {after:N0}개로 줄였어요 (화면에 띄우려고)");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Host.Log.Error("3D", $"큰 모델 줄이기 실패: {name}", ex);
+                Host.Toast.Enqueue($"{name}: 너무 큰데 줄이지 못했어요 - {ex.Message}");
+                return false;
+            }
+            finally
+            {
+                IsConverting = false;
+                ConvertText = string.Empty;
+            }
         }
 
         // eDrawings 파일 → 임시 폴더의 "원래이름.stl" (목록 이름이 원래 파일 이름이 되도록). 실패한 파일은 건너뛰고 알림
@@ -231,8 +323,9 @@ namespace MyApp.ViewModels
                 return converted;
             }
 
-            string folder = Path.Combine(Path.GetTempPath(), "MyApp-eDrawings");
+            string folder = TempFolder;
             Directory.CreateDirectory(folder);
+            EDrawingsConverter.Log ??= message => Host.Log.Write("eDrawings", message);   // eDrawings 스레드에서 불림 (Trace 는 여러 스레드에서 써도 됨)
             IsConverting = true;
             try
             {
@@ -242,11 +335,17 @@ namespace MyApp.ViewModels
                     ConvertText = $"eDrawings 로 STL 변환 중… {name}";
                     string target = Path.Combine(folder, Path.GetFileNameWithoutExtension(file) + ".stl");
                     var watch = System.Diagnostics.Stopwatch.StartNew();
+                    // UI 스레드에서 만들어서, eDrawings 스레드가 Report 해도 UI 스레드에서 글자가 바뀐다
+                    var progress = new Progress<string>(step => ConvertText = $"{name} · {step}");
                     try
                     {
-                        await EDrawingsConverter.ConvertToStlAsync(file, target);
+                        // 원래 색까지 (부품마다 사진 → 색, 부품을 떼어 놓고 STL → 제자리 + 색). 노트 37
+                        EDrawingsConverter.ColorResult result = await EDrawingsConverter.ConvertWithColorsAsync(file, target, progress);
                         converted.Add(target);
-                        Host.Log.Write("3D", $"eDrawings → STL: {name} ({new FileInfo(target).Length / 1024:N0}KB, {watch.Elapsed.TotalSeconds:0.0}초)");
+                        Host.Log.Write("3D", $"eDrawings → STL: {name} ({new FileInfo(target).Length / 1024:N0}KB, {watch.Elapsed.TotalSeconds:0.0}초) "
+                                           + $"부품 {result.Parts}개 · 색 {result.Colors}가지 · 색 넣음 {result.ColorsApplied} {result.Note}");
+                        if (!result.ColorsApplied || !string.IsNullOrEmpty(result.Note))
+                            Host.Toast.Enqueue($"{name}: {(result.ColorsApplied ? result.Note : "색은 못 가져왔어요 - " + result.Note)}");
                     }
                     catch (Exception ex)
                     {
@@ -315,8 +414,17 @@ namespace MyApp.ViewModels
     }
 
     // 모델 색 하나
-    public record ModelColorOption(string Name, Color Color)
+    // IsOriginal = "원래 색" 칩 (파일에 든 색을 쓰고, 색 없는 파일은 Color 로). 칩은 여러 색 그라데이션으로 표시
+    public record ModelColorOption(string Name, Color Color, bool IsOriginal = false)
     {
-        public SolidColorBrush Brush { get; } = new SolidColorBrush(Color);
+        public Brush Brush { get; } = IsOriginal
+            ? new LinearGradientBrush(new GradientStopCollection
+              {
+                  new GradientStop(Color.FromRgb(0xEF, 0x53, 0x50), 0.0),
+                  new GradientStop(Color.FromRgb(0xFF, 0xCA, 0x28), 0.35),
+                  new GradientStop(Color.FromRgb(0x66, 0xBB, 0x6A), 0.65),
+                  new GradientStop(Color.FromRgb(0x42, 0xA5, 0xF5), 1.0),
+              }, 45)
+            : new SolidColorBrush(Color);
     }
 }
