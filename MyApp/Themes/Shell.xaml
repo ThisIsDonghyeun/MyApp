@@ -48,6 +48,63 @@
         <Setter Property="VerticalContentAlignment" Value="Center" />
     </Style>
 
+    <!-- 타이틀 바 [창 투명도] 버튼: 창이 열려 있을 때 누르면 "닫힘 → 다시 열림" 이 되지 않도록 -->
+    <Style x:Key="OpacityTitleBarButton" TargetType="Button" BasedOn="{StaticResource TitleBarButton}">
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsOpacityPanelOpen}" Value="True">
+                <Setter Property="IsHitTestVisible" Value="False" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 창 투명도 슬라이더 카드 -->
+    <Style x:Key="OpacityPopupCard" TargetType="Border">
+        <Setter Property="Width" Value="240" />
+        <Setter Property="Margin" Value="10,0,10,14" />
+        <Setter Property="Padding" Value="16,12,16,12" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource MaterialDesign.Brush.Card.Background}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource MaterialDesign.Brush.Card.Border}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource MaterialDesign.Brush.Foreground}" />
+        <Setter Property="Effect">
+            <Setter.Value>
+                <DropShadowEffect BlurRadius="20" ShadowDepth="4" Opacity="0.22" />
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="OpacityPresetButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+
+    <!-- 간추린 모드 버튼 아이콘: 보통 모드 → 줄이기, 간추린 모드 → 원래대로 -->
+    <Style x:Key="CompactModeIcon" TargetType="md:PackIcon">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="Kind" Value="ArrowCollapse" />
+        <Setter Property="ToolTip" Value="간추린 모드 (검색 · AI 도우미만 작은 창으로)" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsCompact}" Value="True">
+                <Setter Property="Kind" Value="ArrowExpand" />
+                <Setter Property="ToolTip" Value="보통 모드로 돌아가기" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 가운데 페이지: 간추린 모드는 사이드 메뉴가 없으니 오른쪽 여백을 없앤다 (위 여백은 디자인 스타일별 Shell.CompactPageMargin) -->
+    <Style x:Key="ShellPageHost" TargetType="ContentControl">
+        <Setter Property="Margin" Value="{DynamicResource Shell.PageMargin}" />
+        <Setter Property="Focusable" Value="False" />
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsCompact}" Value="True">
+                <Setter Property="Margin" Value="{DynamicResource Shell.CompactPageMargin}" />
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
     <!-- ── 상단 바 (모양은 Themes/Glass.xaml 의 GlassTopBar) ── -->
 
     <Style x:Key="TopBarButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignToolForegroundButton}">

@@ -6,6 +6,8 @@
          상단 바는 바탕색 + 아래 구분선, 사이드 메뉴는 흰 아이콘이 보이도록 평평한 테마 색. -->
 
     <Thickness x:Key="Shell.PageMargin">0,64,220,0</Thickness>
+    <!-- 간추린 모드 (사이드 메뉴 없음): 오른쪽 여백 없이 -->
+    <Thickness x:Key="Shell.CompactPageMargin">0,64,8,0</Thickness>
     <Thickness x:Key="Shell.SideMenuMargin">0,64,0,0</Thickness>
     <sys:Double x:Key="Shell.BackdropOpacity">0</sys:Double>
 

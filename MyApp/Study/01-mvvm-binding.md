@@ -46,7 +46,7 @@ public partial class MainWindowViewModel : ObservableObject
 
 ## 이 앱에서 따라가기
 
-1. **화면에 ViewModel 연결** — [MainWindow.xaml.cs · DataContext](src:MainWindow.xaml.cs#this.DataContext+=+new+MainWindowViewModel) : 창이 만들어질 때 DataContext 에 ViewModel 을 넣습니다. 이제 창 안의 모든 `{Binding ...}` 은 이 객체에서 값을 찾습니다.
+1. **화면에 ViewModel 연결** — [MainWindow.xaml.cs · DataContext](src:MainWindow.xaml.cs#this.DataContext+=+_viewModel) : 창이 만들어질 때 DataContext 에 ViewModel 을 넣습니다. 이제 창 안의 모든 `{Binding ...}` 은 이 객체에서 값을 찾습니다.
 2. **값 하나** — [SearchText 필드](src:ViewModels/MainWindowViewModel.cs#private+string+_searchText) 위의 `[ObservableProperty]`.
 3. **화면이 그 값에 연결** — [검색창 TextBox](src:MainWindow.xaml#Binding+SearchText) : `UpdateSourceTrigger=PropertyChanged` 라서 글자를 칠 때마다 ViewModel 로 값이 갑니다.
 4. **값이 바뀔 때 할 일** — [OnSearchTextChanged](src:ViewModels/MainWindowViewModel.cs#partial+void+OnSearchTextChanged) : 칠 때마다 용어 바로 찾기 팝업을 갱신.

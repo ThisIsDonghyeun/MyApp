@@ -6,6 +6,8 @@
          + 안쪽 빛(왼쪽 위) / 안쪽 그림자(아래). 창 바탕은 옅은 테마 색. (색: Clay.*) -->
 
     <Thickness x:Key="Shell.PageMargin">0,92,244,0</Thickness>
+    <!-- 간추린 모드 (사이드 메뉴 없음): 오른쪽 여백 없이 -->
+    <Thickness x:Key="Shell.CompactPageMargin">0,92,8,0</Thickness>
     <Thickness x:Key="Shell.SideMenuMargin">0,92,16,18</Thickness>
     <sys:Double x:Key="Shell.BackdropOpacity">0</sys:Double>
 

@@ -59,29 +59,70 @@
                 <ColumnDefinition Width="46"/>
                 <ColumnDefinition Width="46"/>
                 <ColumnDefinition Width="46"/>
+                <ColumnDefinition Width="46"/>
+                <ColumnDefinition Width="46"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Application Icon + Title -->
+            <!-- Application Icon + Title (간추린 모드에서는 로고만) -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="16,0,0,0">
                 <Image Source="Assets/AppIcon.png" Style="{StaticResource TitleBarLogo}" IsHitTestVisible="False"/>
                 <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
-                           Style="{StaticResource TitleBarText}" IsHitTestVisible="False"/>
+                           Style="{StaticResource TitleBarText}" IsHitTestVisible="False"
+                           Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}"/>
+                <TextBlock Text="간추린 모드" Style="{StaticResource TitleBarText}" IsHitTestVisible="False"
+                           Visibility="{Binding IsCompact, Converter={StaticResource ShowIfHasValue}}"/>
                 <!-- 현재 버전. 누르면 Revision History -->
                 <Button Style="{StaticResource VersionChip}" Content="{Binding VersionText}"
                         Command="{Binding GoRevisionHistoryCommand}" ToolTip="Revision History"
+                        Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}"
                         shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
             </StackPanel>
 
-            <Button Grid.Column="1" Style="{StaticResource TitleBarButton}" Click="Minimize_Click" ToolTip="Minimize"
+            <!-- 창 투명도: 누르면 슬라이더 (Core/WindowOpacity) -->
+            <Grid Grid.Column="1">
+                <Button x:Name="OpacityButton" Style="{StaticResource OpacityTitleBarButton}" ToolTip="창 투명도" AutomationProperties.AutomationId="OpacityButton"
+                        Command="{Binding ToggleOpacityPanelCommand}"
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                    <md:PackIcon Kind="CircleOpacity" Width="16" Height="16"/>
+                </Button>
+                <Popup IsOpen="{Binding IsOpacityPanelOpen}" PlacementTarget="{Binding ElementName=OpacityButton}"
+                       Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade" VerticalOffset="4">
+                    <Border Style="{StaticResource OpacityPopupCard}">
+                        <StackPanel>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding OpacityText}" FontWeight="SemiBold"/>
+                                <TextBlock Text="창 투명도" FontWeight="SemiBold"/>
+                            </DockPanel>
+                            <Slider Minimum="{Binding MinWindowOpacity}" Maximum="1" Value="{Binding WindowOpacity}"
+                                    SmallChange="0.05" LargeChange="0.1" Margin="0,10,0,6"/>
+                            <UniformGrid Columns="4">
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="100%" CommandParameter="100" Command="{Binding SetOpacityCommand}"/>
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="85%" CommandParameter="85" Command="{Binding SetOpacityCommand}"/>
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="70%" CommandParameter="70" Command="{Binding SetOpacityCommand}"/>
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="50%" CommandParameter="50" Command="{Binding SetOpacityCommand}"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border>
+                </Popup>
+            </Grid>
+
+            <!-- 간추린 모드 켜기 / 끄기 -->
+            <Button Grid.Column="2" Style="{StaticResource TitleBarButton}" Command="{Binding ToggleCompactCommand}" AutomationProperties.AutomationId="CompactButton"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True">
+                <md:PackIcon Style="{StaticResource CompactModeIcon}"/>
+            </Button>
+
+            <Button Grid.Column="3" Style="{StaticResource TitleBarButton}" Click="Minimize_Click" ToolTip="Minimize"
                     shell:WindowChrome.IsHitTestVisibleInChrome="True">
                 <md:PackIcon Kind="WindowMinimize" Width="16" Height="16"/>
             </Button>
-            <Button Grid.Column="2" Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="Maximize / Restore"
-                    shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <Button Grid.Column="4" Style="{StaticResource TitleBarButton}" Click="Maximize_Click" ToolTip="Maximize / Restore"
+                    shell:WindowChrome.IsHitTestVisibleInChrome="True"
+                    Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
                 <md:PackIcon Kind="WindowMaximize" Width="16" Height="16"/>
             </Button>
-            <Button Grid.Column="3" Style="{StaticResource TitleBarButton}" Click="Close_Click" ToolTip="Close"
+            <Button Grid.Column="5" Style="{StaticResource TitleBarButton}" Click="Close_Click" ToolTip="Close"
                     shell:WindowChrome.IsHitTestVisibleInChrome="True">
                 <md:PackIcon Kind="Close" Width="18" Height="18"/>
             </Button>
@@ -97,6 +138,14 @@
                         <lottie:LottieAnimationView Style="{StaticResource LottieLoop}" Width="34" Height="34" Margin="0,0,8,0"
                                                     ResourcePath="{StaticResource LottieLoading}" ToolTip="작업 중..."
                                                     Visibility="{Binding Work.IsBusy, Converter={StaticResource ShowIfHasValue}}"/>
+                        <!-- 간추린 모드: AI 도우미 버튼만 -->
+                        <Button Style="{StaticResource TopBarButton}" Command="{Binding GoStudyAiCommand}" ToolTip="AI 공부 도우미"
+                                Visibility="{Binding IsCompact, Converter={StaticResource ShowIfHasValue}}">
+                            <md:PackIcon Kind="RobotOutline" Style="{StaticResource TopBarIcon}"/>
+                        </Button>
+
+                        <!-- 보통 모드에서만: Git / 로그인 / 새 기록 / 설정 -->
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
                         <!-- 형상 관리(Git) 모듈: [Git 브랜치 ● 바뀐 수 ↑↓]. 누르면 빠른 창 (ViewModels/GitQuickPanel, Themes/Git.xaml) -->
                         <Grid DataContext="{Binding GitPanel}" Margin="0,0,4,0">
                             <Button x:Name="GitChip" Command="{Binding ToggleCommand}" ToolTip="형상 관리 (Git · GitHub)">
@@ -193,9 +242,12 @@
                         <Button Style="{StaticResource TopBarButton}" Command="{Binding GoSettingsCommand}" ToolTip="색상 설정">
                             <md:PackIcon Kind="PaletteOutline" Style="{StaticResource TopBarIcon}"/>
                         </Button>
+                        </StackPanel>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" md:RippleAssist.IsCentered="True">
+                        <!-- 보통 모드에서만: Dashboard / 용어 사전 / 페이지 제목 -->
+                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
                         <Button Style="{StaticResource TopBarButton}" Command="{Binding GoHomeCommand}" ToolTip="Dashboard">
                             <md:PackIcon Kind="ViewDashboardOutline" Style="{StaticResource TopBarIcon}"/>
                         </Button>
@@ -209,6 +261,7 @@
                         </Button>
 
                         <TextBlock Text="{Binding CurrentPage.Title}" Style="{StaticResource TopBarTitle}"/>
+                        </StackPanel>
 
                         <md:ColorZone x:Name="SearchZone" Style="{StaticResource SearchBox}" Panel.ZIndex="1">
                             <Grid>
@@ -221,7 +274,7 @@
                                 </Button>
                                 <TextBox Grid.Column="1" Style="{StaticResource SearchTextBox}"
                                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                         md:HintAssist.Hint="기록 · 용어 검색 (초성 가능)">
+                                         md:HintAssist.Hint="{Binding SearchHint}">
                                     <TextBox.InputBindings>
                                         <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
                                         <KeyBinding Key="Escape" Command="{Binding ClosePeekCommand}"/>
@@ -263,10 +316,11 @@
             </ContentControl>
 
             <!-- 가운데 페이지 (Dashboard / 기록 목록 / 등록 / 설정). Themes/PageTemplates.xaml 에서 화면이 정해진다 -->
-            <ContentControl Content="{Binding CurrentPage}" Margin="{DynamicResource Shell.PageMargin}" Focusable="False"/>
+            <ContentControl Content="{Binding CurrentPage}" Style="{StaticResource ShellPageHost}"/>
 
-            <!-- 오른쪽 탭 메뉴 -->
-            <md:ColorZone Style="{StaticResource SideMenuZone}" Margin="{DynamicResource Shell.SideMenuMargin}" Panel.ZIndex="2">
+            <!-- 오른쪽 탭 메뉴 (간추린 모드에서는 숨김) -->
+            <md:ColorZone Style="{StaticResource SideMenuZone}" Margin="{DynamicResource Shell.SideMenuMargin}" Panel.ZIndex="2"
+                          Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
 
                 <!-- 탭 헤더와 탭 콘텐츠 전체 영역에서 마우스가 벗어날 때 메뉴 닫기 -->
                 <i:Interaction.Triggers>

@@ -39,15 +39,72 @@ namespace MyApp.ViewModels
         // 타이틀 바에 표시하는 현재 버전 (Assets/revisions.json 의 최신 항목)
         public string VersionText => AppHost.Instance.Revisions.Current.VersionText;
 
+        // 간추린 모드: 작은 창에 검색(기록만) + AI 도우미만. 창 크기 바꾸기는 MainWindow.xaml.cs 가 이 값을 보고 한다
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(SearchHint))]
+        private bool _isCompact;
+
+        public string SearchHint => IsCompact ? "기록 검색 (초성 가능)" : "기록 · 용어 검색 (초성 가능)";
+
+        // 창 투명도 (1 = 불투명). 실제 적용은 MainWindow.xaml.cs (Core/WindowOpacity)
+        [ObservableProperty]
+        private double _windowOpacity;
+
+        public double MinWindowOpacity => Core.WindowOpacity.Min;
+
+        // 타이틀 바 투명도 슬라이더 창
+        [ObservableProperty]
+        private bool _isOpacityPanelOpen;
+
+        [RelayCommand]
+        private void ToggleOpacityPanel() => IsOpacityPanelOpen = !IsOpacityPanelOpen;
+
+        public string OpacityText => $"{Math.Round(WindowOpacity * 100)}%";
+
         public MainWindowViewModel()
         {
             AppHost.Instance.Navigator.Navigated += page => CurrentPage = page;
             AppHost.Instance.Events.TopicsChanged += LoadMenus;
             Peek.Opened += () => SearchText = string.Empty;
 
+            WindowSettings window = AppHost.Instance.Settings.Current.Window;
+            _windowOpacity = Core.WindowOpacity.Clamp(window.Opacity);
+            _isCompact = window.CompactMode;
+
             LoadMenus();
-            AppHost.Instance.Navigator.Go(PageRequest.Dashboard());
+            AppHost.Instance.Navigator.Go(IsCompact ? PageRequest.StudyAi() : PageRequest.Dashboard());
         }
+
+        // 슬라이더를 움직이는 동안 바로 적용하고, 값은 settings.json 에 저장
+        partial void OnWindowOpacityChanged(double value)
+        {
+            OnPropertyChanged(nameof(OpacityText));
+            AppHost.Instance.Settings.Current.Window.Opacity = value;
+            AppHost.Instance.Settings.Save();
+        }
+
+        [RelayCommand]
+        private void SetOpacity(string percent) => WindowOpacity = Core.WindowOpacity.Clamp(double.Parse(percent) / 100);
+
+        // 타이틀 바 [간추린 모드] 버튼
+        [RelayCommand]
+        private void ToggleCompact()
+        {
+            IsCompact = !IsCompact;
+            SelectedTabIndex = -1;
+            IsOpacityPanelOpen = false;
+            Peek.Close();
+            AppHost.Instance.Settings.Current.Window.CompactMode = IsCompact;
+            AppHost.Instance.Settings.Save();
+            AppHost.Instance.Log.Write("App", IsCompact ? "간추린 모드 켬" : "간추린 모드 끔");
+
+            // 간추린 모드는 AI 도우미에서 시작, 돌아오면 Dashboard
+            AppHost.Instance.Navigator.Go(IsCompact ? PageRequest.StudyAi() : PageRequest.Dashboard());
+        }
+
+        // 간추린 모드 상단 바 [AI 도우미]
+        [RelayCommand]
+        private void GoStudyAi() => AppHost.Instance.Navigator.Go(PageRequest.StudyAi());
 
         private void LoadMenus()
         {
@@ -204,7 +261,12 @@ namespace MyApp.ViewModels
         private void GoRevisionHistory() => AppHost.Instance.Navigator.Go(PageRequest.RevisionHistory());
 
         // 글자를 칠 때마다 용어 바로 찾기
-        partial void OnSearchTextChanged(string value) => Peek.Update(value);
+        // (간추린 모드는 기록만 찾으니 용어 바로 찾기를 띄우지 않는다)
+        partial void OnSearchTextChanged(string value)
+        {
+            if (!IsCompact)
+                Peek.Update(value);
+        }
 
         // Enter: 검색 화면 (기록 + 용어)
         [RelayCommand]

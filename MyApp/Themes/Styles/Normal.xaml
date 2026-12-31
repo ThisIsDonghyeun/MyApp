@@ -6,6 +6,8 @@
          모든 스타일 파일은 같은 키(ShellTopBar, ShellSidePanel, ShellMenuItemFrame ...)를 정의한다. -->
 
     <Thickness x:Key="Shell.PageMargin">0,78,220,0</Thickness>
+    <!-- 간추린 모드 (사이드 메뉴 없음): 오른쪽 여백 없이 -->
+    <Thickness x:Key="Shell.CompactPageMargin">0,78,8,0</Thickness>
     <Thickness x:Key="Shell.SideMenuMargin">0,76,0,0</Thickness>
     <sys:Double x:Key="Shell.BackdropOpacity">0</sys:Double>
 
