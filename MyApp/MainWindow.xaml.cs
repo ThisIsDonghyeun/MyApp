@@ -26,12 +26,32 @@ namespace MyApp
             _normalMinWidth = MinWidth;
             _normalMinHeight = MinHeight;
 
-            // 창 핸들(HWND)이 생겨야 투명도를 걸 수 있다
+            // 마지막에 Lite Mode 였으면 창을 띄우기 전에 작은 창으로 (SourceInitialized 에서 바꾸면
+            // XAML 의 WindowState="Maximized" 와 엉켜서 나중에 보통 모드로 돌아갈 때 최대화가 안 됐다)
+            if (_viewModel.IsCompact)
+                EnterCompact();
+
+            // 자동 시험(MYAPP_HIDDEN_TEST=1): 처음부터 안 보이고, 활성 창이 되지 않게 (Core/WindowOpacity.ApplyHiddenTest)
+            // ShowActivated=false(뜰 때 포커스 안 가져감)는 최대화 상태로 띄울 수 없어서(InvalidOperationException)
+            // 보통 크기로 띄운 뒤 다 뜨면 최대화한다. 누를 때의 포커스는 WS_EX_NOACTIVATE 로 막는다
+            if (WindowOpacity.IsHiddenTest)
+            {
+                ShowInTaskbar = false;
+                ShowActivated = false;
+                if (WindowState == WindowState.Maximized)
+                {
+                    WindowState = WindowState.Normal;
+                    ContentRendered += (_, _) => { if (!_viewModel.IsCompact) WindowState = WindowState.Maximized; };
+                }
+            }
+
+            // 창 핸들(HWND)이 생겨야 투명도를 걸 수 있다 (보이기 전이라 깜빡임 없음)
             SourceInitialized += (_, _) =>
             {
-                WindowOpacity.Apply(this, _viewModel.WindowOpacity);
-                if (_viewModel.IsCompact)
-                    EnterCompact();
+                if (WindowOpacity.IsHiddenTest)
+                    WindowOpacity.ApplyHiddenTest(this);
+                else
+                    WindowOpacity.Apply(this, _viewModel.WindowOpacity);
             };
             _viewModel.PropertyChanged += OnViewModelChanged;
             Closing += (_, _) => RememberCompactBounds();
@@ -39,7 +59,7 @@ namespace MyApp
 
         private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
         {
-            if (e.PropertyName == nameof(MainWindowViewModel.WindowOpacity))
+            if (e.PropertyName == nameof(MainWindowViewModel.WindowOpacity) && !WindowOpacity.IsHiddenTest)
                 WindowOpacity.Apply(this, _viewModel.WindowOpacity);
             else if (e.PropertyName == nameof(MainWindowViewModel.IsCompact))
             {
@@ -50,14 +70,18 @@ namespace MyApp
             }
         }
 
-        // 간추린 모드: 작은 창으로. 기본 크기는 화면(작업 영역) 넓이의 1/5 (가로 · 세로 비율은 화면과 같게),
-        // 이보다 작게는 줄일 수 없고, 사용자가 키운 크기 / 옮긴 위치는 기억한다
+        // Lite Mode: 작은 창으로. 기본 = 최소 크기 = 화면(작업 영역) 가로 42% × 세로 60% (넓이 약 1/4, "1/5 이상").
+        // 화면이 세로로 짧아서 세로를 더 남긴다 (상단 바를 빼고도 AI 도우미 · 검색 결과가 들어가게).
+        // 사용자가 키운 크기 / 옮긴 위치는 기억한다.
+        // ※ 크기는 WPF 단위(DIP). 배율 125% 화면이면 실제 픽셀은 1.25배
+        public const double LiteWidthRatio = 0.42;
+        public const double LiteHeightRatio = 0.60;
+
         private void EnterCompact()
         {
             Rect work = SystemParameters.WorkArea;
-            double scale = Math.Sqrt(1.0 / 5);
-            double minWidth = Math.Round(work.Width * scale);
-            double minHeight = Math.Round(work.Height * scale);
+            double minWidth = Math.Round(work.Width * LiteWidthRatio);
+            double minHeight = Math.Round(work.Height * LiteHeightRatio);
 
             WindowSettings saved = AppHost.Instance.Settings.Current.Window;
             double width = Math.Clamp(saved.CompactWidth > 0 ? saved.CompactWidth : minWidth, minWidth, work.Width);

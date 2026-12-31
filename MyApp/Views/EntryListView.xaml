@@ -30,7 +30,9 @@
 
                 <!-- 제목 + 버튼 -->
                 <DockPanel Grid.Row="0" Margin="0,0,0,18">
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                    <!-- Lite Mode 는 찾아보기만: 대시보드 추가 · 새 기록 숨김 -->
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top"
+                                Visibility="{Binding IsLite, Converter={StaticResource ShowIfEmpty}}">
                         <Button Style="{StaticResource PillOutlinedButton}" Margin="0,0,10,0"
                                 Command="{Binding PinToDashboardCommand}"
                                 Visibility="{Binding CanPin, Converter={StaticResource ShowIfHasValue}}">
@@ -52,8 +54,9 @@
                     </StackPanel>
                 </DockPanel>
 
-                <!-- 날짜 필터 (저장 일시 기준) -->
-                <Border Grid.Row="1" Style="{StaticResource FilterBar}" HorizontalAlignment="Left">
+                <!-- 날짜 필터 (저장 일시 기준). Lite Mode 에서는 창보다 넓어서 숨김 -->
+                <Border Grid.Row="1" Style="{StaticResource FilterBar}" HorizontalAlignment="Left"
+                        Visibility="{Binding IsLite, Converter={StaticResource ShowIfEmpty}}">
                     <StackPanel Orientation="Horizontal">
                         <md:PackIcon Kind="CalendarSearch" VerticalAlignment="Center" Margin="0,0,8,0"
                                      Foreground="{DynamicResource MaterialDesign.Brush.Primary}"/>
@@ -115,10 +118,11 @@
                 </md:Card>
 
                 <Grid Grid.Row="3">
+                    <!-- 목록 : 내용 = 2 : 3, 목록은 최대 400 (넓은 창에서는 예전처럼 400, Lite Mode 작은 창에서는 줄어듦) -->
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="400"/>
+                        <ColumnDefinition Width="2*" MinWidth="240" MaxWidth="400"/>
                         <ColumnDefinition Width="20"/>
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="3*"/>
                     </Grid.ColumnDefinitions>
 
                     <!-- 왼쪽: 기록 목록 (카드 가장자리와 글자가 붙지 않게 안쪽 여백) -->
@@ -187,7 +191,18 @@
                                           Visibility="{Binding SelectedEntry, Converter={StaticResource ShowIfHasValue}}">
                                 <!-- 한 줄이 너무 길면 읽기 힘들어서 본문 폭을 제한 -->
                                 <StackPanel DataContext="{Binding SelectedEntry}" d:DataContext="{d:DesignInstance Type=models:EntryModel}"
-                                            Margin="40,30,40,36" MaxWidth="900" HorizontalAlignment="Left">
+                                            MaxWidth="900" HorizontalAlignment="Left">
+                                    <!-- 여백: Lite Mode 작은 창에서는 좁게 -->
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Margin" Value="40,30,40,36"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding DataContext.IsLite, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                                    <Setter Property="Margin" Value="18,14,18,18"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
                                     <DockPanel>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
                                             <Button Style="{StaticResource IconButton}" ToolTip="AI 공부 도우미 (요약 · 다시 설명 · 복습 문제 …)"
@@ -195,17 +210,17 @@
                                                     CommandParameter="{Binding}">
                                                 <md:PackIcon Kind="RobotOutline"/>
                                             </Button>
-                                            <Button Style="{StaticResource IconButton}" ToolTip="수정"
+                                            <Button Style="{StaticResource IconButton}" ToolTip="수정" Visibility="{Binding DataContext.IsLite, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowIfEmpty}}"
                                                     Command="{Binding DataContext.EditEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
                                                 <md:PackIcon Kind="PencilOutline"/>
                                             </Button>
-                                            <Button Style="{StaticResource IconButton}" ToolTip="다른 항목으로 이동"
+                                            <Button Style="{StaticResource IconButton}" ToolTip="다른 항목으로 이동" Visibility="{Binding DataContext.IsLite, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowIfEmpty}}"
                                                     Command="{Binding DataContext.MoveEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
                                                 <md:PackIcon Kind="FolderMoveOutline"/>
                                             </Button>
-                                            <Button Style="{StaticResource IconButton}" ToolTip="삭제"
+                                            <Button Style="{StaticResource IconButton}" ToolTip="삭제" Visibility="{Binding DataContext.IsLite, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource ShowIfEmpty}}"
                                                     Command="{Binding DataContext.DeleteEntryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}">
                                                 <md:PackIcon Kind="DeleteOutline"/>

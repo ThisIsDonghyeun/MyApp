@@ -85,8 +85,8 @@ namespace MyApp.ViewModels
                 ApplyFilter();
             });
 
-            // 간추린 모드 검색은 기록만 (용어 사전은 찾지 않음)
-            if (Request.Kind == PageKind.Search && !Host.Settings.Current.Window.CompactMode)
+            // Lite Mode 검색은 기록만 (용어 사전은 찾지 않음)
+            if (Request.Kind == PageKind.Search && !IsLite)
                 LoadTerms(Request.SearchText ?? string.Empty);
         }
 

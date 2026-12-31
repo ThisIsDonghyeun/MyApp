@@ -44,6 +44,8 @@
                 <ResourceDictionary Source="Themes/StudyAi.xaml" />
                 <!-- AI 공부 관리 (파일 → 기록) -->
                 <ResourceDictionary Source="Themes/StudyManageAi.xaml" />
+                <!-- Lite Mode 전용 화면 (탭 두 개 + 미끄러지는 표시) -->
+                <ResourceDictionary Source="Themes/Lite.xaml" />
                 <!-- 형광펜 · 글자색 본문 상자 (Views/RichNoteBox) -->
                 <ResourceDictionary Source="Themes/RichNote.xaml" />
                 <!-- 디자인 스타일 (Normal / Glassmorphism / Neumorphism / Claymorphism / Minimalism). 설정에서 고르면 ThemeService 가 이 줄을 바꿔 끼운다 -->

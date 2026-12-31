@@ -39,18 +39,25 @@ namespace MyApp.ViewModels
         // 타이틀 바에 표시하는 현재 버전 (Assets/revisions.json 의 최신 항목)
         public string VersionText => AppHost.Instance.Revisions.Current.VersionText;
 
-        // 간추린 모드: 작은 창에 검색(기록만) + AI 도우미만. 창 크기 바꾸기는 MainWindow.xaml.cs 가 이 값을 보고 한다
+        // Lite Mode: 작은 창에 전용 화면(Upload Assistant / Answering Assistant). 창 크기 바꾸기는 MainWindow.xaml.cs 가 이 값을 보고 한다
         [ObservableProperty]
-        [NotifyPropertyChangedFor(nameof(SearchHint))]
         private bool _isCompact;
 
-        public string SearchHint => IsCompact ? "기록 검색 (초성 가능)" : "기록 · 용어 검색 (초성 가능)";
+        // Lite Mode 전용 화면 (Views/LiteShellView)
+        public LiteShellViewModel LiteShell { get; } = new LiteShellViewModel();
 
         // 창 투명도 (1 = 불투명). 실제 적용은 MainWindow.xaml.cs (Core/WindowOpacity)
         [ObservableProperty]
         private double _windowOpacity;
 
-        public double MinWindowOpacity => Core.WindowOpacity.Min;
+        // 화면에는 "투명도" 로 보여 준다: 0% = 불투명, 클수록 비침 (최대 70% = 불투명도 0.3)
+        public double MaxTransparency => 1 - Core.WindowOpacity.Min;
+
+        public double Transparency
+        {
+            get => Math.Round(1 - WindowOpacity, 2);
+            set => WindowOpacity = Core.WindowOpacity.Clamp(1 - value);
+        }
 
         // 타이틀 바 투명도 슬라이더 창
         [ObservableProperty]
@@ -59,11 +66,11 @@ namespace MyApp.ViewModels
         [RelayCommand]
         private void ToggleOpacityPanel() => IsOpacityPanelOpen = !IsOpacityPanelOpen;
 
-        public string OpacityText => $"{Math.Round(WindowOpacity * 100)}%";
+        public string TransparencyText => $"{Math.Round(Transparency * 100)}%";
 
         public MainWindowViewModel()
         {
-            AppHost.Instance.Navigator.Navigated += page => CurrentPage = page;
+            AppHost.Instance.Navigator.Navigated += OnNavigated;
             AppHost.Instance.Events.TopicsChanged += LoadMenus;
             Peek.Opened += () => SearchText = string.Empty;
 
@@ -72,21 +79,35 @@ namespace MyApp.ViewModels
             _isCompact = window.CompactMode;
 
             LoadMenus();
-            AppHost.Instance.Navigator.Go(IsCompact ? PageRequest.StudyAi() : PageRequest.Dashboard());
+            if (IsCompact)
+                LiteShell.Open();
+            else
+                AppHost.Instance.Navigator.Go(PageRequest.Dashboard());
+        }
+
+        // 화면 이동: 보통 모드는 가운데 페이지, Lite Mode 는 전용 화면 위에 밀려 들어오는 "자세히" 화면으로
+        // (예: Answering Assistant 의 [기록 보기] → 그 기록 목록)
+        private void OnNavigated(PageViewModelBase page)
+        {
+            if (IsCompact)
+                LiteShell.ShowDetail(page);
+            else
+                CurrentPage = page;
         }
 
         // 슬라이더를 움직이는 동안 바로 적용하고, 값은 settings.json 에 저장
         partial void OnWindowOpacityChanged(double value)
         {
-            OnPropertyChanged(nameof(OpacityText));
+            OnPropertyChanged(nameof(Transparency));
+            OnPropertyChanged(nameof(TransparencyText));
             AppHost.Instance.Settings.Current.Window.Opacity = value;
             AppHost.Instance.Settings.Save();
         }
 
         [RelayCommand]
-        private void SetOpacity(string percent) => WindowOpacity = Core.WindowOpacity.Clamp(double.Parse(percent) / 100);
+        private void SetTransparency(string percent) => Transparency = double.Parse(percent) / 100;
 
-        // 타이틀 바 [간추린 모드] 버튼
+        // 타이틀 바 [Lite Mode] 버튼
         [RelayCommand]
         private void ToggleCompact()
         {
@@ -96,15 +117,19 @@ namespace MyApp.ViewModels
             Peek.Close();
             AppHost.Instance.Settings.Current.Window.CompactMode = IsCompact;
             AppHost.Instance.Settings.Save();
-            AppHost.Instance.Log.Write("App", IsCompact ? "간추린 모드 켬" : "간추린 모드 끔");
+            AppHost.Instance.Log.Write("App", IsCompact ? "Lite Mode 켬" : "Lite Mode 끔");
 
-            // 간추린 모드는 AI 도우미에서 시작, 돌아오면 Dashboard
-            AppHost.Instance.Navigator.Go(IsCompact ? PageRequest.StudyAi() : PageRequest.Dashboard());
+            // Lite Mode 는 전용 화면을 새로 열고, 돌아오면 Dashboard
+            if (IsCompact)
+            {
+                LiteShell.Open();
+            }
+            else
+            {
+                LiteShell.Close();
+                AppHost.Instance.Navigator.Go(PageRequest.Dashboard());
+            }
         }
-
-        // 간추린 모드 상단 바 [AI 도우미]
-        [RelayCommand]
-        private void GoStudyAi() => AppHost.Instance.Navigator.Go(PageRequest.StudyAi());
 
         private void LoadMenus()
         {
@@ -261,7 +286,7 @@ namespace MyApp.ViewModels
         private void GoRevisionHistory() => AppHost.Instance.Navigator.Go(PageRequest.RevisionHistory());
 
         // 글자를 칠 때마다 용어 바로 찾기
-        // (간추린 모드는 기록만 찾으니 용어 바로 찾기를 띄우지 않는다)
+        // (Lite Mode는 기록만 찾으니 용어 바로 찾기를 띄우지 않는다)
         partial void OnSearchTextChanged(string value)
         {
             if (!IsCompact)

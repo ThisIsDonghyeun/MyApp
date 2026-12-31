@@ -1,0 +1,90 @@
+<UserControl x:Class="MyApp.Views.LiteShellView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:vm="clr-namespace:MyApp.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:LiteShellViewModel}"
+             d:DesignHeight="550" d:DesignWidth="650">
+
+    <!-- Lite Mode 전용 화면. 스타일: Themes/Lite.xaml
+         위: 탭 두 개 (고른 탭 밑의 색 알약이 미끄러져 옮겨 감)
+         아래: 두 화면을 겹쳐 두고, 탭을 바꾸면 옆으로 밀려 들어오고 나감 (애니메이션은 LiteShellView.xaml.cs)
+         맨 위: "자세히" 화면 (기록 보기 등) 이 오른쪽에서 밀려 들어옴 -->
+
+    <Grid ClipToBounds="True">
+        <Grid Margin="0,4,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 탭 줄 -->
+            <Border Style="{StaticResource LiteTabBar}" Margin="16,4,16,0">
+                <Grid x:Name="TabGrid" SizeChanged="TabGrid_SizeChanged">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="Indicator" Grid.ColumnSpan="2" Style="{StaticResource LiteTabIndicator}">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="IndicatorShift"/>
+                        </Border.RenderTransform>
+                    </Border>
+
+                    <RadioButton Grid.Column="0" Style="{StaticResource LiteTabButton}" GroupName="LiteTabs"
+                                 IsChecked="{Binding IsUploadSelected}" AutomationProperties.AutomationId="LiteUploadTab"
+                                 ToolTip="AI 공부 관리: 파일을 넣으면 AI 가 정리해서 기록으로">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="CloudUploadOutline" Style="{StaticResource LiteTabIcon}"/>
+                            <TextBlock Text="Upload Assistant" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton Grid.Column="1" Style="{StaticResource LiteTabButton}" GroupName="LiteTabs"
+                                 IsChecked="{Binding IsAnswerSelected}" AutomationProperties.AutomationId="LiteAnswerTab"
+                                 ToolTip="AI 공부 도우미: 내 기록에서 찾고 답하기">
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="RobotOutline" Style="{StaticResource LiteTabIcon}"/>
+                            <TextBlock Text="Answering Assistant" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </RadioButton>
+                </Grid>
+            </Border>
+
+            <!-- 두 화면 (겹쳐 둠. 보이는 건 하나) -->
+            <Grid Grid.Row="1">
+                <ContentControl x:Name="UploadHost" Content="{Binding Upload}" Focusable="False">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform/>
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+                <ContentControl x:Name="AnswerHost" Content="{Binding Answer}" Focusable="False" Visibility="Collapsed">
+                    <ContentControl.RenderTransform>
+                        <TranslateTransform/>
+                    </ContentControl.RenderTransform>
+                </ContentControl>
+            </Grid>
+        </Grid>
+
+        <!-- 자세히 (기록 보기 등): 오른쪽에서 밀려 들어옴 -->
+        <Grid x:Name="DetailPanel" Style="{StaticResource LiteDetailPanel}" Visibility="Collapsed">
+            <Grid.RenderTransform>
+                <TranslateTransform/>
+            </Grid.RenderTransform>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Button Style="{StaticResource LiteBackButton}" Click="Back_Click" AutomationProperties.AutomationId="LiteBack">
+                <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="ArrowLeft" Width="18" Height="18" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="뒤로" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <ContentControl Grid.Row="1" Content="{Binding Detail}" Focusable="False"/>
+        </Grid>
+    </Grid>
+</UserControl>

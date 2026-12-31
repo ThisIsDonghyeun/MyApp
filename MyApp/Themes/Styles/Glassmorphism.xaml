@@ -6,8 +6,6 @@
          뒤에 흐릿한 색 덩어리(BackdropBlob)를 보이게 해서 유리 너머가 비쳐 보이게 한다. (색: Glass.*) -->
 
     <Thickness x:Key="Shell.PageMargin">0,84,232,0</Thickness>
-    <!-- 간추린 모드 (사이드 메뉴 없음): 오른쪽 여백 없이 -->
-    <Thickness x:Key="Shell.CompactPageMargin">0,84,8,0</Thickness>
     <Thickness x:Key="Shell.SideMenuMargin">0,84,12,12</Thickness>
     <sys:Double x:Key="Shell.BackdropOpacity">1</sys:Double>
 

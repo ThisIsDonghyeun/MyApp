@@ -377,11 +377,29 @@ DB 의 메뉴 그룹 (사용자가 이름을 바꿈): `Study`(WPF, 3D 항목 포
 - 창 투명도 (노트 38): 타이틀 바 버튼 → 슬라이더 카드(30~100%, 100 · 85 · 70 · 50% 버튼), settings.json `Window.Opacity` 에 저장
   - `Window.Opacity` + `AllowsTransparency` 대신 **Win32 layered window** (`Core/WindowOpacity`: `WS_EX_LAYERED` + `SetLayeredWindowAttributes`). 하드웨어 그리기 그대로, 실행 중 켜고 끄기 가능
   - 처음엔 안 비침 → UI 자동화로 보니 `layered=False`, 앱 밖에서 같은 호출도 무시됨 → WPF 가 `WM_STYLECHANGING` 에서 비트를 뺌 → `HwndSource` 훅(나중에 건 훅이 먼저)으로 `styleNew` 를 지켜 해결
-- 간추린 모드: 타이틀 바 ⤡ / ⤢ 버튼, `MainWindowViewModel.IsCompact` 하나로
+- Lite Mode: 타이틀 바 ⤡ / ⤢ 버튼, `MainWindowViewModel.IsCompact` 하나로
   - 보이는 것: 기록 검색창(힌트 "기록 검색", 용어 바로 찾기 안 뜸) + AI 공부 도우미 버튼. 숨김: 오른쪽 메뉴, Dashboard, 용어 사전, 페이지 제목, Git, 로그인, 새 기록, 설정, 최대화, 버전 칩
   - 검색 결과는 기록만 (`EntryListViewModel` 이 용어를 안 찾음). 켜면 AI 도우미 화면, 끄면 Dashboard
   - 창: 넓이 = 작업 영역의 1/5 (가로 · 세로 × √(1/5)), 이게 최소 크기, 오른쪽 아래. 키운 크기 · 위치 기억, 다음 실행도 마지막 모드로
   - 여백: 디자인 스타일마다 `Shell.CompactPageMargin` (오른쪽 메뉴 자리 없앰), `ShellPageHost` 스타일의 DataTrigger
-- 확인 (앱 실행 + UI 자동화 스크립트): 보통 1936×1216 → 간추린 859×510 (1041, 610), 용어 사전 버튼 사라짐, 70% → layered · 알파 178 · 화면 비침, 100% → layered 꺼짐, 보통 모드 복귀. 빌드 경고 0 · 오류 0, check_links 노트 39개 문제 0 (노트 01 의 DataContext 링크 고침)
-  - 시험 끝에 설정은 간추린 꺼짐 · 100% 로 되돌림. 고친 것: 투명도 카드가 모드를 바꿔도 남아 있음 → 바꿀 때 닫기
-  - **확인 못 함**: 간추린 모드에서 실제 검색 결과 화면(기록만 나오는지)
+- 확인 (앱 실행 + UI 자동화 스크립트): 보통 1936×1216 → Lite Mode 859×510 (1041, 610), 용어 사전 버튼 사라짐, 70% → layered · 알파 178 · 화면 비침, 100% → layered 꺼짐, 보통 모드 복귀. 빌드 경고 0 · 오류 0, check_links 노트 39개 문제 0 (노트 01 의 DataContext 링크 고침)
+  - 시험 끝에 설정은 Lite Mode 꺼짐 · 100% 로 되돌림. 고친 것: 투명도 카드가 모드를 바꿔도 남아 있음 → 바꿀 때 닫기
+  - **확인 못 함**: Lite Mode에서 실제 검색 결과 화면(기록만 나오는지)
+
+### 0.3.5 (2026-12-31)
+요청: "Lite Mode 화면 레이아웃 벗어남, '간추린' 말고 Lite Mode 로" → "Lite 전용 레이아웃: Upload assistant / Answering assistant 두 개만, 딱딱한 탭 말고 sliding animation 메뉴탭" · "테스트할 때 화면 방해하지 말고 투명도 0(밝기 0)으로"
+- 이름: 화면 · 노트 · 버전 이력 · 주석의 "간추린 모드" → **Lite Mode** (DEVLOG 의 요청 인용만 원문)
+- Lite Mode 전용 화면 (노트 39): `Views/LiteShellView` + `LiteShellViewModel` + `Themes/Lite.xaml`
+  - 탭 두 개 **Upload Assistant**(AI 공부 관리) / **Answering Assistant**(AI 공부 도우미): RadioButton + 밑에 깔린 색 알약(Accent 그라데이션)이 `TranslateTransform.X` 로 미끄러짐(380ms QuarticEase), 화면은 옆에서 ±70 밀려 들어오며 나타남
+  - 두 화면은 켤 때 한 번 만들어 살려 둠 (탭을 오가도 답 · 파일 유지). Lite 에서 `Navigator.Go`(예: [기록 보기]) → 오른쪽에서 밀려 들어오는 자세히 화면 + [뒤로]
+  - 보통 화면의 상단 바 · 가운데 페이지 · 오른쪽 메뉴는 Lite 에서 숨김. 0.3.4 의 Lite 상단 바 AI 버튼 · 검색 힌트 · `ShellPageHost` · `Shell.CompactPageMargin` 은 지움
+  - 작은 창 맞춤: 페이지 `IsLite`(PageViewModelBase) 로 제목 · 모델 카드 · 날짜 필터 · 편집 버튼 숨김, 400/380 고정 열 → `2*` + MaxWidth, AI 버튼 줄은 WrapPanel
+- 창 크기: 넓이 1/5(√ 배율)은 배율 125% 화면에서 687×408 DIP → 내용 280 높이로 넘침 → **가로 42% × 세로 60%** (최소 = 기본)
+- 고침: Lite Mode 로 켠 뒤 보통 모드로 돌아가면 최대화 안 됨 → 생성자에서 Lite 창 크기 적용 (SourceInitialized 에서 하던 것)
+- 투명도 슬라이더 숫자: "100% = 불투명" → **0% = 불투명, 최대 70%** (`Transparency = 1 - WindowOpacity`)
+- 자동 시험 (사용자 화면 방해 금지)
+  - 겪은 일: 시험 창이 화면에 뜸 / UI 자동화로 검색어를 넣자(ValuePattern) 창이 포커스를 가져가 사용자가 치던 글자("up", "w")가 앱 검색창에 들어감 / 슬라이더로 숨기기 실패한 채 계속 진행 → 사용자가 stop
+  - `MYAPP_HIDDEN_TEST=1` 스위치 (`WindowOpacity.ApplyHiddenTest`): 창이 뜨기 전부터 알파 0 + `WS_EX_TRANSPARENT`(클릭 통과) + `WS_EX_NOACTIVATE` + 작업 표시줄 없음, settings.json 은 안 건드림. `ShowActivated=false` 는 최대화 창에 못 써서(InvalidOperationException, 앱 로그로 확인) 보통 크기로 띄운 뒤 최대화
+  - 시험 스크립트: 제목으로 창 찾기 → 레이어 · 알파 0 확인, 아니면 바로 종료 · 매 단계 다시 확인, 캡처는 `PrintWindow`(화면 밖으로 옮기면 WPF 가 안 그려서 화면 안에 둔 채), 글자 입력 시험은 안 함
+- 확인 (안 보이는 창 + 자동화): Upload Assistant 화면이 창 안에 맞음, 탭 전환 0.16초에 알약 거의 도착 · 새 화면 반쯤, Answering 에서 최근 기록 고르기 → [기록 보기] → 자세히 화면 → [뒤로] → 고른 기록 그대로, 보통 모드 복귀 최대화. 포커스 가져감 0번. 빌드 경고 0 · 오류 0, check_links 노트 40개 문제 0
+  - **확인 못 함**: 업로드 · AI 답을 Lite 에서 실제로 돌리기 (파일 넣기 · 글자 입력이 필요해서 안 함)

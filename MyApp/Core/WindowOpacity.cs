@@ -42,6 +42,30 @@ namespace MyApp.Core
 
         public static double Clamp(double opacity) => Math.Clamp(opacity, Min, 1.0);
 
+        private const int WS_EX_TRANSPARENT = 0x00000020;   // 마우스가 창을 통과
+        private const int WS_EX_NOACTIVATE = 0x08000000;    // 눌러도 / 떠도 활성 창이 안 됨 (키보드 포커스 안 가져감)
+
+        // 자동 시험용: 환경 변수 MYAPP_HIDDEN_TEST=1 이면 창을 처음부터 완전히 안 보이게(알파 0) + 클릭 통과 + 포커스 안 가져감.
+        // 시험하는 동안 사용자 화면을 방해하지 않기 위해. 설정(settings.json)의 투명도는 건드리지 않는다
+        public static bool IsHiddenTest { get; } = Environment.GetEnvironmentVariable("MYAPP_HIDDEN_TEST") == "1";
+
+        public static void ApplyHiddenTest(Window window)
+        {
+            IntPtr hwnd = new WindowInteropHelper(window).Handle;
+            if (hwnd == IntPtr.Zero)
+                return;
+
+            _wantLayered = true;
+            if (!_hooked)
+            {
+                HwndSource.FromHwnd(hwnd)?.AddHook(KeepLayered);
+                _hooked = true;
+            }
+            long style = GetWindowLongPtr(hwnd, GWL_EXSTYLE).ToInt64();
+            SetWindowLongPtr(hwnd, GWL_EXSTYLE, new IntPtr(style | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE));
+            SetLayeredWindowAttributes(hwnd, 0, 0, LWA_ALPHA);
+        }
+
         // 창 핸들이 생긴 뒤(SourceInitialized 이후)에 불러야 한다
         public static void Apply(Window window, double opacity)
         {

@@ -6,8 +6,6 @@
          창 바탕도 같은 색(Neu.Base). 사이드 메뉴는 흰 아이콘이 보이도록 테마 색 면으로. (색: Neu.*) -->
 
     <Thickness x:Key="Shell.PageMargin">0,90,240,0</Thickness>
-    <!-- 간추린 모드 (사이드 메뉴 없음): 오른쪽 여백 없이 -->
-    <Thickness x:Key="Shell.CompactPageMargin">0,90,8,0</Thickness>
     <Thickness x:Key="Shell.SideMenuMargin">0,90,16,16</Thickness>
     <sys:Double x:Key="Shell.BackdropOpacity">0</sys:Double>
 

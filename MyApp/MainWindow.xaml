@@ -10,6 +10,7 @@
         xmlns:vm="clr-namespace:MyApp.ViewModels"
         xmlns:behaviors="clr-namespace:MyApp.Behaviors"
         xmlns:ui="clr-namespace:MyApp.Behaviors"
+        xmlns:views="clr-namespace:MyApp.Views"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainWindowViewModel}"
         Title="My Application" Width="1280"
@@ -63,14 +64,14 @@
                 <ColumnDefinition Width="46"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Application Icon + Title (간추린 모드에서는 로고만) -->
+            <!-- Application Icon + Title (Lite Mode에서는 로고만) -->
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center"
                         Margin="16,0,0,0">
                 <Image Source="Assets/AppIcon.png" Style="{StaticResource TitleBarLogo}" IsHitTestVisible="False"/>
                 <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=Window}}"
                            Style="{StaticResource TitleBarText}" IsHitTestVisible="False"
                            Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}"/>
-                <TextBlock Text="간추린 모드" Style="{StaticResource TitleBarText}" IsHitTestVisible="False"
+                <TextBlock Text="Lite Mode" Style="{StaticResource TitleBarText}" IsHitTestVisible="False"
                            Visibility="{Binding IsCompact, Converter={StaticResource ShowIfHasValue}}"/>
                 <!-- 현재 버전. 누르면 Revision History -->
                 <Button Style="{StaticResource VersionChip}" Content="{Binding VersionText}"
@@ -91,23 +92,23 @@
                     <Border Style="{StaticResource OpacityPopupCard}">
                         <StackPanel>
                             <DockPanel>
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding OpacityText}" FontWeight="SemiBold"/>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding TransparencyText}" FontWeight="SemiBold"/>
                                 <TextBlock Text="창 투명도" FontWeight="SemiBold"/>
                             </DockPanel>
-                            <Slider Minimum="{Binding MinWindowOpacity}" Maximum="1" Value="{Binding WindowOpacity}"
+                            <Slider Minimum="0" Maximum="{Binding MaxTransparency}" Value="{Binding Transparency}" AutomationProperties.AutomationId="TransparencySlider"
                                     SmallChange="0.05" LargeChange="0.1" Margin="0,10,0,6"/>
                             <UniformGrid Columns="4">
-                                <Button Style="{StaticResource OpacityPresetButton}" Content="100%" CommandParameter="100" Command="{Binding SetOpacityCommand}"/>
-                                <Button Style="{StaticResource OpacityPresetButton}" Content="85%" CommandParameter="85" Command="{Binding SetOpacityCommand}"/>
-                                <Button Style="{StaticResource OpacityPresetButton}" Content="70%" CommandParameter="70" Command="{Binding SetOpacityCommand}"/>
-                                <Button Style="{StaticResource OpacityPresetButton}" Content="50%" CommandParameter="50" Command="{Binding SetOpacityCommand}"/>
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="0%" CommandParameter="0" Command="{Binding SetTransparencyCommand}"/>
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="15%" CommandParameter="15" Command="{Binding SetTransparencyCommand}"/>
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="30%" CommandParameter="30" Command="{Binding SetTransparencyCommand}"/>
+                                <Button Style="{StaticResource OpacityPresetButton}" Content="50%" CommandParameter="50" Command="{Binding SetTransparencyCommand}"/>
                             </UniformGrid>
                         </StackPanel>
                     </Border>
                 </Popup>
             </Grid>
 
-            <!-- 간추린 모드 켜기 / 끄기 -->
+            <!-- Lite Mode 켜기 / 끄기 -->
             <Button Grid.Column="2" Style="{StaticResource TitleBarButton}" Command="{Binding ToggleCompactCommand}" AutomationProperties.AutomationId="CompactButton"
                     shell:WindowChrome.IsHitTestVisibleInChrome="True">
                 <md:PackIcon Style="{StaticResource CompactModeIcon}"/>
@@ -131,21 +132,14 @@
         <Grid Grid.Row="1">
 
             <!-- 상단 바 (모양은 디자인 스타일별 ShellTopBar): 홈, 페이지 제목, 검색, 작업중 표시, 새 기록, 설정 -->
-            <ContentControl Style="{DynamicResource ShellTopBar}" Panel.ZIndex="1">
+            <ContentControl Style="{DynamicResource ShellTopBar}" Panel.ZIndex="1"
+                            Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- 작업 스레드가 일하는 동안만 보이는 Lottie -->
                         <lottie:LottieAnimationView Style="{StaticResource LottieLoop}" Width="34" Height="34" Margin="0,0,8,0"
                                                     ResourcePath="{StaticResource LottieLoading}" ToolTip="작업 중..."
                                                     Visibility="{Binding Work.IsBusy, Converter={StaticResource ShowIfHasValue}}"/>
-                        <!-- 간추린 모드: AI 도우미 버튼만 -->
-                        <Button Style="{StaticResource TopBarButton}" Command="{Binding GoStudyAiCommand}" ToolTip="AI 공부 도우미"
-                                Visibility="{Binding IsCompact, Converter={StaticResource ShowIfHasValue}}">
-                            <md:PackIcon Kind="RobotOutline" Style="{StaticResource TopBarIcon}"/>
-                        </Button>
-
-                        <!-- 보통 모드에서만: Git / 로그인 / 새 기록 / 설정 -->
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
                         <!-- 형상 관리(Git) 모듈: [Git 브랜치 ● 바뀐 수 ↑↓]. 누르면 빠른 창 (ViewModels/GitQuickPanel, Themes/Git.xaml) -->
                         <Grid DataContext="{Binding GitPanel}" Margin="0,0,4,0">
                             <Button x:Name="GitChip" Command="{Binding ToggleCommand}" ToolTip="형상 관리 (Git · GitHub)">
@@ -242,12 +236,9 @@
                         <Button Style="{StaticResource TopBarButton}" Command="{Binding GoSettingsCommand}" ToolTip="색상 설정">
                             <md:PackIcon Kind="PaletteOutline" Style="{StaticResource TopBarIcon}"/>
                         </Button>
-                        </StackPanel>
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" md:RippleAssist.IsCentered="True">
-                        <!-- 보통 모드에서만: Dashboard / 용어 사전 / 페이지 제목 -->
-                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
                         <Button Style="{StaticResource TopBarButton}" Command="{Binding GoHomeCommand}" ToolTip="Dashboard">
                             <md:PackIcon Kind="ViewDashboardOutline" Style="{StaticResource TopBarIcon}"/>
                         </Button>
@@ -261,7 +252,6 @@
                         </Button>
 
                         <TextBlock Text="{Binding CurrentPage.Title}" Style="{StaticResource TopBarTitle}"/>
-                        </StackPanel>
 
                         <md:ColorZone x:Name="SearchZone" Style="{StaticResource SearchBox}" Panel.ZIndex="1">
                             <Grid>
@@ -272,9 +262,9 @@
                                 <Button Style="{StaticResource MaterialDesignToolButton}" Command="{Binding SearchCommand}">
                                     <md:PackIcon Kind="Search" Opacity=".56" />
                                 </Button>
-                                <TextBox Grid.Column="1" Style="{StaticResource SearchTextBox}"
+                                <TextBox Grid.Column="1" Style="{StaticResource SearchTextBox}" AutomationProperties.AutomationId="SearchBox"
                                          Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                         md:HintAssist.Hint="{Binding SearchHint}">
+                                         md:HintAssist.Hint="기록 · 용어 검색 (초성 가능)">
                                     <TextBox.InputBindings>
                                         <KeyBinding Key="Enter" Command="{Binding SearchCommand}"/>
                                         <KeyBinding Key="Escape" Command="{Binding ClosePeekCommand}"/>
@@ -308,7 +298,7 @@
                                 </StackPanel>
                             </Border>
                         </Popup>
-                        <Button Style="{StaticResource TopBarButton}" Margin="8,0,0,0" Command="{Binding SearchCommand}">
+                        <Button Style="{StaticResource TopBarButton}" Margin="8,0,0,0" Command="{Binding SearchCommand}" AutomationProperties.AutomationId="SearchButton">
                             <md:PackIcon Kind="Send" />
                         </Button>
                     </StackPanel>
@@ -316,9 +306,14 @@
             </ContentControl>
 
             <!-- 가운데 페이지 (Dashboard / 기록 목록 / 등록 / 설정). Themes/PageTemplates.xaml 에서 화면이 정해진다 -->
-            <ContentControl Content="{Binding CurrentPage}" Style="{StaticResource ShellPageHost}"/>
+            <ContentControl Content="{Binding CurrentPage}" Margin="{DynamicResource Shell.PageMargin}" Focusable="False"
+                            Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}"/>
 
-            <!-- 오른쪽 탭 메뉴 (간추린 모드에서는 숨김) -->
+            <!-- Lite Mode 전용 화면: Upload Assistant / Answering Assistant 두 탭 (Views/LiteShellView, Themes/Lite.xaml) -->
+            <views:LiteShellView DataContext="{Binding LiteShell}"
+                                 Visibility="{Binding DataContext.IsCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource ShowIfHasValue}}"/>
+
+            <!-- 오른쪽 탭 메뉴 (Lite Mode에서는 숨김) -->
             <md:ColorZone Style="{StaticResource SideMenuZone}" Margin="{DynamicResource Shell.SideMenuMargin}" Panel.ZIndex="2"
                           Visibility="{Binding IsCompact, Converter={StaticResource ShowIfEmpty}}">
 

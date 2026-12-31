@@ -20,16 +20,16 @@ namespace MyApp.Models
         public WindowSettings Window { get; set; } = new WindowSettings();
     }
 
-    // 창 설정: 투명도, 간추린 모드 (검색 → 기록 + AI 도우미만 보이는 작은 창)
+    // 창 설정: 투명도, Lite Mode (검색 → 기록 + AI 도우미만 보이는 작은 창)
     public class WindowSettings
     {
         // 창 불투명도 (1 = 불투명, 0.3 = 많이 비침). 너무 낮으면 창을 못 찾으니 0.3 아래로는 안 내려간다
         public double Opacity { get; set; } = 1.0;
 
-        // 마지막에 간추린 모드였으면 다음 실행도 간추린 모드로
+        // 마지막에 Lite Mode였으면 다음 실행도 Lite Mode로
         public bool CompactMode { get; set; }
 
-        // 간추린 창 크기 / 위치 (0 = 자동: 화면 넓이의 1/5 크기, 오른쪽 아래)
+        // Lite Mode 창 크기 / 위치 (0 = 자동: 화면 넓이의 1/5 크기, 오른쪽 아래)
         public double CompactWidth { get; set; }
         public double CompactHeight { get; set; }
         public double CompactLeft { get; set; }

@@ -26,19 +26,24 @@
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+            <!-- 제목 · 모델 카드: Lite Mode 작은 창에서는 숨김 (탭 이름이 제목 역할) -->
+            <StackPanel Grid.Row="0" Margin="0,0,0,16" Visibility="{Binding IsLite, Converter={StaticResource ShowIfEmpty}}">
                 <TextBlock Text="{Binding Title}" Style="{StaticResource PageTitle}"/>
                 <TextBlock Style="{StaticResource PageSubTitle}"
                            Text="공부 자료 파일을 넣으면 AI 가 읽고 정리해서 알맞은 항목에 기록으로 넣어요. 맞는 항목이 없으면 새 항목을 제안합니다"/>
             </StackPanel>
 
-            <views:AiModelCard Grid.Row="1" DataContext="{Binding Ai}"/>
+            <!--   (카드 자신은 DataContext 가 Ai 라서 IsLite 를 못 찾으니 바깥 칸에서 숨긴다) -->
+            <ContentControl Grid.Row="1" Focusable="False" Visibility="{Binding IsLite, Converter={StaticResource ShowIfEmpty}}">
+                <views:AiModelCard DataContext="{Binding Ai}"/>
+            </ContentControl>
 
             <Grid Grid.Row="2">
+                <!-- 파일 : 정리 = 2 : 3, 파일 칸은 최대 380 (Lite Mode 작은 창에서는 줄어듦) -->
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="380"/>
+                    <ColumnDefinition Width="2*" MinWidth="240" MaxWidth="380"/>
                     <ColumnDefinition Width="20"/>
-                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="3*"/>
                 </Grid.ColumnDefinitions>
 
                 <!-- 왼쪽: 파일 넣기 + 목록 -->
