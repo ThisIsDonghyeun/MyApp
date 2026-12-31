@@ -23,10 +23,19 @@ namespace MyApp.Views
         private LiteShellViewModel? _viewModel;
         private int _shownTab = LiteShellViewModel.UploadTab;
 
+        // 알약 모양(둥근 사각형). 알약과 같은 TranslateTransform 을 써서 같이 움직인다
+        //  - 흰 글자 겹: 이 모양 안만 보임 / 어두운 글자 겹: 이 모양만 빼고 보임
+        private readonly RectangleGeometry _pillShape;
+        private readonly RectangleGeometry _barShape = new RectangleGeometry();
+
         public LiteShellView()
         {
             InitializeComponent();
             DataContextChanged += OnDataContextChanged;
+
+            _pillShape = new RectangleGeometry { Transform = IndicatorShift };
+            LightLabels.Clip = _pillShape;
+            DarkLabels.Clip = new CombinedGeometry(GeometryCombineMode.Exclude, _barShape, _pillShape);
         }
 
         private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -70,6 +79,13 @@ namespace MyApp.Views
         {
             Indicator.Width = TabWidth;
             Indicator.Height = TabGrid.ActualHeight;
+
+            // 글자 겹을 자를 모양도 같은 크기로 (모서리 = 알약 둥글기)
+            double radius = Indicator.CornerRadius.TopLeft;
+            _pillShape.Rect = new Rect(0, 0, TabWidth, TabGrid.ActualHeight);
+            _pillShape.RadiusX = radius;
+            _pillShape.RadiusY = radius;
+            _barShape.Rect = new Rect(0, 0, TabGrid.ActualWidth, TabGrid.ActualHeight);
             IndicatorShift.BeginAnimation(TranslateTransform.XProperty, null);
             IndicatorShift.X = _shownTab * TabWidth;
         }

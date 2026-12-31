@@ -35,6 +35,12 @@
                         </Border.RenderTransform>
                     </Border>
 
+                    <!-- 어두운 글자 (누르는 버튼). 알약 자리는 잘라 냄(코드 비하인드의 Clip) -->
+                    <Grid x:Name="DarkLabels" Grid.ColumnSpan="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
                     <RadioButton Grid.Column="0" Style="{StaticResource LiteTabButton}" GroupName="LiteTabs"
                                  IsChecked="{Binding IsUploadSelected}" AutomationProperties.AutomationId="LiteUploadTab"
                                  ToolTip="AI 공부 관리: 파일을 넣으면 AI 가 정리해서 기록으로">
@@ -51,6 +57,25 @@
                             <TextBlock Text="Answering Assistant" VerticalAlignment="Center"/>
                         </StackPanel>
                     </RadioButton>
+                    </Grid>
+
+                    <!-- 흰 글자 (같은 글자를 한 벌 더). 알약 모양으로만 보이고 알약과 같이 움직임
+                         → 알약이 지나가는 부분만 흰색이라 애니메이션 도중에도 글자색이 어긋나지 않는다 -->
+                    <Grid x:Name="LightLabels" Grid.ColumnSpan="2" IsHitTestVisible="False" TextElement.Foreground="White"
+                          TextElement.FontSize="14" TextElement.FontWeight="SemiBold">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <md:PackIcon Kind="CloudUploadOutline" Style="{StaticResource LiteTabIcon}"/>
+                            <TextBlock Text="Upload Assistant" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <md:PackIcon Kind="RobotOutline" Style="{StaticResource LiteTabIcon}"/>
+                            <TextBlock Text="Answering Assistant" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
                 </Grid>
             </Border>
 

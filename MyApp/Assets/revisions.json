@@ -196,5 +196,11 @@
     "appliedAt": "2026-12-31 13:30",
     "studies": [ "39-lite-shell-sliding-tabs", "38-window-opacity-compact-mode" ],
     "changes": [ "'간추린 모드' → 'Lite Mode' 로 이름 바꿈", "Lite Mode 전용 화면: Upload Assistant / Answering Assistant 두 탭, 고른 탭 밑 색 알약이 미끄러지고 화면이 옆으로 밀려 들어옴", "Lite Mode 에서 [기록 보기] 등은 오른쪽에서 밀려 들어오는 화면 + [뒤로]", "작은 창에 맞게: 제목 · 모델 카드 · 날짜 필터 · 편집 버튼 숨김, 고정 폭 열이 창에 맞게 줄어듦", "Lite Mode 창 크기: 화면 가로 42% × 세로 60%, Lite Mode 로 켠 뒤 보통 모드로 돌아가면 최대화가 안 되던 문제", "투명도 슬라이더: 0% = 불투명, 최대 70%", "자동 시험용 스위치(MYAPP_HIDDEN_TEST=1): 창이 안 보이고 포커스를 안 가져감" ]
+  },
+  {
+    "version": "0.3.6",
+    "appliedAt": "2026-12-31 14:00",
+    "studies": [ "39-lite-shell-sliding-tabs" ],
+    "changes": [ "Lite Mode 탭: 바꿀 때 잠깐 흰 바탕에 흰 글자가 되던 문제 — 글자색이 미끄러지는 알약 위치를 그대로 따라가게 (글자 두 겹 + 알약 모양으로 자르기)" ]
   }
 ]
